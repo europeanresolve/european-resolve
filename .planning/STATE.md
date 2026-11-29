@@ -81,6 +81,10 @@ Recent decisions affecting current work:
 - [Phase 11]: Trailing-slash /team/<slug>/ 404s on production; fixed by 7 /team/<slug>/ 301 rules (8c5259c), live and curl-verified
 - [Phase 11]: 11-05: nav wordmark 1rem at max-width 22.5rem (not UI-SPEC 1.125rem, which measured 90.6px tall at 320px); header 58.6px at 320px, 65px above
 
+### Roadmap Evolution
+
+- Phase 13 added: Backend service, Docker image and CI split (first phase of the forms backend, SEED-261129-aox)
+
 ### Pending Todos
 
 None yet.

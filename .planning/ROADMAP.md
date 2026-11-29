@@ -36,6 +36,7 @@ Full details: `.planning/milestones/v1.0-ROADMAP.md`
 
 - [x] **Phase 11: About section mechanics (feature branch)** - `/about`, profile route move, redirects, nav, homepage teaser, SEO and guard tests, verified on a preview deploy; not merged (completed 2026-11-16)
 - [ ] **Phase 12: Final copy, legal footer and release** - Org-supplied Mission, History and legal data dropped in, preview re-verified, one merge to `main`
+- [ ] **Phase 13: Backend service, Docker image and CI split** - `backend/` grows into the TypeScript forms service, shipped as a ghcr.io Docker image with its own CI, separate from the Cloudflare site build
 
 ## Phase Details
 
@@ -84,6 +85,17 @@ Plans:
 | 1-10 | v1.0 | see archive | Complete | 2026-11-14 |
 | 11. About section mechanics | v1.1 | 5/5 | Complete    | 2026-11-16 |
 | 12. Final copy, legal footer and release | v1.1 | 0/TBD | Not started | - |
+| 13. Backend service, Docker image and CI split | v1.1 | 0/TBD | Not started | - |
+
+### Phase 13: Backend service, Docker image and CI split
+
+**Goal:** `backend/` runs as a self-hosted TypeScript (Fastify) service built into a Docker image on ghcr.io by a new `backend.yml` workflow (paths `backend/**`, tests, then buildx push on `main`), while `ci.yml` ignores `backend/**` and the existing email scripts still run from the same image. First phase of the forms backend (SEED-261129-aox); details in `.planning/notes/forms-backend-architecture.md`.
+**Requirements**: TBD
+**Depends on:** Nothing (independent of the site pages in Phase 12; the Cloudflare build watch-paths todo is a manual dashboard step)
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 13 to break down)
 
 ---
 *Created: 2026-07-28 | v1.0 archived: 2026-11-14 | v1.1 roadmap: 2026-11-15*
