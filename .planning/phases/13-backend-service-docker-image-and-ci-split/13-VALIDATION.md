@@ -42,12 +42,16 @@ Task IDs are filled in by the planner; requirement rows come from 13-RESEARCH.md
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| TBD | TBD | TBD | BE-01 | — | N/A | unit (`app.inject`) | `cd backend && npx vitest run src/app.test.ts` | ❌ W0 | ⬜ pending |
-| TBD | TBD | TBD | BE-01 | — | N/A | unit | `cd backend && npm test` | ✅ | ⬜ pending |
-| TBD | TBD | TBD | BE-02 | — | N/A | smoke (docker) | docker build + run + `/health` fetch + `docker stop` exit code 0 | n/a | ⬜ pending |
-| TBD | TBD | TBD | BE-03 | — | image contains no `.env` | smoke (docker) | `docker run --rm er-backend sh -c 'ls -a /app'` | n/a | ⬜ pending |
-| TBD | TBD | TBD | CI-01 | — | `packages: write` only on image job | manual-ish | `gh run list --workflow backend.yml -L 1` | n/a | ⬜ pending |
-| TBD | TBD | TBD | CI-02 | — | N/A | manual | `gh run list --workflow ci.yml` after backend-only push | n/a | ⬜ pending |
+| 13-01-01 | 13-01 | 1 | (T-13-SC) | T-13-SC | fastify installed only after human approval | checkpoint (blocking-human) | n/a (human reply `fastify_ok=VERSION`) | n/a | ⬜ pending |
+| 13-01-02 | 13-01 | 1 | BE-01 | T-13-03 | `/health` body is exactly `{"status":"ok"}` | unit (`app.inject`), TDD | `npm --prefix backend test -- src/app.test.ts` | ❌ W0 (created RED in this task) | ⬜ pending |
+| 13-01-02 | 13-01 | 1 | BE-01 | — | N/A | unit (full suite, 16 tests) | `npm --prefix backend test` and `npm --prefix backend run typecheck` | ✅ | ⬜ pending |
+| 13-01-02 | 13-01 | 1 | BE-02 | — | N/A | smoke (docker) | build, run with `-p 13999:3000`, curl `/health`, `docker stop`, exit code 0 | n/a | ⬜ pending |
+| 13-01-03 | 13-01 | 1 | BE-03 | T-13-01, T-13-02 | runs as `node`, no `.env*` in `/app` or build context | smoke (docker) | preview to `output/p.html`, DMARC dry run to credentials error, `id -un; ls -a /app`, canary context build | n/a | ⬜ pending |
+| 13-02-01 | 13-02 | 2 | CI-01, CI-02 | T-13-05, T-13-06 | main-only login/push, `packages: write` only on image job | structural (js-yaml assert) | `node -e '…js-yaml… workflows ok'` (see 13-02 Task 1) | n/a | ⬜ pending |
+| 13-02-03 | 13-02 | 2 | CI-01 | T-13-05 | branch run builds without login or push | CI run (gh) | `gh run list --branch BRANCH --commit SHA` → Backend run: test/image success, `login=skipped` | n/a | ⬜ pending |
+| 13-02-02 | 13-02 | 2 | OPS-01 | — | N/A | checkpoint (human-action) | n/a (dashboard; reply `cf_watch_paths=set`) | n/a | ⬜ pending |
+| 13-03-02 | 13-03 | 3 | CI-01 | T-13-09 | image pushed only from main after tests | CI run (gh) | `gh run list --workflow backend.yml --branch main --commit SHA` + image job log shows `:main` and `:sha-<short>` | n/a | ⬜ pending |
+| 13-03-02 | 13-03 | 3 | CI-02 | — | N/A | CI run (gh) positive control + UAT human-check | `gh run list --workflow ci.yml --branch main --commit SHA` passes; live backend-only negative deferred to UAT | n/a | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 

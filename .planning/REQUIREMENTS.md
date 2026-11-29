@@ -42,6 +42,17 @@ Release is gated on org-supplied content: Mission copy, History copy, and footer
 - [x] **QA-01**: Guard tests assert one redirect line per member, no `/team/*` splat, explicit 301 on every rule, no internal `/#team` links, and no em dashes in new copy
 - [x] **QA-02**: Redirects verified with curl on a Cloudflare preview deploy before merging to `main`, including that `/r4u/:slug` still works
 
+### Backend service & CI (Phase 13, forms backend groundwork)
+
+Derived from `.planning/notes/forms-backend-architecture.md` and Phase 13 research (no CONTEXT.md).
+
+- [ ] **BE-01**: `backend/` contains a Fastify app; `GET /health` returns 200 `{"status":"ok"}`; tests use `app.inject` without opening a port
+- [ ] **BE-02**: `npm start` and the image's default command listen on `0.0.0.0`, port `PORT` (default 3000), and exit cleanly on SIGTERM
+- [ ] **BE-03**: `backend/Dockerfile` builds an image whose default command is the server and from which `send-deployment-update` and `process-dmarc-reports` still run, with no secrets in the image
+- [ ] **CI-01**: `.github/workflows/backend.yml` runs on `backend/**` changes: typecheck and tests, then a buildx build; it pushes to ghcr.io only on `main` after tests pass
+- [ ] **CI-02**: `.github/workflows/ci.yml` does not run for pushes that only touch `backend/**`
+- [ ] **OPS-01**: Cloudflare Pages build watch paths exclude `backend/**` (manual dashboard setting)
+
 ## Future Requirements
 
 - **FUT-01**: EU Transparency Register ID shown (if registered)
@@ -88,12 +99,18 @@ Release is gated on org-supplied content: Mission copy, History copy, and footer
 | LEGAL-01 | Phase 12 | Complete |
 | QA-01 | Phase 11 | Complete |
 | QA-02 | Phase 12 | Complete |
+| BE-01 | Phase 13 | Pending |
+| BE-02 | Phase 13 | Pending |
+| BE-03 | Phase 13 | Pending |
+| CI-01 | Phase 13 | Pending |
+| CI-02 | Phase 13 | Pending |
+| OPS-01 | Phase 13 | Pending |
 
 **Coverage:**
-- v1.1 requirements: 17 total
-- Mapped to phases: 17
+- v1.1 requirements: 23 total
+- Mapped to phases: 23
 - Unmapped: 0
 
 ---
 *Requirements defined: 2026-11-15*
-*Last updated: 2026-11-15 after roadmap creation*
+*Last updated: 2026-11-30 after Phase 13 planning (BE-01..OPS-01 added)*
