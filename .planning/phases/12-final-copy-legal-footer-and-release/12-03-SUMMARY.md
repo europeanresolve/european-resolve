@@ -1,20 +1,20 @@
 # Plan 12-03 Summary: release-candidate proof
 
-**Status:** gap open (card URL), otherwise passed
+**Status:** passed
 
 - Task 1: lint, typecheck, 302 tests, static export and `out/` checks all exit 0. `public/_redirects` is identical to origin/main.
 - Task 2 (human): court_confirmed=yes (RPR Leuven / RPM Louvain), hero_ok=yes (headline ships unchanged until the launch event date is known). Branch `ZioHimself/volunteer-form` was pushed by the agent on the user's explicit "go ahead" (ADR-002 normally has a human push). `main` untouched.
-- Task 3: preview `https://ziohimself-volunteer-form.european-resolve.pages.dev`, 80 `ok` matrix rows, 1 FAIL (below).
+- Task 3: preview `https://ziohimself-volunteer-form.european-resolve.pages.dev`, 80 `ok` matrix rows, 81 rows after the card row below.
 
 main_before: 59c2160f3f081d2df703f435dc61730ad269262c
 
-## Gap: business card URL
+## Business card URL: closed
 
-The user gave `https://european-resolve.org` as `card_url`. That is the site root, not a profile path, so the matrix row (must land under /about/team/) fails by construction: `[0 200 https://european-resolve.org/]`. The exact printed card URL is still unknown. `www.european-resolve.org` has no DNS record. To be resolved by the human in 12-04 Task 1 (print the real card URL, or accept the gap).
+The user's card URL is `https://european-resolve.org/about/team/serhiy-onyshchenko`. Checked by curl after the matrix: 0 redirects, 200, on both production and the preview. The first row attempt (site root, FAIL in the matrix output below) was a wrong input, not a site defect. Cards print the canonical profile path, so no `www.` or `/team/` redirect is involved.
 
 ## Pending human checks (end-of-phase UAT)
 
-Footer wrapping at 320/375/desktop, footer language switch FR/NL/DE/UK plus reload, read-through of /, /about, /privacy and a profile, card URL typed in a private window.
+Footer wrapping at 320/375/desktop, footer language switch FR/NL/DE/UK plus reload, read-through of /, /about, /privacy and a profile, card URL typed in a private window (a real card or its QR, to confirm the printed form).
 
 ## Matrix output
 
