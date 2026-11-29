@@ -1,7 +1,14 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { render, screen, cleanup, within } from "@testing-library/react";
+import {
+  render,
+  screen,
+  cleanup,
+  within,
+  act,
+  waitFor,
+} from "@testing-library/react";
 import { Footer } from "@/components/layout/Footer";
-import { organisation } from "@/data/organisation";
+import { organisation, legalNoticeCopy } from "@/data/organisation";
 
 vi.mock("next/link", () => ({
   default: ({
@@ -36,11 +43,99 @@ describe("organisation data", () => {
     const check = Number(digits.slice(8));
     expect(97 - (base % 97)).toBe(check);
     const actual = organisation.enterpriseNumber.replace(/\./g, "");
-    expect(97 - (Number(actual.slice(0, 8)) % 97)).toBe(Number(actual.slice(8)));
+    expect(97 - (Number(actual.slice(0, 8)) % 97)).toBe(
+      Number(actual.slice(8)),
+    );
   });
 
   it("has the registered office", () => {
     expect(organisation.registeredOffice).toBe("Bosveld 2, 3150 Haacht");
+  });
+});
+
+const expectedByLocale: Record<string, [string, string, string]> = {
+  en: [
+    "Enterprise number 1036.998.789",
+    "Registered office Bosveld 2, 3150 Haacht",
+    "RPR Leuven",
+  ],
+  nl: [
+    "Ondernemingsnummer 1036.998.789",
+    "Maatschappelijke zetel Bosveld 2, 3150 Haacht",
+    "RPR Leuven",
+  ],
+  fr: [
+    "Numéro d'entreprise 1036.998.789",
+    "Siège social Bosveld 2, 3150 Haacht",
+    "RPM Louvain",
+  ],
+  de: [
+    "Unternehmensnummer 1036.998.789",
+    "Sitz Bosveld 2, 3150 Haacht",
+    "RPR Leuven",
+  ],
+  uk: [
+    "Номер підприємства 1036.998.789",
+    "Юридична адреса Bosveld 2, 3150 Haacht",
+    "RPR Leuven",
+  ],
+};
+
+const legalItems = () =>
+  within(screen.getByRole("list"))
+    .getAllByRole("listitem")
+    .map((li) => li.textContent);
+
+describe("Footer legal notice (all locales)", () => {
+  it("has copy for exactly en, de, fr, nl, uk", () => {
+    expect(Object.keys(legalNoticeCopy).sort()).toEqual([
+      "de",
+      "en",
+      "fr",
+      "nl",
+      "uk",
+    ]);
+  });
+
+  it.each(Object.keys(expectedByLocale))("renders %s lines", (code) => {
+    document.documentElement.lang = code;
+    render(<Footer />);
+    expect(screen.getByRole("list")).toHaveAttribute("lang", code);
+    expect(legalItems()).toEqual(expectedByLocale[code]);
+  });
+
+  it("follows a runtime html lang change", async () => {
+    document.documentElement.lang = "en";
+    render(<Footer />);
+    expect(legalItems()).toEqual(expectedByLocale.en);
+    await act(async () => {
+      document.documentElement.lang = "fr";
+    });
+    await waitFor(() => expect(legalItems()).toEqual(expectedByLocale.fr));
+    await act(async () => {
+      document.documentElement.lang = "en";
+    });
+    await waitFor(() => expect(legalItems()).toEqual(expectedByLocale.en));
+  });
+
+  it.each(["xx", "constructor", ""])(
+    "falls back to English for lang %j",
+    (lang) => {
+      document.documentElement.lang = lang;
+      render(<Footer />);
+      expect(legalItems()).toEqual(expectedByLocale.en);
+    },
+  );
+
+  it("contains no em dash in any locale", () => {
+    for (const code of Object.keys(expectedByLocale)) {
+      document.documentElement.lang = code;
+      const { unmount } = render(<Footer />);
+      for (const text of legalItems()) {
+        expect(text).not.toContain("—");
+      }
+      unmount();
+    }
   });
 });
 
