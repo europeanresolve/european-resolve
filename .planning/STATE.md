@@ -5,16 +5,16 @@ milestone_name: About Us
 current_phase: 13
 current_phase_name: Backend service, Docker image and CI split
 status: executing
-stopped_at: Phase 12 complete, ready to plan Phase 13
-last_updated: "2026-11-29T23:18:28.088Z"
+stopped_at: Completed 13-01-PLAN.md
+last_updated: "2026-11-29T23:24:04.222Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 12 complete, transitioned to Phase 13
-state_head: dc9afdd39742683e1bd768b0d666967c4c19bdb8
+state_head: 4f2b8ca192414ffb251c0331607896696474fc3f
 progress:
   total_phases: 3
   completed_phases: 2
   total_plans: 12
-  completed_plans: 9
+  completed_plans: 10
   percent: 67
 ---
 
@@ -29,8 +29,8 @@ See: .planning/PROJECT.md (updated 2026-11-15)
 
 ## Current Position
 
-Phase: 13 (Backend service, Docker image and CI split) — READY TO EXECUTE
-Plan: Not started
+Phase: 13 (Backend service, Docker image and CI split) — EXECUTING
+Plan: 2 of 3
 Status: Ready to execute
 Last activity: 2026-11-29 — Phase 12 complete, transitioned to Phase 13
 
@@ -60,6 +60,7 @@ Progress: [███████░░░] 67%
 | Phase 11 P03 | 3min | 2 tasks | 4 files |
 | Phase 11 P04 | 59 min | 3 tasks | 0 files |
 | Phase 11 P05 | 20min | 3 tasks | 3 files |
+| Phase 13 P01 | 25min | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -81,6 +82,7 @@ Recent decisions affecting current work:
 - [Phase 11]: User deployed phase 11 to production (main a5a36ee) instead of a non-main preview, superseding D-02; 11-04 curl matrix 26/26 pass on european-resolve.org
 - [Phase 11]: Trailing-slash /team/<slug>/ 404s on production; fixed by 7 /team/<slug>/ 301 rules (8c5259c), live and curl-verified
 - [Phase 11]: 11-05: nav wordmark 1rem at max-width 22.5rem (not UI-SPEC 1.125rem, which measured 90.6px tall at 320px); header 58.6px at 320px, 65px above
+- [Phase 13]: fastify pinned 5.12.8 after human approval; tsx moved to dependencies; PORT/HOST read inline in server.ts
 
 ### Roadmap Evolution
 
@@ -106,6 +108,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-16T09:24:15.836Z
-Stopped at: Phase 12 complete, ready to plan Phase 13
+Last session: 2026-11-29T23:23:59.407Z
+Stopped at: Completed 13-01-PLAN.md
 Resume file: None

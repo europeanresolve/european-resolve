@@ -97,18 +97,18 @@ Plans:
 | 1-10 | v1.0 | see archive | Complete | 2026-11-14 |
 | 11. About section mechanics | v1.1 | 5/5 | Complete    | 2026-11-16 |
 | 12. Final copy, legal footer and release | v1.1 | 4/4 | Complete    | 2026-11-29 |
-| 13. Backend service, Docker image and CI split | v1.1 | 0/3 | Planned | - |
+| 13. Backend service, Docker image and CI split | v1.1 | 1/3 | In Progress | - |
 
 ### Phase 13: Backend service, Docker image and CI split
 
 **Goal:** `backend/` runs as a self-hosted TypeScript (Fastify) service built into a Docker image on ghcr.io by a new `backend.yml` workflow (paths `backend/**`, tests, then buildx push on `main`), while `ci.yml` ignores `backend/**` and the existing email scripts still run from the same image. First phase of the forms backend (SEED-261129-aox); details in `.planning/notes/forms-backend-architecture.md`.
 **Requirements**: BE-01, BE-02, BE-03, CI-01, CI-02, OPS-01
 **Depends on:** Nothing (independent of the site pages in Phase 12; the Cloudflare build watch-paths todo is a manual dashboard step)
-**Plans:** 3 plans
+**Plans:** 1/3 plans executed
 
 Plans:
 **Wave 1**
-- [ ] 13-01-PLAN.md — fastify legitimacy check, Fastify `GET /health` tracer (inject test, server, Docker image), email scripts from the image, `.dockerignore`
+- [x] 13-01-PLAN.md — fastify legitimacy check, Fastify `GET /health` tracer (inject test, server, Docker image), email scripts from the image, `.dockerignore`
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 13-02-PLAN.md — `backend.yml` (test then image, push only on main), `ci.yml` paths-ignore, human branch push and Cloudflare watch paths, green build-only branch run
