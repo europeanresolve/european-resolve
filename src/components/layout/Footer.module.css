@@ -39,8 +39,8 @@
   margin: 0;
   padding: 0;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1rem;
+  flex-direction: column;
+  gap: 0.25rem;
 }
 
 .right {
@@ -89,7 +89,8 @@
   }
 
   .legalDetails {
-    justify-content: center;
+    align-items: center;
+    text-align: center;
   }
 
   .links {
