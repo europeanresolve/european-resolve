@@ -75,7 +75,19 @@ Plans:
   2. The footer on every page shows the enterprise number, registered office, and RPR/RPM with court district.
   3. Before merging, the full curl matrix passes on the release-candidate preview deploy: all 7 `/team/<slug>` 301s (including the exact URL form printed on business cards), `/team` and `/team/` 301s, photos 200 with no hop, and `/r4u/:slug` still redirecting.
   4. The branch reaches `main` in one merge, so the route move, `_redirects`, nav change and final copy go live in the same production deploy, and the same curl matrix passes against european-resolve.org afterwards.
-**Plans**: TBD
+**Plans:** 4 plans
+
+Plans:
+**Wave 1**
+- [ ] 12-01-PLAN.md — Legal footer (enterprise number, registered office, RPR/RPM court) in en, nl, fr, de, uk on every page, test-first
+- [ ] 12-02-PLAN.md — Draft-copy sweep test for org pages (ABOUT-03/04), proven by mutation
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 12-03-PLAN.md — Local release gate, human confirms court and card URL and pushes the branch, preview curl matrix and production baseline
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 12-04-PLAN.md — Human single merge to main, production deploy wait, same curl matrix against european-resolve.org
+
 **UI hint**: yes
 
 ## Progress
@@ -84,7 +96,7 @@ Plans:
 |-------|-----------|----------------|--------|-----------|
 | 1-10 | v1.0 | see archive | Complete | 2026-11-14 |
 | 11. About section mechanics | v1.1 | 5/5 | Complete    | 2026-11-16 |
-| 12. Final copy, legal footer and release | v1.1 | 0/TBD | Not started | - |
+| 12. Final copy, legal footer and release | v1.1 | 0/4 | Planned | - |
 | 13. Backend service, Docker image and CI split | v1.1 | 0/TBD | Not started | - |
 
 ### Phase 13: Backend service, Docker image and CI split
