@@ -12,12 +12,30 @@ export type LegalNoticeCopy = {
 };
 
 // The court district is derived from the registered office (Haacht is in the Leuven judicial arrondissement); it is not in the KBO extract.
-export const legalNoticeCopy: Partial<Record<LocaleCode, LegalNoticeCopy>> & {
-  en: LegalNoticeCopy;
-} = {
+export const legalNoticeCopy: Record<LocaleCode, LegalNoticeCopy> = {
   en: {
     enterpriseNumberLabel: "Enterprise number",
     registeredOfficeLabel: "Registered office",
+    court: "RPR Leuven",
+  },
+  nl: {
+    enterpriseNumberLabel: "Ondernemingsnummer",
+    registeredOfficeLabel: "Maatschappelijke zetel",
+    court: "RPR Leuven",
+  },
+  fr: {
+    enterpriseNumberLabel: "Numéro d'entreprise",
+    registeredOfficeLabel: "Siège social",
+    court: "RPM Louvain",
+  },
+  de: {
+    enterpriseNumberLabel: "Unternehmensnummer",
+    registeredOfficeLabel: "Sitz",
+    court: "RPR Leuven",
+  },
+  uk: {
+    enterpriseNumberLabel: "Номер підприємства",
+    registeredOfficeLabel: "Юридична адреса",
     court: "RPR Leuven",
   },
 };
