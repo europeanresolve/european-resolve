@@ -52,6 +52,35 @@ npm run process-dmarc-reports:live -- --apply --archive
 
 Set `DMARC_ARCHIVE_FOLDER` in `.env` if you want a folder other than `DMARC-Reports`.
 
+## Run from the Docker image
+
+The same scripts run from the backend image, `ghcr.io/europeanresolve/european-resolve-backend:main` (published by the `backend.yml` workflow; run `docker login ghcr.io` first if the package is private). Its default command starts the HTTP service on port 3000 (`PORT` overrides it). To run a script instead, pass it as a one-shot command override. Both commands below run from `backend/`.
+
+DMARC dry run:
+
+```bash
+docker run --rm \
+  -v "$PWD/.env:/app/.env:ro" \
+  -v "$PWD/output:/app/output" \
+  ghcr.io/europeanresolve/european-resolve-backend:main \
+  npm run process-dmarc-reports:live -- --dry-run
+```
+
+Deployment-update preview:
+
+```bash
+docker run --rm \
+  -v /tmp/registrations.tsv:/tmp/registrations.tsv:ro \
+  -v "$PWD/out:/out" \
+  ghcr.io/europeanresolve/european-resolve-backend:main \
+  npm run send-deployment-update -- --preview --out /out/preview.html
+```
+
+Warnings:
+
+- Do not pass `.env` with docker's `--env-file` flag. Docker keeps the quotes around `SMTP_FROM`, so the From header would carry them. Mount the file as shown and let `node --env-file` read it.
+- The container user is `node` (uid 1000). On a Linux host the mounted `output` and `out` directories must be writable by it, or add `--user "$(id -u):$(id -g)"`.
+
 ## Stop future aggregate reports (Cloudflare / GoDaddy)
 
 **Do not automate this from the repo.** Edit the TXT record manually in Cloudflare (or GoDaddy if DNS is hosted there).
