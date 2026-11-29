@@ -49,9 +49,9 @@ Derived from `.planning/notes/forms-backend-architecture.md` and Phase 13 resear
 - [x] **BE-01**: `backend/` contains a Fastify app; `GET /health` returns 200 `{"status":"ok"}`; tests use `app.inject` without opening a port
 - [x] **BE-02**: `npm start` and the image's default command listen on `0.0.0.0`, port `PORT` (default 3000), and exit cleanly on SIGTERM
 - [x] **BE-03**: `backend/Dockerfile` builds an image whose default command is the server and from which `send-deployment-update` and `process-dmarc-reports` still run, with no secrets in the image
-- [ ] **CI-01**: `.github/workflows/backend.yml` runs on `backend/**` changes: typecheck and tests, then a buildx build; it pushes to ghcr.io only on `main` after tests pass
-- [ ] **CI-02**: `.github/workflows/ci.yml` does not run for pushes that only touch `backend/**`
-- [ ] **OPS-01**: Cloudflare Pages build watch paths exclude `backend/**` (manual dashboard setting)
+- [x] **CI-01**: `.github/workflows/backend.yml` runs on `backend/**` changes: typecheck and tests, then a buildx build; it pushes to ghcr.io only on `main` after tests pass
+- [x] **CI-02**: `.github/workflows/ci.yml` does not run for pushes that only touch `backend/**`
+- [x] **OPS-01**: Cloudflare Pages build watch paths exclude `backend/**` (manual dashboard setting)
 
 ## Future Requirements
 
@@ -102,9 +102,9 @@ Derived from `.planning/notes/forms-backend-architecture.md` and Phase 13 resear
 | BE-01 | Phase 13 | Complete |
 | BE-02 | Phase 13 | Complete |
 | BE-03 | Phase 13 | Complete |
-| CI-01 | Phase 13 | Pending |
-| CI-02 | Phase 13 | Pending |
-| OPS-01 | Phase 13 | Pending |
+| CI-01 | Phase 13 | Complete |
+| CI-02 | Phase 13 | Complete |
+| OPS-01 | Phase 13 | Complete |
 
 **Coverage:**
 - v1.1 requirements: 23 total
