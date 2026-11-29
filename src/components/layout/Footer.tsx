@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { LegalNotice } from "./LegalNotice";
 import styles from "./Footer.module.css";
 
 export function Footer() {
@@ -15,6 +16,7 @@ export function Footer() {
           >
             info@european-resolve.org
           </a>
+          <LegalNotice />
         </div>
         <div className={styles.right}>
           <nav className={styles.links} aria-label="Footer navigation">
