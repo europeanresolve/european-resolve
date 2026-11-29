@@ -416,11 +416,14 @@ Both prototyped (DMARC: env loaded, reached IMAP connect; preview: `Preview writ
 | A5 | `node` user is uid 1000 in `node:26-slim` (bind-mount write perms on Linux) | Pitfall 3 | Operator may need `--user "$(id -u):$(id -g)"` |
 | A6 | A new ghcr package in the org is created private by default and needs `docker login` on the host or a visibility change | Open Questions | Host pull fails until resolved; does not block this phase |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **ghcr package visibility / host pull auth.** First push creates `european-resolve-backend` in the `europeanresolve` org. The drive API push worked in the same org, so creation is allowed; visibility is unknown. Recommendation: verify after the first `main` push (`gh` needs `read:packages` scope; current token lacks it). Not a phase blocker.
+   RESOLVED: 13-03 Task 2 probes visibility anonymously after the first main push, records `visibility=public|private` in 13-03-SUMMARY.md, and hands the public/private and host pull-auth choice to a UAT human-check.
 2. **Deploying/running the container on the host (compose, network with the drive API).** Out of scope for this phase per the goal (ends at "image on ghcr.io"). The drive API repo has no compose file for production to copy (`deploy/` holds only Kong files).
+   RESOLVED: out of scope for Phase 13. The plans end at the image published on ghcr.io (13-03); host deployment belongs to a later phase.
 3. **Node 24 vs 26.** Recommend 26 (tested; matches drive API). Planner may pick 24 to match the site's `ci.yml`; then also use `node:24-slim`. Either way, `setup-node` and the base image must match.
+   RESOLVED: Node 26. The base image is `node:26-slim` (13-01 Task 2) and `backend.yml` uses `setup-node` `node-version: 26` (13-02 Task 1); the site's `ci.yml` stays on Node 24.
 
 ## Environment Availability
 
