@@ -2,20 +2,20 @@
 gsd_state_version: "1.0"
 milestone: v1.1
 milestone_name: About Us
-current_phase: 12
-current_phase_name: Final copy, legal footer and release
+current_phase: 13
+current_phase_name: Backend service, Docker image and CI split
 status: planning
-stopped_at: Phase 11 complete, ready to plan Phase 12
-last_updated: "2026-11-16T09:29:17.423Z"
-last_activity: 2026-11-16
-last_activity_desc: Phase 11 complete, transitioned to Phase 12
-state_head: 3ace45f8558c77949de8f29b95a860a61e1ac335
+stopped_at: Phase 12 complete, ready to plan Phase 13
+last_updated: "2026-11-29T22:42:28.362Z"
+last_activity: 2026-11-29
+last_activity_desc: Phase 12 complete, transitioned to Phase 13
+state_head: a0d6829b5c5f3c27d7604bbda60647dbf6bd7776
 progress:
-  total_phases: 2
-  completed_phases: 1
-  total_plans: 5
-  completed_plans: 5
-  percent: 50
+  total_phases: 3
+  completed_phases: 2
+  total_plans: 9
+  completed_plans: 9
+  percent: 67
 ---
 
 # Project State
@@ -29,17 +29,17 @@ See: .planning/PROJECT.md (updated 2026-11-15)
 
 ## Current Position
 
-Phase: 12 — Final copy, legal footer and release
+Phase: 13 — Backend service, Docker image and CI split
 Plan: Not started
 Status: Ready to plan
-Last activity: 2026-11-16 — Phase 11 complete, transitioned to Phase 12
+Last activity: 2026-11-29 — Phase 12 complete, transitioned to Phase 13
 
-Progress: [█████░░░░░] 50%
+Progress: [███████░░░] 67%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 5 (v1.1)
+- Total plans completed: 9 (v1.1)
 - Average duration: -
 - Total execution time: -
 
@@ -48,6 +48,7 @@ Progress: [█████░░░░░] 50%
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
 | 11 | 5 | - | - |
+| 12 | 4 | - | - |
 
 *Updated after each plan completion*
 **Per-Plan Metrics:**
@@ -106,5 +107,5 @@ Items acknowledged and deferred at milestone close, most recent first:
 ## Session Continuity
 
 Last session: 2026-11-16T09:24:15.836Z
-Stopped at: Phase 11 complete, ready to plan Phase 12
+Stopped at: Phase 12 complete, ready to plan Phase 13
 Resume file: None

@@ -11,8 +11,8 @@ Release is gated on org-supplied content: Mission copy, History copy, and footer
 
 - [x] **ABOUT-01**: Visitor can open `/about` and read Mission, History, and Team sections, in that order
 - [x] **ABOUT-02**: Each section has a stable anchor (`#mission`, `#history`, `#team`); jumping to one keeps its heading visible below the fixed nav
-- [ ] **ABOUT-03**: Mission section shows the final org-supplied mission copy
-- [ ] **ABOUT-04**: History section shows the org-supplied history copy
+- [x] **ABOUT-03**: Mission section shows the final org-supplied mission copy
+- [x] **ABOUT-04**: History section shows the org-supplied history copy
 - [x] **ABOUT-05**: Team section shows every member as a card linking to `/about/team/<slug>`
 - [x] **ABOUT-06**: Visitor can open a member profile at `/about/team/<slug>` (business card and QR unchanged) with breadcrumbs Home > About us > Name
 
@@ -35,12 +35,12 @@ Release is gated on org-supplied content: Mission copy, History copy, and footer
 
 ### Legal
 
-- [ ] **LEGAL-01**: Footer on every page shows enterprise number, registered office, and RPR/RPM with court district
+- [x] **LEGAL-01**: Footer on every page shows enterprise number, registered office, and RPR/RPM with court district
 
 ### Verification
 
 - [x] **QA-01**: Guard tests assert one redirect line per member, no `/team/*` splat, explicit 301 on every rule, no internal `/#team` links, and no em dashes in new copy
-- [ ] **QA-02**: Redirects verified with curl on a Cloudflare preview deploy before merging to `main`, including that `/r4u/:slug` still works
+- [x] **QA-02**: Redirects verified with curl on a Cloudflare preview deploy before merging to `main`, including that `/r4u/:slug` still works
 
 ## Future Requirements
 
@@ -73,8 +73,8 @@ Release is gated on org-supplied content: Mission copy, History copy, and footer
 |-------------|-------|--------|
 | ABOUT-01 | Phase 11 | Complete |
 | ABOUT-02 | Phase 11 | Complete |
-| ABOUT-03 | Phase 12 | Pending |
-| ABOUT-04 | Phase 12 | Pending |
+| ABOUT-03 | Phase 12 | Complete |
+| ABOUT-04 | Phase 12 | Complete |
 | ABOUT-05 | Phase 11 | Complete |
 | ABOUT-06 | Phase 11 | Complete |
 | NAV-01 | Phase 11 | Complete |
@@ -85,9 +85,9 @@ Release is gated on org-supplied content: Mission copy, History copy, and footer
 | LINK-04 | Phase 11 | Complete |
 | SEO-01 | Phase 11 | Complete |
 | SEO-02 | Phase 11 | Complete |
-| LEGAL-01 | Phase 12 | Pending |
+| LEGAL-01 | Phase 12 | Complete |
 | QA-01 | Phase 11 | Complete |
-| QA-02 | Phase 12 | Pending |
+| QA-02 | Phase 12 | Complete |
 
 **Coverage:**
 - v1.1 requirements: 17 total
