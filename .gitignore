@@ -124,5 +124,6 @@ brev.md
 .planning/intel/typography-system.md
 .planning/intel/visual-identity-proposal.md
 
-# GSD runtime state
+# GSD runtime state (machine-local; ROADMAP.md stays tracked)
 .planning/state.json
+.planning/STATE.md

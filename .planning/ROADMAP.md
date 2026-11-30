@@ -51,7 +51,7 @@ Full details: `.planning/milestones/v1.1-ROADMAP.md`
 - Drive API GDPR erasure must be brought forward, or a manual erasure procedure must be agreed, before Phase 17 can pass. Todo: `drive-api-erasure-for-retention`. Decide early; it does not block Phases 14-16.
 
 - [x] **Phase 14: Volunteer submission route** - Backend accepts, validates and stores volunteer submissions on a public route; the storage API stays internal (completed 2026-11-30)
-- [ ] **Phase 15: Open positions API** - `GET /positions` from `positions.xlsx`; a submission must name exactly one listed position (blocked on drive API plan 04-01)
+- [x] **Phase 15: Open positions API** - `GET /positions` from `positions.xlsx`; a submission must name exactly one listed position (blocked on drive API plan 04-01) (completed 2026-11-30)
 - [ ] **Phase 16: Volunteer form page** - Localized static page with the form and positions (pre-rendered, refreshed client-side), or a notice when none are open; preview only
 - [ ] **Phase 17: Privacy, retention and go-live** - Rehearsed one-month erasure procedure, updated `/privacy`, and the single merge to `main` (blocked on drive API erasure decision)
 
@@ -86,7 +86,7 @@ Plans:
   1. `GET /positions` returns title, description, time commitment, location and optional deadline for each listed position, and adding or removing a row in `positions.xlsx` changes the response.
   2. A submission naming exactly one currently listed position is stored with that position.
   3. A submission naming no position, several positions, an unknown position, or a position since removed from the sheet is rejected and nothing is stored.
-**Plans:** 2/2 plans executed
+**Plans:** 2/2 plans complete
 
 Plans:
 **Wave 1**
@@ -126,6 +126,6 @@ Plans:
 | 1-10 | v1.0 | see archive | Complete | 2026-11-14 |
 | 11-13 | v1.1 | 12/12 | Complete | 2026-11-30 |
 | 14. Volunteer submission route | v1.2 | 3/3 | Complete    | 2026-11-30 |
-| 15. Open positions API | v1.2 | 1/2 | In Progress |  |
+| 15. Open positions API | v1.2 | 2/2 | Complete    | 2026-11-30 |
 | 16. Volunteer form page | v1.2 | 0/TBD | Not started | - |
 | 17. Privacy, retention and go-live | v1.2 | 0/TBD | Not started | - |
