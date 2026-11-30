@@ -4,17 +4,17 @@ milestone: v1.1
 milestone_name: About Us
 current_phase: 13
 current_phase_name: Backend service, Docker image and CI split
-status: executing
-stopped_at: Completed 13-02-PLAN.md
-last_updated: "2026-11-29T23:35:47.900Z"
+status: verifying
+stopped_at: Completed 13-03-PLAN.md
+last_updated: "2026-11-30T05:03:57.900Z"
 last_activity: 2026-11-29
 last_activity_desc: Phase 12 complete, transitioned to Phase 13
-state_head: 41eae37c36cb035ab825ab28cae4f3b48d26d8be
+state_head: ddfbcbe1ed350fa05083e7ae53facf9922606ca8
 progress:
   total_phases: 3
   completed_phases: 2
   total_plans: 12
-  completed_plans: 11
+  completed_plans: 12
   percent: 67
 ---
 
@@ -31,7 +31,7 @@ See: .planning/PROJECT.md (updated 2026-11-15)
 
 Phase: 13 (Backend service, Docker image and CI split) — EXECUTING
 Plan: 3 of 3
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-11-29 — Phase 12 complete, transitioned to Phase 13
 
 Progress: [███████░░░] 67%
@@ -62,6 +62,7 @@ Progress: [███████░░░] 67%
 | Phase 11 P05 | 20min | 3 tasks | 3 files |
 | Phase 13 P01 | 25min | 3 tasks | 8 files |
 | Phase 13 P02 | 20min | 3 tasks | 3 files |
+| Phase 13 P03 | 15min | 2 tasks | 0 files |
 
 ## Accumulated Context
 
@@ -85,6 +86,7 @@ Recent decisions affecting current work:
 - [Phase 11]: 11-05: nav wordmark 1rem at max-width 22.5rem (not UI-SPEC 1.125rem, which measured 90.6px tall at 320px); header 58.6px at 320px, 65px above
 - [Phase 13]: fastify pinned 5.12.8 after human approval; tsx moved to dependencies; PORT/HOST read inline in server.ts
 - [Phase 13]: Image name ghcr.io/europeanresolve/european-resolve-backend; backend.yml is push-only (no pull_request) so branch pushes run once
+- [Phase 13]: 13-03: merged by fast-forward; backend image published to ghcr.io (tags main, sha-085c464), package visibility=public, CI-02 backend-only negative pending UAT
 
 ### Roadmap Evolution
 
@@ -110,6 +112,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-29T23:35:47.787Z
-Stopped at: Completed 13-02-PLAN.md
+Last session: 2026-11-30T05:03:57.797Z
+Stopped at: Completed 13-03-PLAN.md
 Resume file: None
