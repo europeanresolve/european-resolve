@@ -22,9 +22,36 @@ export const setup = (
   return { app, store };
 };
 
+const withoutKeys = (...keys: (keyof typeof valid)[]): Record<string, unknown> => {
+  const copy = { ...valid } as Record<string, unknown>;
+  for (const key of keys) {
+    delete copy[key];
+  }
+  return copy;
+};
+
+const repeat = (ch: string, n: number) => ch.repeat(n);
+
+const maxEmail254 = (): string => {
+  const labels = [
+    repeat("a", 63),
+    repeat("b", 63),
+    repeat("c", 63),
+    repeat("d", 50),
+  ];
+  const domain = labels.join(".");
+  const suffix = `@${domain}`;
+  const local = repeat("e", 254 - suffix.length);
+  const email = `${local}${suffix}`;
+  if (email.length !== 254) {
+    throw new Error(`email length ${email.length}`);
+  }
+  return email;
+};
+
 export const post = async (
   app: FastifyInstance,
-  payload: typeof valid | string,
+  payload: typeof valid | string | Record<string, unknown>,
   headers: Record<string, string> = {},
   remoteAddress?: string,
 ) => {
@@ -202,6 +229,239 @@ describe("payload size, content type and JSON", () => {
     for (const res of cases) {
       errorBodyKeysOnly(res.json() as Record<string, unknown>);
     }
+
+    await app.close();
+  });
+});
+
+describe("schema (D-12)", () => {
+  it.each([
+    {
+      case: "missing name",
+      payload: () => withoutKeys("name"),
+      field: "name",
+      keyword: "required",
+    },
+    {
+      case: 'name ""',
+      payload: () => ({ ...valid, name: "" }),
+      field: "name",
+    },
+    {
+      case: "name whitespace",
+      payload: () => ({ ...valid, name: "   " }),
+      field: "name",
+    },
+    {
+      case: "name over max",
+      payload: () => ({ ...valid, name: repeat("n", 101) }),
+      field: "name",
+      keyword: "maxLength",
+    },
+    {
+      case: "missing email",
+      payload: () => withoutKeys("email"),
+      field: "email",
+      keyword: "required",
+    },
+    {
+      case: "invalid email format",
+      payload: () => ({ ...valid, email: "not-an-email" }),
+      field: "email",
+      keyword: "format",
+    },
+    {
+      case: "email over max",
+      payload: () => ({ ...valid, email: `${repeat("e", 250)}@x.co` }),
+      field: "email",
+    },
+    {
+      case: "phone over max",
+      payload: () => ({ ...valid, phone: repeat("p", 31) }),
+      field: "phone",
+      keyword: "maxLength",
+    },
+    {
+      case: "phone wrong type",
+      payload: () => ({ ...valid, phone: 123 }),
+      field: "phone",
+      keyword: "type",
+    },
+    {
+      case: "missing cityCountry",
+      payload: () => withoutKeys("cityCountry"),
+      field: "cityCountry",
+      keyword: "required",
+    },
+    {
+      case: "cityCountry over max",
+      payload: () => ({ ...valid, cityCountry: repeat("c", 101) }),
+      field: "cityCountry",
+    },
+    {
+      case: "languages empty",
+      payload: () => ({ ...valid, languages: [] }),
+      field: "languages",
+    },
+    {
+      case: "languages unknown code",
+      payload: () => ({ ...valid, languages: ["ru"] }),
+      field: "languages",
+      keyword: "enum",
+    },
+    {
+      case: "languages wrong type",
+      payload: () => ({ ...valid, languages: "en" }),
+      field: "languages",
+      keyword: "type",
+    },
+    {
+      case: "languages duplicate",
+      payload: () => ({ ...valid, languages: ["en", "en"] }),
+      field: "languages",
+    },
+    {
+      case: "missing helpAreas",
+      payload: () => withoutKeys("helpAreas"),
+      field: "helpAreas",
+      keyword: "required",
+    },
+    {
+      case: "helpAreas unknown",
+      payload: () => ({ ...valid, helpAreas: ["cooking"] }),
+      field: "helpAreas",
+      keyword: "enum",
+    },
+    {
+      case: "helpNote over max",
+      payload: () => ({ ...valid, helpNote: repeat("h", 1001) }),
+      field: "helpNote",
+      keyword: "maxLength",
+    },
+    {
+      case: "missing availability",
+      payload: () => withoutKeys("availability"),
+      field: "availability",
+      keyword: "required",
+    },
+    {
+      case: "availability over max",
+      payload: () => ({ ...valid, availability: repeat("a", 501) }),
+      field: "availability",
+    },
+    {
+      case: "missing position",
+      payload: () => withoutKeys("position"),
+      field: "position",
+      keyword: "required",
+    },
+    {
+      case: 'position ""',
+      payload: () => ({ ...valid, position: "" }),
+      field: "position",
+    },
+    {
+      case: "position over max",
+      payload: () => ({ ...valid, position: repeat("p", 201) }),
+      field: "position",
+      keyword: "maxLength",
+    },
+    {
+      case: "consent false",
+      payload: () => ({ ...valid, consent: false }),
+      field: "consent",
+      keyword: "const",
+    },
+    {
+      case: "consent string",
+      payload: () => ({ ...valid, consent: "true" }),
+      field: "consent",
+      keyword: "type",
+    },
+    {
+      case: "missing consent",
+      payload: () => withoutKeys("consent"),
+      field: "consent",
+      keyword: "required",
+    },
+  ])("rejects $case", async ({ payload, field, keyword }) => {
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const { app } = setup(store);
+    const res = await post(app, payload());
+
+    expect(res.statusCode).toBe(400);
+    const body = res.json() as { error: string; fields?: Record<string, string> };
+    expect(body.error).toBe("validation_failed");
+    expect(body.fields).toBeDefined();
+    expect(body.fields).toHaveProperty(field);
+    if (keyword !== undefined) {
+      expect(body.fields![field]).toBe(keyword);
+    }
+    expect(store).not.toHaveBeenCalled();
+
+    await app.close();
+  });
+
+  it("rejects an unknown key without echoing it", async () => {
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const { app } = setup(store);
+    const res = await post(app, { ...valid, zzz: 1 });
+
+    expect(res.statusCode).toBe(400);
+    const body = res.json() as Record<string, unknown>;
+    expect(body.error).toBe("validation_failed");
+    expect(body).not.toHaveProperty("fields");
+    expect(store).not.toHaveBeenCalled();
+
+    await app.close();
+  });
+
+  it("accepts every field at its maximum", async () => {
+    const atMax = {
+      name: repeat("n", 100),
+      email: maxEmail254(),
+      phone: repeat("p", 30),
+      cityCountry: repeat("c", 100),
+      languages: ["en", "fr", "nl", "de", "uk"],
+      helpAreas: ["events", "translation", "design", "outreach", "other"],
+      helpNote: repeat("h", 1000),
+      availability: repeat("a", 500),
+      position: repeat("p", 200),
+      consent: true,
+    };
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const { app } = setup(store);
+    const res = await post(app, atMax);
+
+    expect(res.statusCode).toBe(201);
+    expect(store).toHaveBeenCalledTimes(1);
+    expect(store).toHaveBeenCalledWith(atMax);
+
+    await app.close();
+  });
+
+  it("accepts optional fields absent and an empty helpAreas", async () => {
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const { app } = setup(store);
+    const payload = { ...valid, helpAreas: [] };
+    const res = await post(app, payload);
+
+    expect(res.statusCode).toBe(201);
+    expect(store).toHaveBeenCalledTimes(1);
+    expect(store).toHaveBeenCalledWith(payload);
+
+    await app.close();
+  });
+
+  it("never stores the honeypot key", async () => {
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const { app } = setup(store);
+    const res = await post(app, { ...valid, website: "" });
+
+    expect(res.statusCode).toBe(201);
+    expect(store).toHaveBeenCalledTimes(1);
+    expect(store).toHaveBeenCalledWith(valid);
+    expect(store.mock.calls[0]![0]).not.toHaveProperty("website");
 
     await app.close();
   });
