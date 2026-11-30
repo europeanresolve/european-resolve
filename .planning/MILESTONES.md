@@ -1,5 +1,22 @@
 # Milestones
 
+## v1.1 About Us (Shipped: 2026-11-30)
+
+**Phases completed:** 3 phases, 12 plans, 12 tasks
+
+**Key accomplishments:**
+- New /about page (final Mission and History copy, Team grid, canonical metadata), nav "About us", Team cards at /about/team/<slug>, homepage mission teaser, and a Map-based location.replace hop for legacy /#team and /#about links, all guarded by tests.
+- Member profiles moved to /about/team/<slug> with Home > About us > name breadcrumbs and an absolute canonical; sitemap gains /about while member pages stay unlisted.
+- Nine explicit Cloudflare 301 rules send /team, /team/ and each of the 7 /team/<slug> URLs to /about, with no splat so /team/<slug>.png photos keep serving, guarded by a vitest that parses the real public/_redirects.
+- Phase 11 went live on production (user's call, main a5a36ee). All 26 curl matrix rows pass on european-resolve.org. One gap: `/team/<slug>/` with a trailing slash now returns 404.
+- `white-space: nowrap` on nav links plus a `@media (max-width: 22.5rem)` block (gap 1rem, wordmark 1rem) keeps the fixed header on one row at 320px, proven in headless Chromium on the local export and on production.
+- Phase 12: final Mission, History and legal footer copy dropped in, preview re-verified, single merge to `main`.
+- Phase 13: `backend/` forms service with `GET /health`, shipped as a ghcr.io Docker image with its own `backend.yml` CI, split from the Cloudflare site build (image pushed on `main`, site CI unaffected).
+
+**Known gaps (acknowledged at close):** Phase 13 `13-VERIFICATION.md` is `human_needed` (UAT passed 4/4); `/team/<slug>/` with a trailing slash returns 404. Deferred: todos `drive-api-erasure-for-retention`, `drive-api-sheets-tracer-first`; seed `SEED-261129-aox` (forms backend milestone).
+
+---
+
 ## v1.0 Run for Ukraine (Shipped: 2026-11-14)
 
 **Phases completed:** 11 phases, 38 plans, 14 tasks

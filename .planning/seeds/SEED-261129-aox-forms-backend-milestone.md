@@ -5,6 +5,10 @@ planted: 2026-11-29
 planted_during: v1.1 About Us (Phase 12 pending)
 trigger_when: when milestone v1.1 About Us closes and the next milestone starts
 scope: Large
+audit_acknowledged:
+  milestone: v1.1
+  at: 2026-11-30
+  status: dormant
 ---
 # SEED-261129-aox: Forms backend milestone (volunteer form + open positions)
 

@@ -2,19 +2,11 @@
 
 ## Current State
 
-v1.0 shipped 2026-11-14 (phases 1-8, event completed, registration closed). The planned post-event emails (old phases 9-10: thank-you email, Hurkit deployment update blast) shipped outside GSD right after. The site is now fully static (backend API removed post-closure). Next: v1.1 About Us.
+v1.1 About Us shipped 2026-11-30: `/about` (Mission, History, Team), "About us" nav, team profiles at `/about/team/[slug]` with 301s from the old URLs, and a `backend/` forms service shipped as a ghcr.io Docker image with its own CI. v1.0 shipped 2026-11-14 (Run for Ukraine, event completed, registration closed).
 
-## Current Milestone: v1.1 About Us
+## Next Milestone Goals
 
-**Goal:** Give European Resolve a proper About Us section (Mission, History, Team) in the main navigation, without breaking any existing team links.
-
-**Target features:**
-- New `/about` page with Mission (full), History, and Team (grid moved off the homepage) sections
-- Main nav "Team" replaced by "About us" linking to `/about`
-- Homepage About/Team sections replaced by a short mission teaser linking to `/about` (exact line decided in planning)
-- Team profiles move to `/about/team/[slug]`; Cloudflare `_redirects` 301s `/team/*` there and `/team` to `/about#team` (QR business cards keep working)
-- Legacy `/#team` links land on `/about#team` via a client-side hop on the homepage (fragments never reach the server)
-- Breadcrumbs, sitemap, and metadata reflect the new hierarchy
+Forms backend (volunteer form + open positions). See seed `SEED-261129-aox` and the two drive-api todos in `.planning/todos/`. Start with `/gsd-new-milestone`.
 
 ## What This Is
 
@@ -40,14 +32,17 @@ european-resolve.org is a credible, transparent public face for the organisation
 - ✓ i18n for event pages (en, fr, nl, de, uk) — v1.0
 - ✓ Post-event thank-you email and Hurkit deployment update blast — shipped outside GSD after v1.0
 
+- ✓ `/about` page with Mission, History and Team sections — v1.1
+- ✓ "About us" in main navigation replacing "Team" — v1.1
+- ✓ Homepage mission teaser linking to `/about` — v1.1
+- ✓ Team profiles at `/about/team/[slug]` with 301s from `/team/*` and `/team` — v1.1
+- ✓ Legacy `/#team` links reach `/about#team` — v1.1
+- ✓ Breadcrumbs, sitemap, metadata updated for the About hierarchy — v1.1
+- ✓ Backend service Docker image on ghcr.io with CI split from the site build — v1.1
+
 ### Active
 
-- [ ] `/about` page with Mission, History, and Team sections
-- [ ] "About us" in main navigation replacing "Team"
-- [ ] Homepage mission teaser linking to `/about`
-- [ ] Team profiles at `/about/team/[slug]` with 301s from `/team/*` and `/team`
-- [ ] Legacy `/#team` links reach `/about#team`
-- [ ] Breadcrumbs, sitemap, metadata updated for the About hierarchy
+(none; next milestone defines its requirements)
 
 ### Out of Scope
 
@@ -118,10 +113,10 @@ Lovable prototype screenshots provide visual/UX reference. Implementation uses e
 | English first, i18n later | Ship faster; structure supports FR/UK addition without rewrite | — Pending |
 | Subpath routing | `/events/2026-run-for-ukraine/` keeps event within existing site hierarchy | — Pending |
 | No per-runner attribution (v1) | Jar model doesn't support it; can add self-reported pledges later | — Pending |
-| Mission on both homepage (short line) and `/about` (full) | Mission is the front door; About holds the depth | — Pending |
-| Team profiles move to `/about/team/[slug]` with 301s | Cleaner hierarchy; Cloudflare redirects keep QR cards and old links working | — Pending |
-| `/#team` handled client-side, not by Cloudflare | URL fragments never reach the server, so `_redirects` cannot match them | — Pending |
-| About Us copy (Mission, History) supplied by the team | Copy owned by the org; draft mission from strategic foundations is the placeholder | — Pending |
+| Mission on both homepage (short line) and `/about` (full) | Mission is the front door; About holds the depth | ✓ Good |
+| Team profiles move to `/about/team/[slug]` with 301s | Cleaner hierarchy; Cloudflare redirects keep QR cards and old links working | ✓ Good |
+| `/#team` handled client-side, not by Cloudflare | URL fragments never reach the server, so `_redirects` cannot match them | ✓ Good |
+| About Us copy (Mission, History) supplied by the team | Copy owned by the org; draft mission from strategic foundations is the placeholder | ✓ Good |
 
 ## Evolution
 
@@ -141,4 +136,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-15 after starting v1.1 About Us milestone*
+*Last updated: 2026-11-30 after v1.1 About Us milestone*

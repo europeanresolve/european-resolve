@@ -31,6 +31,10 @@ human_verification:
   - test: "ghcr package visibility decision: in GitHub org Packages, european-resolve-backend, confirm that public is intended."
     expected: "Owner confirms public (image holds only public repo source and no secrets), or makes it private and plans `docker login ghcr.io` with a read:packages token on the host."
     why_human: "Policy decision. Verifier confirmed the package is currently anonymously pullable (OCI index returned with an empty DOCKER_CONFIG, exit 0)."
+audit_acknowledged:
+  milestone: v1.1
+  at: 2026-11-30
+  status: human_needed
 ---
 
 # Phase 13: Backend service, Docker image and CI split Verification Report
