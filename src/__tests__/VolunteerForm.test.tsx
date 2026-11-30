@@ -203,7 +203,7 @@ describe("fields and payload (FORM-01, D-16)", () => {
     fireEvent.click(screen.getByRole("checkbox", { name: "Translation" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Events" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Ukrainian" }));
-    fireEvent.change(screen.getByLabelText(/Anything else we should know/i), {
+    fireEvent.change(screen.getByLabelText(/Anything else you'd like/i), {
       target: { value: " I design posters " },
     });
     fireEvent.click(screen.getByRole("button", { name: "Send application" }));
@@ -228,7 +228,7 @@ describe("fields and payload (FORM-01, D-16)", () => {
     fireEvent.change(screen.getByLabelText("Phone (optional)"), {
       target: { value: "   " },
     });
-    fireEvent.change(screen.getByLabelText(/Anything else we should know/i), {
+    fireEvent.change(screen.getByLabelText(/Anything else you'd like/i), {
       target: { value: "  " },
     });
     const honeypot = document.querySelector('input[name="website"]') as HTMLInputElement;
@@ -385,7 +385,7 @@ describe("form affordances", () => {
     expect(screen.getByLabelText("Email")).toHaveAttribute("maxLength", "254");
     expect(screen.getByLabelText("Phone (optional)")).toHaveAttribute("maxLength", "30");
     expect(screen.getByLabelText("City and country")).toHaveAttribute("maxLength", "100");
-    expect(screen.getByLabelText(/Anything else we should know/i)).toHaveAttribute(
+    expect(screen.getByLabelText(/Anything else you'd like/i)).toHaveAttribute(
       "maxLength",
       "1000",
     );
