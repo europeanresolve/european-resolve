@@ -15,13 +15,6 @@ export const valid = {
   consent: true,
 };
 
-export const setup = (
-  store = vi.fn().mockResolvedValue("rec-1"),
-): { app: FastifyInstance; store: ReturnType<typeof vi.fn> } => {
-  const app = buildApp({ storeVolunteer: store });
-  return { app, store };
-};
-
 const withoutKeys = (...keys: (keyof typeof valid)[]): Record<string, unknown> => {
   const copy = { ...valid } as Record<string, unknown>;
   for (const key of keys) {
@@ -31,6 +24,32 @@ const withoutKeys = (...keys: (keyof typeof valid)[]): Record<string, unknown> =
 };
 
 const repeat = (ch: string, n: number) => ch.repeat(n);
+
+const row = (title: string, deadline: string | null = null) => ({
+  Title: title,
+  Description: "d",
+  "Time commitment": "t",
+  Location: "l",
+  Deadline: deadline,
+});
+
+const listedRows = [
+  row("Event volunteer"),
+  row("Translator"),
+  row(repeat("p", 200)),
+];
+
+export const setup = (
+  store = vi.fn().mockResolvedValue("rec-1"),
+  readPositions = vi.fn().mockResolvedValue(listedRows),
+): {
+  app: FastifyInstance;
+  store: ReturnType<typeof vi.fn>;
+  readPositions: ReturnType<typeof vi.fn>;
+} => {
+  const app = buildApp({ storeVolunteer: store, readPositions });
+  return { app, store, readPositions };
+};
 
 const maxEmail254 = (): string => {
   const labels = [
@@ -90,19 +109,35 @@ describe("POST /volunteer-applications", () => {
   it("stores a valid submission through the drive API and returns only the id", async () => {
     vi.stubEnv("STORAGE_API_URL", "http://drive.internal:8080");
     vi.stubEnv("STORAGE_API_KEY", "test-key");
+    vi.stubEnv(
+      "POSITIONS_SHEET_PATH",
+      "/v1/content/volunteering/positions.xlsx/Open",
+    );
     vi.resetModules();
 
-    const fetchMock = vi.fn(async () =>
-      new Response(
+    const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
+      const method = init?.method?.toUpperCase();
+      if (method === "POST") {
+        return new Response(
+          JSON.stringify({
+            ...valid,
+            id: "rec-1",
+            createdAt: "2026-11-30T10:00:00.000Z",
+            updatedAt: "2026-11-30T10:00:00.000Z",
+          }),
+          { status: 201, headers: { "content-type": "application/json" } },
+        );
+      }
+      return new Response(
         JSON.stringify({
-          ...valid,
-          id: "rec-1",
-          createdAt: "2026-11-30T10:00:00.000Z",
-          updatedAt: "2026-11-30T10:00:00.000Z",
+          name: "Open",
+          rowCount: 2,
+          items: [row("Event volunteer")],
+          nextCursor: null,
         }),
-        { status: 201, headers: { "content-type": "application/json" } },
-      ),
-    );
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    });
     vi.stubGlobal("fetch", fetchMock);
 
     const { buildApp: freshBuildApp } = await import("./app.js");
@@ -112,8 +147,18 @@ describe("POST /volunteer-applications", () => {
 
     expect(res.statusCode).toBe(201);
     expect(res.json()).toEqual({ id: "rec-1" });
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const [sheetUrl, sheetInit] = fetchMock.mock.calls[0] as [
+      string,
+      RequestInit,
+    ];
+    expect(sheetUrl).toBe(
+      "http://drive.internal:8080/v1/content/volunteering/positions.xlsx/Open",
+    );
+    expect(sheetInit.method).toBeUndefined();
+    const sheetHeaders = sheetInit.headers as Record<string, string>;
+    expect(sheetHeaders.authorization).toBe("Bearer test-key");
+    const [url, init] = fetchMock.mock.calls[1] as [string, RequestInit];
     expect(url).toBe("http://drive.internal:8080/v1/volunteer-applications");
     expect(init.method).toBe("POST");
     const headers = init.headers as Record<string, string>;
@@ -148,6 +193,37 @@ describe("POST /volunteer-applications", () => {
     expect(res.json()).toEqual({ error: "storage_unavailable" });
     expect(res.body).not.toContain("olena@example.org");
     expect(store).toHaveBeenCalledTimes(1);
+
+    await app.close();
+  });
+});
+
+
+describe("open position check (POS-02)", () => {
+  it("stores a submission naming a listed position", async () => {
+    const { app, store, readPositions } = setup();
+    const res = await post(app, valid);
+
+    expect(res.statusCode).toBe(201);
+    expect(store).toHaveBeenCalledTimes(1);
+    expect(store).toHaveBeenCalledWith(valid);
+    expect(readPositions).toHaveBeenCalledTimes(1);
+
+    await app.close();
+  });
+
+  it("rejects an unlisted position and stores nothing", async () => {
+    const { app, store, readPositions } = setup();
+    const res = await post(app, { ...valid, position: "Grant writer" });
+
+    expect(res.statusCode).toBe(400);
+    expect(res.json()).toEqual({
+      error: "validation_failed",
+      fields: { position: "enum" },
+    });
+    expect(store).not.toHaveBeenCalled();
+    expect(readPositions).toHaveBeenCalledTimes(1);
+    expect(res.body).not.toContain("Grant writer");
 
     await app.close();
   });
@@ -802,7 +878,7 @@ describe("abuse handling (BACK-04)", () => {
 describe("client IP (D-03)", () => {
   it("keys on the X-Forwarded-For client behind a trusted proxy", async () => {
     const store = vi.fn().mockResolvedValue("rec-1");
-    const app = buildApp({ storeVolunteer: store, trustProxy: "127.0.0.1" });
+    const app = buildApp({ storeVolunteer: store, readPositions: vi.fn().mockResolvedValue(listedRows), trustProxy: "127.0.0.1" });
     const hdr = { "x-forwarded-for": "198.51.100.1, 203.0.113.9" };
 
     for (let i = 0; i < 10; i++) {
@@ -819,8 +895,7 @@ describe("client IP (D-03)", () => {
 
   it("keys on the X-Forwarded-For client when the peer is a Cloudflare edge", async () => {
     const store = vi.fn().mockResolvedValue("rec-1");
-    const app = buildApp({
-      storeVolunteer: store,
+    const app = buildApp({ storeVolunteer: store, readPositions: vi.fn().mockResolvedValue(listedRows),
       trustProxy: "173.245.48.0/20",
     });
     const hdr = { "x-forwarded-for": "198.51.100.7" };
@@ -839,8 +914,7 @@ describe("client IP (D-03)", () => {
 
   it("keys on the client through Cloudflare and a local proxy", async () => {
     const store = vi.fn().mockResolvedValue("rec-1");
-    const app = buildApp({
-      storeVolunteer: store,
+    const app = buildApp({ storeVolunteer: store, readPositions: vi.fn().mockResolvedValue(listedRows),
       trustProxy: "127.0.0.1,173.245.48.0/20",
     });
     const hdr = { "x-forwarded-for": "198.51.100.7, 173.245.48.1" };
@@ -862,7 +936,7 @@ describe("client IP (D-03)", () => {
 
   it("ignores X-Forwarded-For and CF-Connecting-IP from an untrusted peer", async () => {
     const store = vi.fn().mockResolvedValue("rec-1");
-    const app = buildApp({ storeVolunteer: store, trustProxy: "127.0.0.1" });
+    const app = buildApp({ storeVolunteer: store, readPositions: vi.fn().mockResolvedValue(listedRows), trustProxy: "127.0.0.1" });
 
     for (let i = 0; i < 10; i++) {
       const n = 101 + i;
@@ -890,7 +964,7 @@ describe("client IP (D-03)", () => {
 
   it("ignores X-Forwarded-For when trustProxy is off", async () => {
     const store = vi.fn().mockResolvedValue("rec-1");
-    const app = buildApp({ storeVolunteer: store });
+    const app = buildApp({ storeVolunteer: store, readPositions: vi.fn().mockResolvedValue(listedRows) });
     const peer = "192.0.2.60";
 
     for (let i = 0; i < 10; i++) {
