@@ -145,9 +145,15 @@ export const registerVolunteer = (
         website?: string;
       };
       const { website: _website, ...record } = body;
-      const positions = parsePositions(await readPositions(), request.log);
-      const titles = new Set(positions.map((p) => p.title));
-      const position = record.position as string;
+      const position = (record.position as string).trim();
+      let titles: Set<string>;
+      try {
+        const positions = parsePositions(await readPositions(), request.log);
+        titles = new Set(positions.map((p) => p.title));
+      } catch (err) {
+        request.log.error({ err }, "positions read failed");
+        return reply.code(503).send({ error: "positions_unavailable" });
+      }
       if (!titles.has(position)) {
         return reply.code(400).send({
           error: "validation_failed",
@@ -155,7 +161,7 @@ export const registerVolunteer = (
         });
       }
       try {
-        const id = await store(record);
+        const id = await store({ ...record, position });
         return reply.code(201).send({ id });
       } catch (err) {
         request.log.error({ err }, "volunteer store failed");
