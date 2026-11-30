@@ -6,18 +6,16 @@ export type StoreVolunteer = (
   record: Record<string, unknown>,
 ) => Promise<string>;
 
-const ALLOWED_ORIGIN = "https://european-resolve.org";
-
-const originGuard = async (
-  request: FastifyRequest,
-  reply: FastifyReply,
-): Promise<void> => {
-  if (request.headers.origin !== ALLOWED_ORIGIN) {
-    return reply.code(403).send({ error: "origin_not_allowed" });
-  }
-  reply.header("access-control-allow-origin", ALLOWED_ORIGIN);
-  reply.header("vary", "Origin");
-};
+const originGuard =
+  (allowed: ReadonlySet<string>) =>
+  async (request: FastifyRequest, reply: FastifyReply): Promise<void> => {
+    const origin = request.headers.origin;
+    if (origin === undefined || !allowed.has(origin)) {
+      return reply.code(403).send({ error: "origin_not_allowed" });
+    }
+    reply.header("access-control-allow-origin", origin);
+    reply.header("vary", "Origin");
+  };
 
 export const rateLimiter = (max: number, windowMs: number) => {
   const buckets = new Map<string, { n: number; reset: number }>();
@@ -116,12 +114,14 @@ export const registerVolunteer = (
   app: FastifyInstance,
   store: StoreVolunteer,
   readPositions: ReadPositions,
+  allowed: ReadonlySet<string>,
 ): void => {
   const limit = rateLimiter(10, 60 * 60 * 1000);
+  const guard = originGuard(allowed);
 
   app.options(
     "/volunteer-applications",
-    { onRequest: originGuard },
+    { onRequest: guard },
     async (_request, reply) => {
       return reply
         .code(204)
@@ -136,7 +136,7 @@ export const registerVolunteer = (
     "/volunteer-applications",
     {
       bodyLimit: 8192,
-      onRequest: [originGuard, limit],
+      onRequest: [guard, limit],
       preValidation: honeypot,
       schema: { body: volunteerBody },
     },

@@ -1,9 +1,11 @@
 import { buildApp } from "./app.js";
 import { config } from "./config.js";
 
-// Volunteer submissions need storage; DMARC/email scripts import config without these vars.
-if (!config.storage.url || !config.storage.apiKey) {
-  throw new Error("STORAGE_API_URL and STORAGE_API_KEY are required");
+// Volunteer submissions and open positions need storage; DMARC/email scripts import config without these vars.
+if (!config.storage.url || !config.storage.apiKey || !config.storage.positionsPath) {
+  throw new Error(
+    "STORAGE_API_URL, STORAGE_API_KEY and POSITIONS_SHEET_PATH are required",
+  );
 }
 
 const app = buildApp({ logger: true, trustProxy: config.http.trustProxy });
