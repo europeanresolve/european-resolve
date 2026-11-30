@@ -19,6 +19,7 @@ A public backend route accepts volunteer submissions, validates them at the back
 ### Public hosting
 - **D-02:** Browsers reach the backend at `https://api.european-resolve.org`. CORS allows only `https://european-resolve.org` (BACK-03).
 - **D-03:** DNS is proxied through Cloudflare. The backend reads the real client IP via Fastify `trustProxy`, configured by env and off by default, using `CF-Connecting-IP` / `X-Forwarded-For`.
+  - **Amendment (2026-11-30, user-confirmed):** the client IP is resolved from `X-Forwarded-For` through Fastify `trustProxy` only. `CF-Connecting-IP` is not read, because any direct peer can forge it. It must still work behind the Cloudflare proxy: Cloudflare appends the real client IP to `X-Forwarded-For`, so `TRUST_PROXY` lists Cloudflare's published edge ranges (https://www.cloudflare.com/ips/, IPv4 and IPv6) plus any local reverse-proxy hop (e.g. `127.0.0.1` or the Docker bridge) as a comma-separated IP/CIDR string.
 - **D-04:** Phase 14 is code only: tested code and the ghcr image. Server, DNS and running the image are manual steps, noted in the phase docs, not built here.
 
 ### Storage API link

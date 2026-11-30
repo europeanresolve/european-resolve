@@ -470,17 +470,20 @@ describe("POST /volunteer-applications", () => {
 | A9 | 5 s storage timeout | Pattern 5 | Too short for a slow WebDAV-backed write would yield 503s; drive API answers after MongoDB insert, mirror is async [ASSUMED] |
 | A10 | Fastify's default request log includes `remoteAddress` | Pitfall 8 | Only affects Phase 17 privacy wording |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Does `https://www.european-resolve.org` serve the site?**
    - What we know: D-02 allows only the apex origin.
    - Unclear: whether a `www` host exists or redirects. If it serves pages, its form posts get 403.
    - Recommendation: keep one origin; confirm in Phase 16 UAT.
+   - **RESOLVED:** `www` is not allowed. Plan 14-03 Task 1 allows only `https://european-resolve.org` (D-02) and has a test that `https://www.european-resolve.org` gets 403. Phase 16 UAT confirms no page is served from `www`; adding a second origin is a Phase 16 change if it is.
 2. **Hosting topology for `TRUST_PROXY` (D-03, D-04).**
    - Unclear: Cloudflare -> host directly, via a local reverse proxy, or via `cloudflared` tunnel. Each needs a different trust list.
    - Recommendation: code takes the string as-is; phase docs list the value per topology. Default off.
+   - **RESOLVED (user-confirmed 2026-11-30, D-03 amendment):** `X-Forwarded-For` through `trustProxy` only; `CF-Connecting-IP` is not read. One value covers all three topologies: `TRUST_PROXY` = Cloudflare's published IPv4 and IPv6 ranges (https://www.cloudflare.com/ips/) plus the local hop (`127.0.0.1` or the Docker bridge). Plan 14-03 Task 3 tests a Cloudflare-edge peer and a Cloudflare -> local proxy chain, documents the value in `backend/.env.example` and `user_setup`, and keeps the warning against a number or `true`. Default off. [VERIFIED: probe against fastify 5.12.8, full range list parses; `trustProxy: "127.0.0.1"` alone with XFF `"<client>, 173.245.48.1"` gives the edge IP, with the Cloudflare range added it gives `<client>`]
 3. **Phase 16 local development / preview origin.**
    - `ALLOWED_ORIGIN` is a constant. Phase 16 may need `http://localhost:3000` or a Pages preview URL; add an env override then, not now.
+   - **RESOLVED:** no override in Phase 14; `ALLOWED_ORIGIN` stays a constant (14-03 Task 1). Phase 16 decides whether it needs an env override for local or preview origins.
 
 ## Environment Availability
 
