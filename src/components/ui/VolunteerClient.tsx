@@ -1,45 +1,138 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { t } from "@/locales";
-import { formatDeadline, type Position } from "@/lib/volunteer";
+import { fetchPositions, formatDeadline, type Position } from "@/lib/volunteer";
+import { ObfuscatedEmail } from "@/components/ui/ObfuscatedEmail";
+import styles from "./VolunteerClient.module.css";
+
+const CONTACT_EMAIL = "info@european-resolve.org";
+
+function CopyWithEmail({ message }: { message: string }) {
+  const parts = message.split("{email}");
+  if (parts.length === 1) {
+    return <>{message}</>;
+  }
+  return (
+    <>
+      {parts[0]}
+      <ObfuscatedEmail email={CONTACT_EMAIL} />
+      {parts[1]}
+    </>
+  );
+}
+
+function PositionCard({ position }: { position: Position }) {
+  return (
+    <li className={styles.cardItem}>
+      <article className={styles.card}>
+        <h3 className={styles.cardTitle}>{position.title}</h3>
+        <dl className={styles.meta}>
+          <div className={styles.metaRow}>
+            <dt>{t("volunteer.positions.timeCommitment")}</dt>
+            <dd>{position.timeCommitment}</dd>
+          </div>
+          <div className={styles.metaRow}>
+            <dt>{t("volunteer.positions.location")}</dt>
+            <dd>{position.location}</dd>
+          </div>
+        </dl>
+        {position.deadline !== null ? (
+          <p className={styles.deadline}>
+            {t("volunteer.positions.deadline", {
+              date: formatDeadline(position.deadline),
+            })}
+          </p>
+        ) : null}
+        <div className={styles.description}>{position.description}</div>
+      </article>
+    </li>
+  );
+}
 
 export function VolunteerClient({
   initialPositions,
 }: {
   initialPositions: Position[] | null;
 }) {
-  const [positions] = useState(initialPositions);
+  const [positions, setPositions] = useState<Position[] | null>(
+    initialPositions,
+  );
+  const [loadFailed, setLoadFailed] = useState(false);
+
+  const refresh = useCallback(async () => {
+    const fresh = await fetchPositions({ cache: "no-store" });
+    if (fresh !== null) {
+      setPositions(fresh);
+      setLoadFailed(false);
+      return;
+    }
+    setPositions((current) => {
+      if (current !== null && current.length > 0) {
+        return current;
+      }
+      setLoadFailed(true);
+      return current;
+    });
+  }, []);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  const handleRetry = () => {
+    setLoadFailed(false);
+    setPositions(null);
+    void refresh();
+  };
+
+  const showChecking =
+    positions === null && !loadFailed;
+  const showError = positions === null && loadFailed;
+  const showEmpty = Array.isArray(positions) && positions.length === 0;
+  const showList = Array.isArray(positions) && positions.length > 0;
 
   return (
-    <section aria-labelledby="volunteer-positions-heading">
-      <h2 id="volunteer-positions-heading">{t("volunteer.positions.heading")}</h2>
-      {Array.isArray(positions) && positions.length > 0 ? (
-        <ul>
-          {positions.map((position) => (
-            <li key={position.title}>
-              <article>
-                <h3>{position.title}</h3>
-                <dl>
-                  <div>
-                    <dt>{t("volunteer.positions.timeCommitment")}</dt>
-                    <dd>{position.timeCommitment}</dd>
-                  </div>
-                  <div>
-                    <dt>{t("volunteer.positions.location")}</dt>
-                    <dd>{position.location}</dd>
-                  </div>
-                </dl>
-                {position.deadline !== null ? (
-                  <p>
-                    {t("volunteer.positions.deadline", {
-                      date: formatDeadline(position.deadline),
-                    })}
-                  </p>
-                ) : null}
-                <div>{position.description}</div>
-              </article>
-            </li>
+    <section className={styles.section} aria-labelledby="volunteer-positions-heading">
+      <h2 id="volunteer-positions-heading" className={styles.sectionHeading}>
+        {t("volunteer.positions.heading")}
+      </h2>
+
+      {showChecking ? (
+        <p className={styles.checking} role="status">
+          {t("volunteer.positions.checking")}
+        </p>
+      ) : null}
+
+      {showError ? (
+        <div className={styles.notice}>
+          <h3 className={styles.noticeHeading}>
+            {t("volunteer.positions.errorHeading")}
+          </h3>
+          <p className={styles.noticeBody}>
+            <CopyWithEmail message={t("volunteer.positions.errorBody")} />
+          </p>
+          <button type="button" className={styles.secondaryButton} onClick={handleRetry}>
+            {t("volunteer.positions.retry")}
+          </button>
+        </div>
+      ) : null}
+
+      {showEmpty ? (
+        <div className={styles.notice}>
+          <h3 className={styles.noticeHeading}>
+            {t("volunteer.positions.emptyHeading")}
+          </h3>
+          <p className={styles.noticeBody}>
+            <CopyWithEmail message={t("volunteer.positions.emptyBody")} />
+          </p>
+        </div>
+      ) : null}
+
+      {showList ? (
+        <ul className={styles.cardList}>
+          {positions!.map((position) => (
+            <PositionCard key={position.title} position={position} />
           ))}
         </ul>
       ) : null}

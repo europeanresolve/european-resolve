@@ -1,0 +1,130 @@
+.section {
+  margin-top: var(--space-12);
+}
+
+.sectionHeading {
+  font-family: var(--font-serif);
+  font-size: var(--text-h3);
+  font-weight: var(--font-bold);
+  line-height: var(--leading-snug);
+  color: var(--color-text-primary);
+  margin: 0 0 var(--space-4);
+}
+
+.checking {
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.notice {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  color: var(--color-text-primary);
+}
+
+.noticeHeading {
+  font-family: var(--font-serif);
+  font-size: var(--text-h3);
+  font-weight: var(--font-bold);
+  line-height: var(--leading-snug);
+  margin: 0 0 var(--space-2);
+}
+
+.noticeBody {
+  font-size: var(--text-base);
+  line-height: var(--leading-relaxed);
+  margin: 0 0 var(--space-4);
+}
+
+.noticeBody a {
+  color: var(--color-link);
+  text-decoration: underline;
+}
+
+.secondaryButton {
+  font-size: var(--text-base);
+  font-weight: var(--font-bold);
+  line-height: var(--leading-normal);
+  min-height: 2.75rem;
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-text-primary);
+  background: transparent;
+  color: var(--color-text-primary);
+  cursor: pointer;
+}
+
+.secondaryButton:hover {
+  background: var(--color-surface);
+}
+
+.cardList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.cardItem {
+  margin: 0;
+}
+
+.card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  color: var(--color-text-primary);
+}
+
+.cardTitle {
+  font-family: var(--font-serif);
+  font-size: var(--text-h3);
+  font-weight: var(--font-bold);
+  line-height: var(--leading-snug);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  margin: 0;
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+
+  & dt {
+    font-weight: var(--font-bold);
+    margin: 0;
+  }
+
+  & dd {
+    font-weight: var(--font-normal);
+    margin: 0;
+  }
+}
+
+.deadline {
+  font-size: var(--text-sm);
+  font-weight: var(--font-bold);
+  line-height: var(--leading-normal);
+  margin: 0;
+}
+
+.description {
+  font-size: var(--text-base);
+  line-height: var(--leading-relaxed);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

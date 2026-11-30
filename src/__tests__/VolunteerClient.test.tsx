@@ -176,18 +176,25 @@ describe("positions states (D-11 to D-14)", () => {
   });
 
   it("Try again refetches after load error", async () => {
-    const fetchMock = stubFetchSequence(
-      {
+    let resolveSecond: (value: unknown) => void = () => {};
+    const secondResponse = new Promise<unknown>((resolve) => {
+      resolveSecond = resolve;
+    });
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
         ok: false,
         status: 503,
         json: async () => ({ error: "positions_unavailable" }),
-      },
-      {
-        ok: true,
-        status: 200,
-        json: async () => ({ positions: [P_EVENT] }),
-      },
-    );
+      })
+      .mockImplementationOnce(() =>
+        secondResponse.then(() => ({
+          ok: true,
+          status: 200,
+          json: async () => ({ positions: [P_EVENT] }),
+        })),
+      );
+    vi.stubGlobal("fetch", fetchMock);
 
     render(<VolunteerClient initialPositions={null} />);
 
@@ -199,7 +206,9 @@ describe("positions states (D-11 to D-14)", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Try again" }));
 
-    expect(screen.getByText("Checking open positions")).toBeInTheDocument();
+    expect(screen.getByText(/Checking open positions/)).toBeInTheDocument();
+
+    resolveSecond(null);
 
     await waitFor(() => {
       expect(
