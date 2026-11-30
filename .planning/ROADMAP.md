@@ -4,6 +4,7 @@
 
 - ✅ **v1.0 Run for Ukraine** — Phases 1-10 (shipped 2026-11-14)
 - ✅ **v1.1 About Us** — Phases 11-13 (shipped 2026-11-30)
+- 🚧 **v1.2 Volunteer Forms** — Phases 14-17 (in progress)
 
 ## Phases
 
@@ -39,9 +40,75 @@ Full details: `.planning/milestones/v1.1-ROADMAP.md`
 
 </details>
 
+### 🚧 v1.2 Volunteer Forms (In Progress)
+
+**Milestone Goal:** Let volunteers apply through a form on european-resolve.org, with submissions stored through the internal drive API and open positions served from `positions.xlsx`.
+
+**Release rule:** Every push to `main` deploys the site (Cloudflare Pages). Phases 14 and 15 change only `backend/` (the site build ignores it; the image publishes from `backend.yml`), so they may merge to `main` as they finish. From Phase 16 on, everything a visitor can see (the volunteer page, the updated `/privacy`) stays on a feature branch and is verified on a Cloudflare preview deploy. Phase 17 is the single merge to `main`, made only after the retention procedure is rehearsed.
+
+**External dependencies (tracked, not assumed):**
+- Drive API plan `04-01` (sheet tracer, repo `mailbox-org-drive-rest-api`) must be done before Phase 15 starts. Todo: `drive-api-sheets-tracer-first`.
+- Drive API GDPR erasure must be brought forward, or a manual erasure procedure must be agreed, before Phase 17 can pass. Todo: `drive-api-erasure-for-retention`. Decide early; it does not block Phases 14-16.
+
+- [ ] **Phase 14: Volunteer submission route** - Backend accepts, validates and stores volunteer submissions on a public route; the storage API stays internal
+- [ ] **Phase 15: Open positions API** - `GET /positions` from `positions.xlsx`; a submission must name exactly one listed position (blocked on drive API plan 04-01)
+- [ ] **Phase 16: Volunteer form page** - Localized static page with the form and positions (pre-rendered, refreshed client-side), or a notice when none are open; preview only
+- [ ] **Phase 17: Privacy, retention and go-live** - Rehearsed one-month erasure procedure, updated `/privacy`, and the single merge to `main` (blocked on drive API erasure decision)
+
+## Phase Details
+
+### Phase 14: Volunteer submission route
+**Goal**: A public backend route accepts volunteer submissions, validates them at its own trust boundary and stores them in a dedicated volunteer collection through the internal drive API; browsers never reach the storage API. The position field is schema-checked here; membership in the open list is enforced in Phase 15.
+**Depends on**: Phase 13 (backend service and Docker image)
+**Requirements**: BACK-01, BACK-02, BACK-03, BACK-04
+**Success Criteria** (what must be TRUE):
+  1. A valid JSON submission POSTed to the public route with `Origin: https://european-resolve.org` is stored as exactly one record in the volunteer collection and returns a minimal success response.
+  2. A request with the wrong content type, an oversized body, or a payload that fails the schema is rejected with a 4xx and the collection's record count does not change.
+  3. A request from any other origin receives no CORS allowance, and no anonymous create on `storage.european-resolve.org` is reachable from the internet; only the backend holds the storage API key.
+  4. A submission with the honeypot field filled, or a burst from one IP above the rate limit, stores nothing.
+**Plans**: TBD
+
+### Phase 15: Open positions API
+**Goal**: The backend serves the currently open positions from `positions.xlsx`, and only a submission that names exactly one of them is accepted.
+**Depends on**: Phase 14; external: drive API plan `04-01` (sheet tracer) complete in `mailbox-org-drive-rest-api`
+**Requirements**: POS-01, POS-02
+**Success Criteria** (what must be TRUE):
+  1. `GET /positions` returns title, description, time commitment, location and optional deadline for each listed position, and adding or removing a row in `positions.xlsx` changes the response.
+  2. A submission naming exactly one currently listed position is stored with that position.
+  3. A submission naming no position, several positions, an unknown position, or a position since removed from the sheet is rejected and nothing is stored.
+**Plans**: TBD
+
+### Phase 16: Volunteer form page
+**Goal**: On a Cloudflare preview deploy of the feature branch, a visitor can open the volunteer page in their language, choose one open position and apply through an accessible form; when no position is open they see a notice instead of the form. Nothing is merged to `main`; production is unchanged at phase end.
+**Depends on**: Phase 15 (and Phase 14)
+**Requirements**: FORM-01, FORM-02, FORM-03, FORM-04, POS-03, POS-04
+**Success Criteria** (what must be TRUE):
+  1. The pre-rendered HTML of the volunteer page already lists the open positions (visible with JavaScript off), and after load the list refreshes from `GET /positions`, so a row added or removed in `positions.xlsx` shows on reload without a new site build.
+  2. A visitor can pick one position, enter name, email, optional phone, city/country, languages (en/fr/nl/de/uk), how they would like to help and availability, tick the single consent to store their data so the team can contact them about volunteering, and submit; there is no newsletter checkbox, and a missing required field or consent blocks submission with an inline message.
+  3. After submitting, the visitor sees a success message, or an error message (network failure, validation, rate limit) with their entries kept; both states are announced to assistive technology and the whole form works by keyboard.
+  4. With no open positions, the page shows a "no open positions" notice and no form.
+  5. The page is part of the static export and is available in en, fr, nl, de and uk like the event pages; Ukrainian copy uses the informal `ти` register and no user-facing copy contains an em dash.
+**Plans**: TBD
+**UI hint**: yes
+
+### Phase 17: Privacy, retention and go-live
+**Goal**: Volunteer data can be deleted within one month, or earlier on request, by a documented and rehearsed procedure; `/privacy` describes the form truthfully; and the volunteer page and the updated `/privacy` go live together in one merge to `main`.
+**Depends on**: Phase 16; external: drive API GDPR erasure brought forward, or a manual erasure procedure agreed (todo `drive-api-erasure-for-retention`). Phase 17 cannot pass without one of the two.
+**Requirements**: PRIV-01, PRIV-02
+**Success Criteria** (what must be TRUE):
+  1. A written retention procedure is in the repo and a named team member can follow it for both the one-month sweep and an earlier deletion on a volunteer's request.
+  2. Run on a test submission, the procedure leaves no trace of it in the collection, the spreadsheet mirror, the Drive trash or the old file versions (or, if the drive API erasure is used, its documented call achieves the same).
+  3. On the preview deploy, `/privacy` describes the volunteer form, its purpose (contacting the volunteer about volunteering), who can open the submissions, the one-month retention and how to ask for earlier deletion.
+  4. After the single merge to `main`, european-resolve.org serves the volunteer page and the updated `/privacy` from the same deploy, and a final end-to-end submission from production lands in the collection and is then erased by the documented procedure.
+**Plans**: TBD
+
 ## Progress
 
 | Phase | Milestone | Plans | Status | Completed |
 |-------|-----------|-------|--------|-----------|
 | 1-10 | v1.0 | see archive | Complete | 2026-11-14 |
 | 11-13 | v1.1 | 12/12 | Complete | 2026-11-30 |
+| 14. Volunteer submission route | v1.2 | 0/TBD | Not started | - |
+| 15. Open positions API | v1.2 | 0/TBD | Not started | - |
+| 16. Volunteer form page | v1.2 | 0/TBD | Not started | - |
+| 17. Privacy, retention and go-live | v1.2 | 0/TBD | Not started | - |

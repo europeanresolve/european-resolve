@@ -59,12 +59,26 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
+| BACK-01 | Phase 14 | Pending |
+| BACK-02 | Phase 14 | Pending |
+| BACK-03 | Phase 14 | Pending |
+| BACK-04 | Phase 14 | Pending |
+| POS-01 | Phase 15 | Pending |
+| POS-02 | Phase 15 | Pending |
+| FORM-01 | Phase 16 | Pending |
+| FORM-02 | Phase 16 | Pending |
+| FORM-03 | Phase 16 | Pending |
+| FORM-04 | Phase 16 | Pending |
+| POS-03 | Phase 16 | Pending |
+| POS-04 | Phase 16 | Pending |
+| PRIV-01 | Phase 17 | Pending |
+| PRIV-02 | Phase 17 | Pending |
 
 **Coverage:**
 - v1.2 requirements: 14 total
-- Mapped to phases: 0
-- Unmapped: 14
+- Mapped to phases: 14
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-11-30*
-*Last updated: 2026-11-30 after defining v1.2 requirements*
+*Last updated: 2026-11-30 after roadmap creation (traceability filled)*

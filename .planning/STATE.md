@@ -3,10 +3,10 @@ gsd_state_version: "1.0"
 milestone: v1.2
 milestone_name: Volunteer Forms
 status: planning
-last_updated: "2026-11-30T08:47:59.660Z"
+last_updated: "2026-11-30T09:30:00.000Z"
 last_activity: 2026-11-30
 progress:
-  total_phases: 0
+  total_phases: 4
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -17,23 +17,24 @@ progress:
 
 ## Project Reference
 
-See: .planning/PROJECT.md (updated 2026-11-15)
+See: .planning/PROJECT.md (updated 2026-11-30)
 
 **Core value:** european-resolve.org is a credible, transparent public face for the organisation: mission, people and work in one place. Links to team pages and assets keep working.
-**Current focus:** Phase 12 — Final copy, legal footer and release (Phase 11 shipped to production 2026-11-16)
+**Current focus:** Phase 14 — Volunteer submission route (milestone v1.2 Volunteer Forms, Phases 14-17)
 
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
-Status: Defining requirements
-Last activity: 2026-11-30 — Milestone v1.2 started
+Phase: 14 of 17 (Volunteer submission route)
+Plan: — (not yet planned)
+Status: Ready to plan
+Last activity: 2026-11-30 — Roadmap created for v1.2 (4 phases, 14/14 requirements mapped)
 
+Progress: [░░░░░░░░░░] 0%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 9 (v1.1)
+- Total plans completed: 0 (v1.2)
 - Average duration: -
 - Total execution time: -
 
@@ -41,22 +42,9 @@ Last activity: 2026-11-30 — Milestone v1.2 started
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| 11 | 5 | - | - |
-| 12 | 4 | - | - |
+| - | - | - | - |
 
 *Updated after each plan completion*
-**Per-Plan Metrics:**
-
-| Plan | Duration | Tasks | Files |
-|------|----------|-------|-------|
-| Phase 11 P01 | 4 min | 3 tasks | 10 files |
-| Phase 11 P02 | 4 min | 2 tasks | 5 files |
-| Phase 11 P03 | 3min | 2 tasks | 4 files |
-| Phase 11 P04 | 59 min | 3 tasks | 0 files |
-| Phase 11 P05 | 20min | 3 tasks | 3 files |
-| Phase 13 P01 | 25min | 3 tasks | 8 files |
-| Phase 13 P02 | 20min | 3 tasks | 3 files |
-| Phase 13 P03 | 15min | 2 tasks | 0 files |
 
 ## Accumulated Context
 
@@ -65,36 +53,30 @@ Last activity: 2026-11-30 — Milestone v1.2 started
 Decisions are logged in PROJECT.md Key Decisions table.
 Recent decisions affecting current work:
 
-- [v1.1]: SUPERSEDED 2026-11-16. The plan was one release at Phase 12, but the user deployed Phase 11 to production (About page with final Mission and History copy, route move, `_redirects`). Phase 12 now owes only the footer legal data (LEGAL-01); its roadmap entry needs re-scoping.
-- [v1.1]: Route move and `_redirects` went live in the same deploy (Phase 11 push to `main`).
-- [v1.1]: Photo strategy Option B. Photos stay at `public/team/`; 7 explicit `/team/<slug>` 301 lines plus exact `/team` and `/team/` rules; no splat.
-- [v1.1]: `/#team` handled by a client-side `location.replace` hop on `/`; nav links straight to `/about`.
-- [v1.1]: Sitemap lists `/about` only; member pages stay unlisted (ADR-005).
-- [Phase 11]: Legacy hash hop uses a Map lookup so prototype-like hashes (#constructor, #__proto__) return null
-- [Phase 11]: TDD RED commits may carry a minimal stub so RED fails on assertions, not missing imports
-- [Phase 11]: Profile route moved with git mv to /about/team/[slug]; src/app/team/ deleted (D-01 Option B)
-- [Phase 11]: BusinessCard top padding 7rem -> 0.5rem with breadcrumbs above the card (D-15); visual check in 11-04
-- [Phase 11]: 11-03: _redirects guard compares one-line 'from to code' strings and rejects protocol-relative //host destinations; Task 2 RED was mutation-proven (splat, missing member, missing 301)
-- [Phase 11]: User deployed phase 11 to production (main a5a36ee) instead of a non-main preview, superseding D-02; 11-04 curl matrix 26/26 pass on european-resolve.org
-- [Phase 11]: Trailing-slash /team/<slug>/ 404s on production; fixed by 7 /team/<slug>/ 301 rules (8c5259c), live and curl-verified
-- [Phase 11]: 11-05: nav wordmark 1rem at max-width 22.5rem (not UI-SPEC 1.125rem, which measured 90.6px tall at 320px); header 58.6px at 320px, 65px above
+- [v1.2]: Phases 14 and 15 are backend-only and may merge to `main` as they finish; from Phase 16 on, visitor-visible work stays on a feature branch (preview deploy only) and Phase 17 is the single merge to `main`.
+- [v1.2]: One position per submission, listed positions only; no "general interest" option, no newsletter consent, ALTCHA deferred (CAPT-01).
+- [v1.2]: The storage API stays internal; the browser talks only to our backend, which holds the API key.
 - [Phase 13]: fastify pinned 5.12.8 after human approval; tsx moved to dependencies; PORT/HOST read inline in server.ts
 - [Phase 13]: Image name ghcr.io/europeanresolve/european-resolve-backend; backend.yml is push-only (no pull_request) so branch pushes run once
-- [Phase 13]: 13-03: merged by fast-forward; backend image published to ghcr.io (tags main, sha-085c464), package visibility=public, CI-02 backend-only negative pending UAT
+- [Phase 13]: Backend image published to ghcr.io (tags main, sha-085c464), package visibility=public
 
 ### Roadmap Evolution
 
-- Phase 13 added: Backend service, Docker image and CI split (first phase of the forms backend, SEED-261129-aox)
+- v1.2 roadmap created 2026-11-30: Phases 14-17 (submission route, open positions API, volunteer form page, privacy/retention/go-live)
 
 ### Pending Todos
 
-None yet.
+- `drive-api-sheets-tracer-first` (high): drive API plan 04-01 must be done before Phase 15
+- `drive-api-erasure-for-retention` (high): erasure approach must be settled before Phase 17 can pass
 
 ### Blockers/Concerns
 
-- [Phase 12]: Blocked on org-supplied footer legal data (enterprise number, registered office, RPR/RPM court). Mission and History copy are final and already live.
-- [Phase 12]: Exact URL printed on physical business cards still unknown. `www.european-resolve.org` has no DNS record (pre-existing); if cards print `www.`, that needs a DNS record and redirect rule.
-- [Phase 11/12]: Cloudflare zone-level redirect rules on the custom domain could pre-empt `_redirects`; needs someone with dashboard access.
+- [Phase 15]: Blocked on drive API plan `04-01` (sheet tracer) in `mailbox-org-drive-rest-api`, not started.
+- [Phase 17]: Blocked on a retention decision: bring the drive API GDPR erasure forward, or agree a manual procedure (delete record, delete mirror, purge trash and versions, regenerate). Drive keeps old versions and trash, so deleting a record alone does not erase it. Does not block Phases 14-16, but decide early.
+- [Phase 17]: Open question: who on the team can open the submissions spreadsheet (needed for `/privacy` and the Drive mount).
+- [Phase 14]: Where the backend runs publicly (hostname, TLS, reverse proxy) is not covered by a requirement; settle in discuss-phase 14.
+- [Phase 14-16]: No requirement links the volunteer page from the nav, footer or sitemap; decide at discuss-phase 16 or add one.
+- [Phase 15]: Whether a position past its optional deadline still counts as "currently listed" (POS-02) is undefined; decide at discuss-phase 15.
 
 ## Deferred Items
 
@@ -102,14 +84,11 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 | Category | Item | Status | Deferred At | Milestone |
 |----------|------|--------|-------------|-----------|
+| verification | Phase 13 `13-VERIFICATION.md` is `human_needed` (UAT passed 4/4) | known gap | 2026-11-30 | v1.1 |
 | plan | 08-04 deploy wiring verify, D-19 zero-stat hide, closure ops checkpoint | known gap | 2026-11-14 | v1.0 |
 
 ## Session Continuity
 
-Last session: 2026-11-30T05:03:57.797Z
-Stopped at: Completed 13-03-PLAN.md
+Last session: 2026-11-30T09:30:00Z
+Stopped at: v1.2 roadmap created; next step is `/gsd-discuss-phase 14` (or `/gsd-plan-phase 14`)
 Resume file: None
-
-## Operator Next Steps
-
-- Start the next milestone with /gsd-new-milestone
