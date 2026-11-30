@@ -337,4 +337,8 @@ describe("formatDeadline (D-08)", () => {
   it('formats "2020-02-29"', () => {
     expect(formatDeadline("2020-02-29")).toBe("29 February 2020");
   });
+
+  it("returns null for an invalid date string", () => {
+    expect(formatDeadline("not-a-date")).toBeNull();
+  });
 });

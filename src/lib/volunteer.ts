@@ -49,13 +49,17 @@ export async function fetchPositions(
   }
 }
 
-export function formatDeadline(deadline: string): string {
+export function formatDeadline(deadline: string): string | null {
+  const date = new Date(`${deadline}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) {
+    return null;
+  }
   return new Intl.DateTimeFormat("en-GB", {
     day: "numeric",
     month: "long",
     year: "numeric",
     timeZone: "UTC",
-  }).format(new Date(`${deadline}T00:00:00Z`));
+  }).format(date);
 }
 
 export const LANGUAGES = ["en", "fr", "nl", "de", "uk"] as const;
