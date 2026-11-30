@@ -36,7 +36,7 @@ Full details: `.planning/milestones/v1.0-ROADMAP.md`
 
 - [x] **Phase 11: About section mechanics (feature branch)** - `/about`, profile route move, redirects, nav, homepage teaser, SEO and guard tests, verified on a preview deploy; not merged (completed 2026-11-16)
 - [x] **Phase 12: Final copy, legal footer and release** - Org-supplied Mission, History and legal data dropped in, preview re-verified, one merge to `main` (completed 2026-11-29)
-- [ ] **Phase 13: Backend service, Docker image and CI split** - `backend/` grows into the TypeScript forms service, shipped as a ghcr.io Docker image with its own CI, separate from the Cloudflare site build
+- [x] **Phase 13: Backend service, Docker image and CI split** - `backend/` grows into the TypeScript forms service, shipped as a ghcr.io Docker image with its own CI, separate from the Cloudflare site build (completed 2026-11-30)
 
 ## Phase Details
 
@@ -97,7 +97,7 @@ Plans:
 | 1-10 | v1.0 | see archive | Complete | 2026-11-14 |
 | 11. About section mechanics | v1.1 | 5/5 | Complete    | 2026-11-16 |
 | 12. Final copy, legal footer and release | v1.1 | 4/4 | Complete    | 2026-11-29 |
-| 13. Backend service, Docker image and CI split | v1.1 | 3/3 | In Progress | - |
+| 13. Backend service, Docker image and CI split | v1.1 | 3/3 | Complete    | 2026-11-30 |
 
 ### Phase 13: Backend service, Docker image and CI split
 
