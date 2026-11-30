@@ -193,6 +193,142 @@ describe("submitApplication (FORM-01)", () => {
   });
 });
 
+describe("submitApplication results (FORM-03)", () => {
+  it("returns rateLimited for 429", async () => {
+    stubFetch({
+      ok: false,
+      status: 429,
+      json: async () => ({ error: "rate_limited" }),
+    });
+
+    await expect(submitApplication(SAMPLE_PAYLOAD)).resolves.toEqual({
+      kind: "rateLimited",
+    });
+  });
+
+  it("returns unavailable for 503 storage_unavailable", async () => {
+    stubFetch({
+      ok: false,
+      status: 503,
+      json: async () => ({ error: "storage_unavailable" }),
+    });
+
+    await expect(submitApplication(SAMPLE_PAYLOAD)).resolves.toEqual({
+      kind: "unavailable",
+    });
+  });
+
+  it.each([403, 413, 415] as const)(
+    "returns unavailable for %i",
+    async (status) => {
+      stubFetch({ ok: false, status, json: async () => ({ error: "x" }) });
+
+      await expect(submitApplication(SAMPLE_PAYLOAD)).resolves.toEqual({
+        kind: "unavailable",
+      });
+    },
+  );
+
+  it("200 is not success", async () => {
+    stubFetch({
+      ok: true,
+      status: 200,
+      json: async () => ({ id: "x" }),
+    });
+
+    await expect(submitApplication(SAMPLE_PAYLOAD)).resolves.toEqual({
+      kind: "unavailable",
+    });
+  });
+
+  it("returns validation for 400 with email field", async () => {
+    stubFetch({
+      ok: false,
+      status: 400,
+      json: async () => ({
+        error: "validation_failed",
+        fields: { email: "format" },
+      }),
+    });
+
+    await expect(submitApplication(SAMPLE_PAYLOAD)).resolves.toEqual({
+      kind: "validation",
+      fields: { email: "format" },
+    });
+  });
+
+  it("returns unavailable for 400 validation_failed without fields", async () => {
+    stubFetch({
+      ok: false,
+      status: 400,
+      json: async () => ({ error: "validation_failed" }),
+    });
+
+    await expect(submitApplication(SAMPLE_PAYLOAD)).resolves.toEqual({
+      kind: "unavailable",
+    });
+  });
+
+  it("returns unavailable for 400 with empty fields", async () => {
+    stubFetch({
+      ok: false,
+      status: 400,
+      json: async () => ({
+        error: "validation_failed",
+        fields: {},
+      }),
+    });
+
+    await expect(submitApplication(SAMPLE_PAYLOAD)).resolves.toEqual({
+      kind: "unavailable",
+    });
+  });
+
+  it("returns unavailable for 400 invalid_json", async () => {
+    stubFetch({
+      ok: false,
+      status: 400,
+      json: async () => ({ error: "invalid_json" }),
+    });
+
+    await expect(submitApplication(SAMPLE_PAYLOAD)).resolves.toEqual({
+      kind: "unavailable",
+    });
+  });
+
+  it("returns unavailable when json() rejects", async () => {
+    stubFetch({
+      ok: false,
+      status: 400,
+      json: async () => {
+        throw new Error("parse");
+      },
+    });
+
+    await expect(submitApplication(SAMPLE_PAYLOAD)).resolves.toEqual({
+      kind: "unavailable",
+    });
+  });
+
+  it("returns network after 15s POST timeout", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((_url: string, init?: RequestInit) => {
+        return new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () => {
+            reject(new DOMException("Aborted", "AbortError"));
+          });
+        });
+      }),
+    );
+
+    const promise = submitApplication(SAMPLE_PAYLOAD);
+    await vi.advanceTimersByTimeAsync(15_000);
+    await expect(promise).resolves.toEqual({ kind: "network" });
+  });
+});
+
 describe("formatDeadline (D-08)", () => {
   it('formats "2027-01-15"', () => {
     expect(formatDeadline("2027-01-15")).toBe("15 January 2027");

@@ -83,22 +83,49 @@ type RecordedCall = { url: string; init?: RequestInit };
 
 function stubBackend(options: {
   positions?: unknown;
+  positionQueue?: unknown[];
   submitStatus?: number;
   submitBody?: unknown;
+  submitReject?: Error;
+  submitQueue?: Array<{ status: number; body?: unknown; reject?: Error }>;
+  holdSubmit?: { resolve: (value: unknown) => void; promise: Promise<unknown> };
 }) {
   const calls: RecordedCall[] = [];
+  let positionIndex = 0;
+  let submitIndex = 0;
   const fn = vi.fn((url: string, init?: RequestInit) => {
     calls.push({ url, init });
     if (url.endsWith("/positions")) {
+      const queue = options.positionQueue;
+      const positions =
+        queue && positionIndex < queue.length
+          ? queue[positionIndex++]
+          : (options.positions ?? [P_EVENT]);
       return Promise.resolve({
         ok: true,
         status: 200,
-        json: async () => ({
-          positions: options.positions ?? [P_EVENT],
-        }),
+        json: async () => ({ positions }),
       });
     }
     if (url.endsWith("/volunteer-applications")) {
+      if (options.submitReject) {
+        return Promise.reject(options.submitReject);
+      }
+      if (options.holdSubmit) {
+        return options.holdSubmit.promise as Promise<Response>;
+      }
+      const queue = options.submitQueue;
+      if (queue && submitIndex < queue.length) {
+        const item = queue[submitIndex++]!;
+        if (item.reject) {
+          return Promise.reject(item.reject);
+        }
+        return Promise.resolve({
+          ok: item.status === 201,
+          status: item.status,
+          json: async () => item.body ?? { id: "abc" },
+        });
+      }
       return Promise.resolve({
         ok: options.submitStatus === 201,
         status: options.submitStatus ?? 201,
@@ -109,6 +136,20 @@ function stubBackend(options: {
   });
   vi.stubGlobal("fetch", fn);
   return { calls, fetchMock: fn };
+}
+
+async function fillRequiredWithHelpEvent(
+  positionTitle: string = "Event volunteer",
+) {
+  await fillRequired(positionTitle);
+  fireEvent.click(screen.getByRole("checkbox", { name: "Events" }));
+}
+
+function getSendErrorRegion() {
+  const heading = screen.getByRole("heading", {
+    name: "Your application was not sent",
+  });
+  return heading.parentElement!;
 }
 
 afterEach(() => {
@@ -371,6 +412,147 @@ describe("client validation (D-16, D-18)", () => {
       within(getSummary()).getByRole("link", { name: "Choose at least one language." }),
     );
     expect(screen.getByRole("checkbox", { name: "English" })).toHaveFocus();
+  });
+});
+
+describe("send errors (D-18)", () => {
+  it("network failure keeps entries", async () => {
+    stubBackend({
+      positions: [P_EVENT],
+      submitReject: new TypeError("network"),
+    });
+    render(<VolunteerClient initialPositions={[P_EVENT]} />);
+    await fillRequiredWithHelpEvent();
+    fireEvent.click(screen.getByRole("button", { name: "Send application" }));
+    await waitFor(() => {
+      expect(getSendErrorRegion()).toHaveFocus();
+    });
+    expect(
+      screen.getByText(
+        "We couldn't reach our server. Check your connection and try again.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Full name")).toHaveValue("Ada Lovelace");
+    expect(screen.getByLabelText("Email")).toHaveValue("ada@example.org");
+    expect(screen.getByLabelText("City and country")).toHaveValue(
+      "Brussels, Belgium",
+    );
+    expect(screen.getByLabelText("Availability")).toHaveValue("Weekday evenings");
+    expect(screen.getByRole("checkbox", { name: "English" })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Events" })).toBeChecked();
+    expect(
+      screen.getByRole("checkbox", {
+        name: /^I agree that European Resolve stores/,
+      }),
+    ).toBeChecked();
+    expect(document.querySelector("[aria-invalid='true']")).toBeNull();
+    expect(
+      screen.getByRole("button", { name: "Send application" }),
+    ).toBeEnabled();
+  });
+
+  it("rate limit", async () => {
+    stubBackend({ positions: [P_EVENT], submitStatus: 429 });
+    render(<VolunteerClient initialPositions={[P_EVENT]} />);
+    await fillRequiredWithHelpEvent();
+    fireEvent.click(screen.getByRole("button", { name: "Send application" }));
+    await waitFor(() => {
+      expect(
+        screen.getByText(
+          "Too many applications came from your connection. Try again in an hour.",
+        ),
+      ).toBeInTheDocument();
+    });
+  });
+
+  it("server error", async () => {
+    stubBackend({
+      positions: [P_EVENT],
+      submitStatus: 503,
+      submitBody: { error: "storage_unavailable" },
+    });
+    render(<VolunteerClient initialPositions={[P_EVENT]} />);
+    await fillRequiredWithHelpEvent();
+    fireEvent.click(screen.getByRole("button", { name: "Send application" }));
+    await waitFor(() => {
+      expect(
+        screen.getByText(/Something went wrong on our side/),
+      ).toBeInTheDocument();
+    });
+    expect(screen.getByText("info[at]european-resolve.org")).toBeInTheDocument();
+  });
+
+  it("refocuses on a repeated failure", async () => {
+    stubBackend({
+      positions: [P_EVENT],
+      submitQueue: [
+        { status: 503, body: { error: "storage_unavailable" } },
+        { status: 503, body: { error: "storage_unavailable" } },
+      ],
+    });
+    render(<VolunteerClient initialPositions={[P_EVENT]} />);
+    await fillRequiredWithHelpEvent();
+    fireEvent.click(screen.getByRole("button", { name: "Send application" }));
+    await waitFor(() => {
+      expect(getSendErrorRegion()).toHaveFocus();
+    });
+    fireEvent.focus(screen.getByLabelText("Full name"));
+    fireEvent.click(screen.getByRole("button", { name: "Send application" }));
+    await waitFor(() => {
+      expect(getSendErrorRegion()).toHaveFocus();
+    });
+  });
+
+  it("sending state blocks a double submit", async () => {
+    let resolvePost!: (value: unknown) => void;
+    const postPromise = new Promise((resolve) => {
+      resolvePost = resolve;
+    });
+    const { calls } = stubBackend({
+      positions: [P_EVENT],
+      holdSubmit: { promise: postPromise, resolve: resolvePost },
+    });
+    render(<VolunteerClient initialPositions={[P_EVENT]} />);
+    await fillRequiredWithHelpEvent();
+    fireEvent.click(screen.getByRole("button", { name: "Send application" }));
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Sending…" })).toBeDisabled();
+    });
+    const form = screen.getByRole("button", { name: "Sending…" }).closest("form")!;
+    fireEvent.submit(form);
+    resolvePost({
+      ok: true,
+      status: 201,
+      json: async () => ({ id: "abc" }),
+    });
+    await waitFor(() => {
+      expect(
+        screen.getByRole("heading", { name: "Application sent" }),
+      ).toHaveFocus();
+    });
+    expect(calls.filter((c) => c.url.endsWith("/volunteer-applications"))).toHaveLength(1);
+  });
+
+  it("recovers after a failure", async () => {
+    stubBackend({
+      positions: [P_EVENT],
+      submitQueue: [
+        { status: 503, body: { error: "storage_unavailable" } },
+        { status: 201, body: { id: "x" } },
+      ],
+    });
+    render(<VolunteerClient initialPositions={[P_EVENT]} />);
+    await fillRequiredWithHelpEvent();
+    fireEvent.click(screen.getByRole("button", { name: "Send application" }));
+    await waitFor(() => {
+      expect(getSendErrorRegion()).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Send application" }));
+    await waitFor(() => {
+      expect(
+        screen.getByRole("heading", { name: "Application sent" }),
+      ).toBeInTheDocument();
+    });
   });
 });
 

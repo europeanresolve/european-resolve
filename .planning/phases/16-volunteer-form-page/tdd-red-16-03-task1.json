@@ -1,0 +1,10 @@
+{
+  "command": "npx vitest run src/__tests__/volunteer-api.test.ts src/__tests__/VolunteerForm.test.tsx --reporter=tap-flat",
+  "exitCode": 1,
+  "output": "not ok 31 returns rateLimited for 429; not ok 37 returns validation for 400 with email field; not ok 10-13,15 send errors UI tests",
+  "targetTest": "src/__tests__/volunteer-api.test.ts > submitApplication results (FORM-03) > returns rateLimited for 429",
+  "targetFile": "src/__tests__/volunteer-api.test.ts",
+  "expected": "{ kind: \"rateLimited\" }",
+  "actual": "{ kind: \"unavailable\" }",
+  "semanticAssessment": "Target tests fail because submitApplication maps non-201 to unavailable only and VolunteerForm does not render send-error notice."
+}
