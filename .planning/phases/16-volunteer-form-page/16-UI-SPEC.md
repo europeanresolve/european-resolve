@@ -196,7 +196,7 @@ All strings via `t()` with these `volunteer.*` keys in `src/locales/en.ts` (D-03
 | OG / Twitter title | `volunteer.meta.ogTitle` | Volunteer with European Resolve |
 | Meta / OG description | `volunteer.meta.description` | Help European Resolve turn concern into action. See the open volunteer positions and apply online. |
 | h1 | `volunteer.title` | Volunteer with European Resolve |
-| Intro (D-19, **draft, flag for user review**) | `volunteer.intro` | European Resolve is an independent, non-partisan and pro-European civil society organisation based in Brussels. We turn Europe's concern into resolve, and resolve into action, and volunteers help us do it. Pick one of the open positions below and tell us a little about yourself. |
+| Intro (D-19, written by the user 2026-11-30) | `volunteer.intro` | European Resolve is a Brussels-based NGO working on European security, democracy and support for Ukraine. This month we published our first op-ed in La Libre. Now we're building the team to take our work further. |
 | Positions h2 | `volunteer.positions.heading` | Open positions |
 | Meta label | `volunteer.positions.timeCommitment` | Time commitment |
 | Meta label | `volunteer.positions.location` | Location |
