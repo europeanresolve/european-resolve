@@ -305,3 +305,186 @@ describe("description markdown (D-09, D-10)", () => {
     expect(card.queryByRole("heading", { level: 1 })).not.toBeInTheDocument();
   });
 });
+const P_NEW = {
+  title: "Designer",
+  description: "Design visuals for events",
+  timeCommitment: "3 hours per week",
+  location: "Remote",
+  deadline: null,
+};
+
+function holdMountPositionsRefresh(
+  onResolve: () => Array<{ title: string; description: string; timeCommitment: string; location: string; deadline: string | null }>,
+) {
+  let resolveMount: (() => void) | undefined;
+  const mountPending = new Promise<void>((resolve) => {
+    resolveMount = resolve;
+  });
+  let positionsCalls = 0;
+  const fetchMock = vi.fn((url: string, init?: RequestInit) => {
+    if (url.endsWith("/positions")) {
+      positionsCalls += 1;
+      if (positionsCalls === 1) {
+        return mountPending.then(() => ({
+          ok: true,
+          status: 200,
+          json: async () => ({ positions: onResolve() }),
+        }));
+      }
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async () => ({ positions: onResolve() }),
+      });
+    }
+    return Promise.resolve({
+      ok: true,
+      status: 200,
+      json: async () => ({ positions: [] }),
+    });
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  return { resolveMount: () => resolveMount?.(), fetchMock };
+}
+
+describe("choosing a position (D-06, D-07)", () => {
+  it("shows placeholder, Apply links and the apply section", async () => {
+    stubFetchSequence({
+      ok: true,
+      status: 200,
+      json: async () => ({ positions: [P_EVENT, P_TRANSLATOR] }),
+    });
+    render(<VolunteerClient initialPositions={[P_EVENT, P_TRANSLATOR]} />);
+    await waitFor(() => {
+      expect(screen.getByLabelText("Position")).toBeInTheDocument();
+    });
+    const select = screen.getByLabelText("Position") as HTMLSelectElement;
+    expect(select.options[0]?.value).toBe("");
+    expect(select.options[0]?.textContent).toBe("Choose a position");
+    expect(select.value).toBe("");
+    expect(
+      screen.getByRole("link", { name: "Apply for Event volunteer" }),
+    ).toHaveAttribute("href", expect.stringContaining("#apply"));
+    expect(
+      screen.getByRole("link", { name: "Apply for Translator" }),
+    ).toHaveAttribute("href", expect.stringContaining("#apply"));
+    expect(
+      screen.getByRole("heading", { name: "Your application", level: 2 }),
+    ).toBeInTheDocument();
+  });
+
+  it("Apply selects and focuses", async () => {
+    stubFetchSequence({
+      ok: true,
+      status: 200,
+      json: async () => ({ positions: [P_EVENT, P_TRANSLATOR] }),
+    });
+    render(<VolunteerClient initialPositions={[P_EVENT, P_TRANSLATOR]} />);
+    await waitFor(() => {
+      expect(screen.getByLabelText("Position")).toBeInTheDocument();
+    });
+    const link = screen.getByRole("link", { name: "Apply for Translator" });
+    expect(fireEvent.click(link)).toBe(false);
+    expect(screen.getByLabelText("Position")).toHaveValue("Translator");
+    expect(document.activeElement).toBe(screen.getByLabelText("Position"));
+    const translatorArticle = screen
+      .getByRole("heading", { level: 3, name: "Translator" })
+      .closest("article");
+    const eventArticle = screen
+      .getByRole("heading", { level: 3, name: "Event volunteer" })
+      .closest("article");
+    expect(translatorArticle).toHaveAttribute("data-selected", "true");
+    expect(eventArticle).not.toHaveAttribute("data-selected", "true");
+  });
+
+  it("one open position is preselected", async () => {
+    stubFetchSequence({
+      ok: true,
+      status: 200,
+      json: async () => ({ positions: [P_EVENT] }),
+    });
+    render(<VolunteerClient initialPositions={[P_EVENT]} />);
+    await waitFor(() => {
+      expect(screen.getByLabelText("Position")).toBeInTheDocument();
+    });
+    const select = screen.getByLabelText("Position") as HTMLSelectElement;
+    expect(select.value).toBe("Event volunteer");
+    expect(select.options).toHaveLength(1);
+  });
+
+  it("a refresh keeps entries and drops a vanished title", async () => {
+    const { resolveMount } = holdMountPositionsRefresh(() => [P_EVENT, P_NEW]);
+    render(<VolunteerClient initialPositions={[P_EVENT, P_TRANSLATOR]} />);
+    await waitFor(() => {
+      expect(screen.getByLabelText("Position")).toBeInTheDocument();
+    });
+    fireEvent.change(screen.getByLabelText("Position"), {
+      target: { value: "Translator" },
+    });
+    fireEvent.change(screen.getByLabelText("Full name"), {
+      target: { value: "Ada" },
+    });
+    resolveMount();
+    await waitFor(() => {
+      expect(screen.getByLabelText("Position")).toHaveValue("");
+    });
+    expect(screen.getByLabelText("Full name")).toHaveValue("Ada");
+    const articles = screen.getAllByRole("article");
+    for (const article of articles) {
+      expect(article).not.toHaveAttribute("data-selected", "true");
+    }
+  });
+
+  it("Apply after success keeps the native jump", async () => {
+    const fetchMock = vi.fn((url: string, init?: RequestInit) => {
+      if (url.endsWith("/positions")) {
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => ({ positions: [P_EVENT] }),
+        });
+      }
+      if (url.endsWith("/volunteer-applications")) {
+        return Promise.resolve({
+          ok: true,
+          status: 201,
+          json: async () => ({ id: "abc" }),
+        });
+      }
+      return Promise.reject(new Error(url));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<VolunteerClient initialPositions={[P_EVENT]} />);
+    await waitFor(() => {
+      expect(screen.getByLabelText("Position")).toHaveValue("Event volunteer");
+    });
+    fireEvent.change(screen.getByLabelText("Full name"), {
+      target: { value: "Ada Lovelace" },
+    });
+    fireEvent.change(screen.getByLabelText("Email"), {
+      target: { value: "ada@example.org" },
+    });
+    fireEvent.change(screen.getByLabelText("City and country"), {
+      target: { value: "Brussels, Belgium" },
+    });
+    fireEvent.click(screen.getByRole("checkbox", { name: "English" }));
+    fireEvent.change(screen.getByLabelText("Availability"), {
+      target: { value: "Weekday evenings" },
+    });
+    fireEvent.click(
+      screen.getByRole("checkbox", {
+        name: /^I agree that European Resolve stores/,
+      }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Send application" }));
+    await waitFor(() => {
+      expect(
+        screen.getByRole("heading", { name: "Application sent" }),
+      ).toBeInTheDocument();
+    });
+    const link = screen.getByRole("link", { name: "Apply for Event volunteer" });
+    expect(() => fireEvent.click(link)).not.toThrow();
+    expect(fireEvent.click(link)).toBe(true);
+  });
+});
