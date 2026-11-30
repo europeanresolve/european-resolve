@@ -1,21 +1,16 @@
 ---
 gsd_state_version: "1.0"
-milestone: v1.1
-milestone_name: About Us
-status: Awaiting next milestone
-stopped_at: Completed 13-03-PLAN.md
-last_updated: "2026-11-30T08:25:16.934Z"
+milestone: v1.2
+milestone_name: Volunteer Forms
+status: planning
+last_updated: "2026-11-30T08:47:59.660Z"
 last_activity: 2026-11-30
-last_activity_desc: Milestone v1.1 completed and archived
-state_head: 4f71dff518879da84a2decaca983af79004b7852
 progress:
-  total_phases: 3
-  completed_phases: 3
-  total_plans: 12
-  completed_plans: 12
-  percent: 100
-current_phase: 13
-current_phase_name: Backend service, Docker image and CI split
+  total_phases: 0
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 ---
 
 # Project State
@@ -29,10 +24,11 @@ See: .planning/PROJECT.md (updated 2026-11-15)
 
 ## Current Position
 
-Phase: Milestone v1.1 complete
+Phase: Not started (defining requirements)
 Plan: —
-Status: Awaiting next milestone
-Last activity: 2026-11-30 — Milestone v1.1 completed and archived
+Status: Defining requirements
+Last activity: 2026-11-30 — Milestone v1.2 started
+
 
 ## Performance Metrics
 

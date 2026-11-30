@@ -4,9 +4,16 @@
 
 v1.1 About Us shipped 2026-11-30: `/about` (Mission, History, Team), "About us" nav, team profiles at `/about/team/[slug]` with 301s from the old URLs, and a `backend/` forms service shipped as a ghcr.io Docker image with its own CI. v1.0 shipped 2026-11-14 (Run for Ukraine, event completed, registration closed).
 
-## Next Milestone Goals
+## Current Milestone: v1.2 Volunteer Forms
 
-Forms backend (volunteer form + open positions). See seed `SEED-261129-aox` and the two drive-api todos in `.planning/todos/`. Start with `/gsd-new-milestone`.
+**Goal:** Let volunteers apply through a form on european-resolve.org, with submissions stored via the internal drive API and open positions served from `positions.xlsx`.
+
+**Target features:**
+- Backend service endpoints in `backend/` (Fastify), validating at the trust boundary and holding the drive API key; the storage API is never exposed to browsers
+- Volunteer form page (static export, client submit), its storage collection, and a `/privacy` update covering the form, purpose and one-month retention
+- `GET /positions` from `positions.xlsx`; one listed position per submission; the page shows "no open positions" instead of the form when none are open
+
+**Deferred:** self-hosted ALTCHA with a replay store (seed phase 4), planned after the forms work. Source: `.planning/seeds/SEED-261129-aox-forms-backend-milestone.md`, `.planning/notes/forms-backend-architecture.md`.
 
 ## What This Is
 
@@ -42,7 +49,9 @@ european-resolve.org is a credible, transparent public face for the organisation
 
 ### Active
 
-(none; next milestone defines its requirements)
+- [ ] Backend form endpoints with trust-boundary validation
+- [ ] Volunteer form page, storage collection and `/privacy` update (one-month retention)
+- [ ] Open positions via `GET /positions`, one listed position per submission
 
 ### Out of Scope
 
@@ -136,4 +145,4 @@ This document evolves at phase transitions and milestone boundaries.
 4. Update Context with current state
 
 ---
-*Last updated: 2026-11-30 after v1.1 About Us milestone*
+*Last updated: 2026-11-30 after starting v1.2 Volunteer Forms milestone*
