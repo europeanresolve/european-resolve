@@ -100,8 +100,8 @@ describe("sitemap", () => {
     expect(urls.filter((u) => u.includes("/team"))).toEqual([]);
   });
 
-  it("has 6 unique URLs", () => {
-    expect(urls).toHaveLength(6);
+  it("has 7 unique URLs", () => {
+    expect(urls).toHaveLength(7);
     expect(new Set(urls).size).toBe(urls.length);
   });
 });
