@@ -404,7 +404,7 @@ See Patterns 1-5. All values in them come from files read this session (quoted a
 | A4 | Staff enter deadlines as real Excel dates; a text `"2026-12-15"` is also accepted, a text `"15/12/2026"` is skipped with a warning | Pattern 2 | A staff-typed text date in another format silently drops a row (logged) |
 | A5 | Accepting any `YYYY-MM-DD`-shaped text without calendar validation is fine (`2026-02-30` text would pass) | Pattern 2 | Display-only field (D-06); low |
 
-## Open Questions
+## Open Questions (RESOLVED)
 None blocking. A1-A3 are discretion items the planner can lock.
 
 ## Environment Availability
