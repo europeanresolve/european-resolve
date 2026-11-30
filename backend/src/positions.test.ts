@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { buildApp } from "./app.js";
 import { parsePositions } from "./positions.js";
+import { readSheet } from "./services/storage.js";
 
 const SHEET_PATH = "/v1/content/volunteering/positions.xlsx/Open";
 
@@ -251,5 +252,202 @@ describe("parsePositions (D-04 to D-08)", () => {
   it("an empty sheet is valid", () => {
     const warn = vi.fn();
     expect(parsePositions([], { warn })).toEqual([]);
+  });
+});
+
+const ORIGIN = "https://european-resolve.org";
+const PREVIEW = "https://abc123.european-resolve.pages.dev";
+const STORAGE = { url: "http://drive.internal:8080", apiKey: "test-key" };
+
+describe("GET /positions HTTP surface (D-14, D-17 to D-20)", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("reader failure answers 503", async () => {
+    const readPositions = vi.fn().mockRejectedValue(new Error("sheet read returned 500"));
+    const app = buildApp({ readPositions });
+    const res = await app.inject({ method: "GET", url: "/positions" });
+    expect(res.statusCode).toBe(503);
+    expect(res.json()).toEqual({ error: "positions_unavailable" });
+    expect(res.headers["cache-control"]).toBe("no-store");
+    await app.close();
+  });
+
+  it("missing required column answers 503", async () => {
+    const missingLocation = {
+      Title: "Event volunteer",
+      Description: "Help on the day of an event",
+      "Time commitment": "4 hours per event",
+    };
+    const app = buildApp({ readPositions: async () => [missingLocation] });
+    const res = await app.inject({ method: "GET", url: "/positions" });
+    expect(res.statusCode).toBe(503);
+    expect(res.json()).toEqual({ error: "positions_unavailable" });
+    expect(res.headers["cache-control"]).toBe("no-store");
+    await app.close();
+  });
+
+  it.each([401, 403, 404, 500, 502, 503])(
+    "drive API status %s answers 503 without upstream body",
+    async (status) => {
+      const fetchMock = vi.fn(async () =>
+        new Response(JSON.stringify({ title: "upstream detail" }), { status }),
+      );
+      vi.stubGlobal("fetch", fetchMock);
+      const app = buildApp({
+        readPositions: () => readSheet(STORAGE, SHEET_PATH),
+      });
+      const res = await app.inject({ method: "GET", url: "/positions" });
+      expect(res.statusCode).toBe(503);
+      expect(res.json()).toEqual({ error: "positions_unavailable" });
+      expect(res.body).not.toContain("upstream detail");
+      await app.close();
+    },
+  );
+
+  it.each([
+    ["non-JSON", async () => new Response("<html>oops</html>", { status: 200 })],
+    [
+      "no items",
+      async () =>
+        new Response(JSON.stringify({ name: "Open", rowCount: 1 }), {
+          status: 200,
+        }),
+    ],
+    ["fetch failed", async () => Promise.reject(new TypeError("fetch failed"))],
+    [
+      "timeout",
+      async () => {
+        const err = new DOMException("The operation timed out.", "TimeoutError");
+        return Promise.reject(err);
+      },
+    ],
+  ])("unreadable body %s answers 503", async (_label, responseFactory) => {
+    vi.stubGlobal("fetch", vi.fn(responseFactory));
+    const app = buildApp({
+      readPositions: () => readSheet(STORAGE, SHEET_PATH),
+    });
+    const res = await app.inject({ method: "GET", url: "/positions" });
+    expect(res.statusCode).toBe(503);
+    expect(res.json()).toEqual({ error: "positions_unavailable" });
+    await app.close();
+  });
+
+  it("empty valid sheet", async () => {
+    const app = buildApp({ readPositions: async () => [] });
+    const res = await app.inject({ method: "GET", url: "/positions" });
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ positions: [] });
+    expect(res.headers["cache-control"]).toBe("public, max-age=60");
+    await app.close();
+  });
+
+  it("no Origin", async () => {
+    const app = buildApp({ readPositions: async () => [ROW_EVENT] });
+    const res = await app.inject({ method: "GET", url: "/positions" });
+    expect(res.statusCode).toBe(200);
+    expect(res.headers["access-control-allow-origin"]).toBeUndefined();
+    expect(res.headers.vary).toContain("Origin");
+    await app.close();
+  });
+
+  it("other origin is served without CORS", async () => {
+    const app = buildApp({ readPositions: async () => [ROW_EVENT] });
+    const res = await app.inject({
+      method: "GET",
+      url: "/positions",
+      headers: { origin: "https://evil.example" },
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.headers["access-control-allow-origin"]).toBeUndefined();
+    expect(res.headers.vary).toContain("Origin");
+    await app.close();
+  });
+
+  it("allowed origin", async () => {
+    const app = buildApp({ readPositions: async () => [ROW_EVENT] });
+    const res = await app.inject({
+      method: "GET",
+      url: "/positions",
+      headers: { origin: ORIGIN },
+    });
+    expect(res.statusCode).toBe(200);
+    expect(res.headers["access-control-allow-origin"]).toBe(ORIGIN);
+    expect(res.headers["access-control-allow-credentials"]).toBeUndefined();
+    await app.close();
+  });
+
+  it("extra origin", async () => {
+    const readPositions = async () => [ROW_EVENT];
+    const extra = buildApp({
+      readPositions,
+      allowedOrigins: [ORIGIN, PREVIEW],
+    });
+    const extraRes = await extra.inject({
+      method: "GET",
+      url: "/positions",
+      headers: { origin: PREVIEW },
+    });
+    expect(extraRes.headers["access-control-allow-origin"]).toBe(PREVIEW);
+
+    const defaults = buildApp({ readPositions });
+    const defaultRes = await defaults.inject({
+      method: "GET",
+      url: "/positions",
+      headers: { origin: PREVIEW },
+    });
+    expect(defaultRes.headers["access-control-allow-origin"]).toBeUndefined();
+
+    await extra.close();
+    await defaults.close();
+  });
+
+  it("503 keeps CORS", async () => {
+    const app = buildApp({
+      readPositions: vi.fn().mockRejectedValue(new Error("fail")),
+    });
+    const res = await app.inject({
+      method: "GET",
+      url: "/positions",
+      headers: { origin: ORIGIN },
+    });
+    expect(res.statusCode).toBe(503);
+    expect(res.headers["access-control-allow-origin"]).toBe(ORIGIN);
+    expect(res.headers.vary).toContain("Origin");
+    await app.close();
+  });
+
+  it("no rate limit", async () => {
+    const app = buildApp({ readPositions: async () => [ROW_EVENT] });
+    for (let i = 0; i < 15; i++) {
+      const res = await app.inject({
+        method: "GET",
+        url: "/positions",
+        remoteAddress: "203.0.113.10",
+      });
+      expect(res.statusCode).toBe(200);
+    }
+    await app.close();
+  });
+
+  it("parses EXTRA_ALLOWED_ORIGINS", async () => {
+    vi.stubEnv(
+      "EXTRA_ALLOWED_ORIGINS",
+      " https://a.pages.dev, ,https://b.pages.dev",
+    );
+    vi.resetModules();
+    const { config: cfg } = await import("./config.js");
+    expect(cfg.http.allowedOrigins).toEqual([
+      "https://european-resolve.org",
+      "https://a.pages.dev",
+      "https://b.pages.dev",
+    ]);
+
+    vi.stubEnv("EXTRA_ALLOWED_ORIGINS", "");
+    vi.resetModules();
+    const { config: emptyCfg } = await import("./config.js");
+    expect(emptyCfg.http.allowedOrigins).toEqual(["https://european-resolve.org"]);
   });
 });
