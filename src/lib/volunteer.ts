@@ -7,7 +7,7 @@ const SUBMIT_TIMEOUT_MS = 15_000;
 export type Position = {
   title: string;
   description: string;
-  timeCommitment: string;
+  timeCommitment: string | null;
   location: string;
   deadline: string | null;
 };

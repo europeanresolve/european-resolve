@@ -138,7 +138,7 @@ describe("parsePositions (D-04 to D-08)", () => {
     expect(parsePositions(rows, { warn })).toEqual([expectedEvent]);
   });
 
-  it.each(["Title", "Description", "Time commitment", "Location"])(
+  it.each(["Title", "Description", "Location"])(
     "throws when sheet is missing column %s",
     (column) => {
       const warn = vi.fn();
@@ -149,6 +149,45 @@ describe("parsePositions (D-04 to D-08)", () => {
       );
     },
   );
+
+  it("missing Time commitment column serves rows with null timeCommitment", () => {
+    const warn = vi.fn();
+    const { "Time commitment": _t, ...withoutTime } = ROW_EVENT;
+    void _t;
+    expect(parsePositions([withoutTime], { warn })).toEqual([
+      { ...expectedEvent, timeCommitment: null },
+    ]);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("empty or missing time commitment cell is null, not skipped", () => {
+    const warn = vi.fn();
+    expect(
+      parsePositions(
+        [row({ "Time commitment": null }), { ...ROW_TRANSLATOR, "Time commitment": "  " }],
+        { warn },
+      ),
+    ).toEqual([
+      { ...expectedEvent, timeCommitment: null },
+      {
+        title: "Translator",
+        description: "Translate event pages into Ukrainian",
+        timeCommitment: null,
+        location: "Remote",
+        deadline: null,
+      },
+    ]);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("skips row when time commitment is not a string", () => {
+    const warn = vi.fn();
+    const bad = row({ "Time commitment": true });
+    expect(parsePositions([ROW_EVENT, bad], { warn })).toEqual([expectedEvent]);
+    expect(String(warn.mock.calls[0]![0])).toContain(
+      "invalid time commitment type",
+    );
+  });
 
   it("missing Deadline column gives null deadlines", () => {
     const warn = vi.fn();
@@ -163,7 +202,6 @@ describe("parsePositions (D-04 to D-08)", () => {
     ["description", row({ Description: null })],
     ["location", row({ Location: "  " })],
     ["title", row({ Title: "" })],
-    ["time commitment", row({ "Time commitment": null })],
   ])(
     "skips row missing %s with row-number-only warning",
     (column, incomplete) => {

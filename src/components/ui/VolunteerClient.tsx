@@ -74,10 +74,12 @@ function PositionCard({
       >
         <h3 className={styles.cardTitle}>{position.title}</h3>
         <dl className={styles.meta}>
-          <div className={styles.metaRow}>
-            <dt>{t("volunteer.positions.timeCommitment")}</dt>
-            <dd>{position.timeCommitment}</dd>
-          </div>
+          {position.timeCommitment ? (
+            <div className={styles.metaRow}>
+              <dt>{t("volunteer.positions.timeCommitment")}</dt>
+              <dd>{position.timeCommitment}</dd>
+            </div>
+          ) : null}
           <div className={styles.metaRow}>
             <dt>{t("volunteer.positions.location")}</dt>
             <dd>{position.location}</dd>

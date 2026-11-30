@@ -9,7 +9,7 @@ import { applyAllowedOriginCors } from "./allowedOriginCors.js";
 export type Position = {
   title: string;
   description: string;
-  timeCommitment: string;
+  timeCommitment: string | null;
   location: string;
   deadline: string | null;
 };
@@ -61,6 +61,27 @@ const readRequiredString = (
   return { ok: true, value };
 };
 
+const readOptionalString = (
+  row: Record<string, unknown>,
+  columnKey: string | undefined,
+): { ok: true; value: string | null } | { ok: false; reason: "non-string cell" } => {
+  if (columnKey === undefined) {
+    return { ok: true, value: null };
+  }
+  const raw = row[columnKey];
+  if (raw === null || raw === undefined) {
+    return { ok: true, value: null };
+  }
+  if (typeof raw !== "string") {
+    return { ok: false, reason: "non-string cell" };
+  }
+  const value = raw.trim();
+  if (value === "") {
+    return { ok: true, value: null };
+  }
+  return { ok: true, value };
+};
+
 const buildHeaderMap = (rows: unknown[]): Map<string, string> => {
   const headerMap = new Map<string, string>();
   for (const row of rows) {
@@ -87,17 +108,13 @@ export const parsePositions = (
 
   const headerMap = buildHeaderMap(rows);
 
-  const required = [
-    "title",
-    "description",
-    "time commitment",
-    "location",
-  ] as const;
+  const required = ["title", "description", "location"] as const;
   for (const name of required) {
     if (!headerMap.has(name)) {
       throw new Error(`positions sheet missing column ${name}`);
     }
   }
+  const timeCommitmentKey = headerMap.get("time commitment");
   const deadlineKey = headerMap.get("deadline");
 
   const seenTitles = new Set<string>();
@@ -137,13 +154,10 @@ export const parsePositions = (
     }
     const description = descriptionRead.value;
 
-    const timeRead = readRequiredString(
-      row,
-      headerMap.get("time commitment")!,
-    );
+    const timeRead = readOptionalString(row, timeCommitmentKey);
     if (!timeRead.ok) {
       log.warn(
-        `positions row ${rowNum} skipped: ${timeRead.reason === "missing" ? "missing time commitment" : "invalid time commitment type"}`,
+        `positions row ${rowNum} skipped: invalid time commitment type`,
       );
       continue;
     }
