@@ -14,12 +14,30 @@ export const buildApp = (opts: {
   logger?: boolean;
   storeVolunteer?: StoreVolunteer;
 } = {}) => {
-  const app = Fastify({ logger: opts.logger ?? false });
+  const app = Fastify({
+    logger: opts.logger ?? false,
+    // Fastify defaults coerce "true" to true and silently drop unknown keys.
+    ajv: { customOptions: { coerceTypes: false, removeAdditional: false } },
+  });
 
   // text/plain is a CORS simple type that skips preflight; with no parser every non-JSON type is 415.
   app.removeContentTypeParser("text/plain");
 
   app.setErrorHandler((err: FastifyError, request, reply) => {
+    if (err.validation) {
+      const e = err.validation[0]!;
+      const pathParts = e.instancePath.split("/");
+      const missing = (e.params as { missingProperty?: string }).missingProperty;
+      const field = pathParts[1] ?? missing;
+      const payload: { error: string; fields?: Record<string, string> } = {
+        error: "validation_failed",
+      };
+      if (field) {
+        payload.fields = { [field]: e.keyword };
+      }
+      return reply.code(400).send(payload);
+    }
+
     const status = err.statusCode ?? 500;
     if (status >= 500) {
       request.log.error(err);
