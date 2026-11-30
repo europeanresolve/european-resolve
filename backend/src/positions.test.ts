@@ -253,6 +253,29 @@ describe("parsePositions (D-04 to D-08)", () => {
     const warn = vi.fn();
     expect(parsePositions([], { warn })).toEqual([]);
   });
+
+  it("skips a row when a required column is not a string", () => {
+    const warn = vi.fn();
+    const badTitle = row({ Title: true });
+    expect(parsePositions([badTitle, ROW_EVENT], { warn })).toEqual([expectedEvent]);
+    expect(String(warn.mock.calls[0]![0])).toContain("invalid title type");
+  });
+
+  it("reads column headers from the union of all rows when the first row is sparse", () => {
+    const warn = vi.fn();
+    const sparseHeader = { Title: "Sparse header row" };
+    const full = row({ Title: "Event volunteer" });
+    expect(() => parsePositions([sparseHeader, full], { warn })).not.toThrow();
+    expect(parsePositions([sparseHeader, full], { warn })).toEqual([
+      expectedEvent,
+    ]);
+  });
+
+  it("skips rows with impossible calendar deadlines", () => {
+    const warn = vi.fn();
+    expect(parsePositions([row({ Deadline: "2026-02-31" })], { warn })).toEqual([]);
+    expect(String(warn.mock.calls[0]![0])).toContain("invalid deadline");
+  });
 });
 
 const ORIGIN = "https://european-resolve.org";

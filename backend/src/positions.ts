@@ -4,6 +4,7 @@ import type {
   FastifyReply,
   FastifyRequest,
 } from "fastify";
+import { applyAllowedOriginCors } from "./allowedOriginCors.js";
 
 export type Position = {
   title: string;
@@ -26,6 +27,56 @@ const isBlankRow = (row: Record<string, unknown>): boolean =>
     (v) => v === null || (typeof v === "string" && v.trim() === ""),
   );
 
+const isValidDateOnly = (iso: string): boolean => {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!m) {
+    return false;
+  }
+  const year = Number(m[1]);
+  const month = Number(m[2]) - 1;
+  const day = Number(m[3]);
+  const parsed = new Date(Date.UTC(year, month, day));
+  return (
+    parsed.getUTCFullYear() === year &&
+    parsed.getUTCMonth() === month &&
+    parsed.getUTCDate() === day
+  );
+};
+
+const readRequiredString = (
+  row: Record<string, unknown>,
+  columnKey: string,
+): { ok: true; value: string } | { ok: false; reason: string } => {
+  const raw = row[columnKey];
+  if (raw === null || raw === undefined) {
+    return { ok: false, reason: "missing" };
+  }
+  if (typeof raw !== "string") {
+    return { ok: false, reason: "non-string cell" };
+  }
+  const value = raw.trim();
+  if (value === "") {
+    return { ok: false, reason: "missing" };
+  }
+  return { ok: true, value };
+};
+
+const buildHeaderMap = (rows: unknown[]): Map<string, string> => {
+  const headerMap = new Map<string, string>();
+  for (const row of rows) {
+    if (!isPlainObject(row)) {
+      throw new Error("positions sheet invalid row");
+    }
+    for (const key of Object.keys(row)) {
+      const norm = normalizeHeader(key);
+      if (!headerMap.has(norm)) {
+        headerMap.set(norm, key);
+      }
+    }
+  }
+  return headerMap;
+};
+
 export const parsePositions = (
   rows: unknown[],
   log: Pick<FastifyBaseLogger, "warn">,
@@ -34,15 +85,7 @@ export const parsePositions = (
     return [];
   }
 
-  const first = rows[0];
-  if (!isPlainObject(first)) {
-    throw new Error("positions sheet invalid row");
-  }
-
-  const headerMap = new Map<string, string>();
-  for (const key of Object.keys(first)) {
-    headerMap.set(normalizeHeader(key), key);
-  }
+  const headerMap = buildHeaderMap(rows);
 
   const required = [
     "title",
@@ -72,29 +115,48 @@ export const parsePositions = (
       continue;
     }
 
-    const title = String(row[headerMap.get("title")!] ?? "").trim();
-    const description = String(row[headerMap.get("description")!] ?? "").trim();
-    const timeCommitment = String(
-      row[headerMap.get("time commitment")!] ?? "",
-    ).trim();
-    const location = String(row[headerMap.get("location")!] ?? "").trim();
+    const titleKey = headerMap.get("title")!;
+    const titleRead = readRequiredString(row, titleKey);
+    if (!titleRead.ok) {
+      log.warn(
+        `positions row ${rowNum} skipped: ${titleRead.reason === "missing" ? "missing title" : "invalid title type"}`,
+      );
+      continue;
+    }
+    const title = titleRead.value;
 
-    if (!title) {
-      log.warn(`positions row ${rowNum} skipped: missing title`);
+    const descriptionRead = readRequiredString(
+      row,
+      headerMap.get("description")!,
+    );
+    if (!descriptionRead.ok) {
+      log.warn(
+        `positions row ${rowNum} skipped: ${descriptionRead.reason === "missing" ? "missing description" : "invalid description type"}`,
+      );
       continue;
     }
-    if (!description) {
-      log.warn(`positions row ${rowNum} skipped: missing description`);
+    const description = descriptionRead.value;
+
+    const timeRead = readRequiredString(
+      row,
+      headerMap.get("time commitment")!,
+    );
+    if (!timeRead.ok) {
+      log.warn(
+        `positions row ${rowNum} skipped: ${timeRead.reason === "missing" ? "missing time commitment" : "invalid time commitment type"}`,
+      );
       continue;
     }
-    if (!timeCommitment) {
-      log.warn(`positions row ${rowNum} skipped: missing time commitment`);
+    const timeCommitment = timeRead.value;
+
+    const locationRead = readRequiredString(row, headerMap.get("location")!);
+    if (!locationRead.ok) {
+      log.warn(
+        `positions row ${rowNum} skipped: ${locationRead.reason === "missing" ? "missing location" : "invalid location type"}`,
+      );
       continue;
     }
-    if (!location) {
-      log.warn(`positions row ${rowNum} skipped: missing location`);
-      continue;
-    }
+    const location = locationRead.value;
 
     let deadline: string | null = null;
     if (deadlineKey !== undefined) {
@@ -105,7 +167,12 @@ export const parsePositions = (
         typeof raw === "string" &&
         /^\d{4}-\d{2}-\d{2}(T|$)/.test(raw)
       ) {
-        deadline = raw.slice(0, 10);
+        const dateOnly = raw.slice(0, 10);
+        if (!isValidDateOnly(dateOnly)) {
+          log.warn(`positions row ${rowNum} skipped: invalid deadline`);
+          continue;
+        }
+        deadline = dateOnly;
       } else {
         log.warn(`positions row ${rowNum} skipped: invalid deadline`);
         continue;
@@ -130,18 +197,6 @@ export const parsePositions = (
   return positions;
 };
 
-const applyPositionsCors = (
-  request: FastifyRequest,
-  reply: FastifyReply,
-  allowed: ReadonlySet<string>,
-): void => {
-  reply.header("vary", "Origin");
-  const origin = request.headers.origin;
-  if (origin && allowed.has(origin)) {
-    reply.header("access-control-allow-origin", origin);
-  }
-};
-
 export const registerPositions = (
   app: FastifyInstance,
   readPositions: ReadPositions,
@@ -151,13 +206,14 @@ export const registerPositions = (
     "/positions",
     {
       onRequest: async (request, reply) => {
-        applyPositionsCors(request, reply, allowed);
+        applyAllowedOriginCors(request, reply, allowed, "reflect-if-allowed");
       },
     },
     async (request, reply) => {
       try {
         const rows = await readPositions();
         const positions = parsePositions(rows, request.log);
+        // D-18: cacheable list. POST still re-reads the sheet (D-13); clients may see stale titles for up to 60s.
         return reply
           .header("cache-control", "public, max-age=60")
           .send({ positions });
