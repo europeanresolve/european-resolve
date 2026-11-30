@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
+import { parsePositions, type ReadPositions } from "./positions.js";
 
 export type StoreVolunteer = (
   record: Record<string, unknown>,
@@ -114,6 +115,7 @@ export const volunteerBody = {
 export const registerVolunteer = (
   app: FastifyInstance,
   store: StoreVolunteer,
+  readPositions: ReadPositions,
 ): void => {
   const limit = rateLimiter(10, 60 * 60 * 1000);
 
@@ -143,6 +145,15 @@ export const registerVolunteer = (
         website?: string;
       };
       const { website: _website, ...record } = body;
+      const positions = parsePositions(await readPositions(), request.log);
+      const titles = new Set(positions.map((p) => p.title));
+      const position = record.position as string;
+      if (!titles.has(position)) {
+        return reply.code(400).send({
+          error: "validation_failed",
+          fields: { position: "enum" },
+        });
+      }
       try {
         const id = await store(record);
         return reply.code(201).send({ id });

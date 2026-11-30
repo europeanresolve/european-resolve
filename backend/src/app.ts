@@ -66,6 +66,7 @@ export const buildApp = (opts: {
     opts.storeVolunteer ??
       ((record) =>
         createRecord(config.storage, "volunteer-applications", record)),
+    readPositions,
   );
   return app;
 };
