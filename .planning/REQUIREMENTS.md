@@ -19,14 +19,14 @@ Milestone v1.2 Volunteer Forms. Each maps to roadmap phases.
 - [ ] **FORM-01**: Visitor can submit name, email, optional phone, city/country, languages (en/fr/nl/de/uk), how they would like to help, and availability
 - [ ] **FORM-02**: Visitor must tick one consent to store their data so the team can contact them about volunteering; there is no newsletter consent
 - [ ] **FORM-03**: Visitor sees accessible success and error states after submitting
-- [ ] **FORM-04**: The form page works in the static export; its copy is English with localizable `volunteer.*` keys (translations deferred)
+- [x] **FORM-04**: The form page works in the static export; its copy is English with localizable `volunteer.*` keys (translations deferred)
 
 ### Open positions
 
 - [x] **POS-01**: `GET /positions` serves title, description, time commitment, location and optional deadline from `positions.xlsx`
 - [x] **POS-02**: A submission must name exactly one currently listed position; any other is rejected
-- [ ] **POS-03**: The page pre-renders positions at build time and refreshes them client-side
-- [ ] **POS-04**: When no positions are open, the page shows a notice instead of the form
+- [x] **POS-03**: The page pre-renders positions at build time and refreshes them client-side
+- [x] **POS-04**: When no positions are open, the page shows a notice instead of the form
 
 ### Privacy and retention
 
@@ -68,9 +68,9 @@ Which phases cover which requirements. Updated during roadmap creation.
 | FORM-01 | Phase 16 | Pending |
 | FORM-02 | Phase 16 | Pending |
 | FORM-03 | Phase 16 | Pending |
-| FORM-04 | Phase 16 | Pending |
-| POS-03 | Phase 16 | Pending |
-| POS-04 | Phase 16 | Pending |
+| FORM-04 | Phase 16 | Complete |
+| POS-03 | Phase 16 | Complete |
+| POS-04 | Phase 16 | Complete |
 | PRIV-01 | Phase 17 | Pending |
 | PRIV-02 | Phase 17 | Pending |
 

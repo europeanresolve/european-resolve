@@ -105,11 +105,11 @@ Plans:
   3. After submitting, the visitor sees a success message, or an error message (network failure, validation, rate limit) with their entries kept; both states are announced to assistive technology and the whole form works by keyboard.
   4. With no open positions, the page shows a "no open positions" notice and no form.
   5. The page is part of the static export and ships in English, with every string behind `volunteer.*` locale keys so fr, nl, de and uk can be added later without code changes (translations deferred, see 16-CONTEXT D-03); no user-facing copy contains an em dash.
-**Plans:** 4 plans
+**Plans:** 1/4 plans executed
 
 Plans:
 **Wave 1**
-- [ ] 16-01-PLAN.md — Tracer: /volunteer pre-renders open positions from GET /positions; browser refresh, checking/empty/load-error states, restricted markdown, 66 English volunteer.* keys (POS-03, POS-04, FORM-04)
+- [x] 16-01-PLAN.md — Tracer: /volunteer pre-renders open positions from GET /positions; browser refresh, checking/empty/load-error states, restricted markdown, 66 English volunteer.* keys (POS-03, POS-04, FORM-04)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 16-02-PLAN.md — Tracer: send an application and see the thank-you panel; full field set, client checks and error summary, Apply from a card (FORM-01, FORM-02, FORM-03)
@@ -138,5 +138,5 @@ Plans:
 | 11-13 | v1.1 | 12/12 | Complete | 2026-11-30 |
 | 14. Volunteer submission route | v1.2 | 3/3 | Complete    | 2026-11-30 |
 | 15. Open positions API | v1.2 | 2/2 | Complete    | 2026-11-30 |
-| 16. Volunteer form page | v1.2 | 0/TBD | Not started | - |
+| 16. Volunteer form page | v1.2 | 0/TBD | In Progress | - |
 | 17. Privacy, retention and go-live | v1.2 | 0/TBD | Not started | - |
