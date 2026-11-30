@@ -621,3 +621,179 @@ describe("CORS (BACK-03)", () => {
     await app.close();
   });
 });
+
+
+describe("abuse handling (BACK-04)", () => {
+  const UUID_V4 =
+    /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("filled honeypot gets a fake 201", async () => {
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const { app } = setup(store);
+    const res = await post(app, { ...valid, website: "x" });
+
+    expect(res.statusCode).toBe(201);
+    expect((res.json() as { id: string }).id).toMatch(UUID_V4);
+    expect(store).not.toHaveBeenCalled();
+
+    await app.close();
+  });
+
+  it("filled honeypot with an invalid body still gets 201", async () => {
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const { app } = setup(store);
+    const res = await post(app, { website: "x", email: "bad" });
+
+    expect(res.statusCode).toBe(201);
+    expect(store).not.toHaveBeenCalled();
+
+    await app.close();
+  });
+
+  it("allows 10 POSTs per IP per hour, the 11th is 429", async () => {
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const { app } = setup(store);
+  const ip = "203.0.113.7";
+
+    for (let i = 0; i < 10; i++) {
+      const res = await post(app, valid, {}, ip);
+      expect(res.statusCode).toBe(201);
+    }
+    const limited = await post(app, valid, {}, ip);
+    expect(limited.statusCode).toBe(429);
+    expect(limited.json()).toEqual({ error: "rate_limited" });
+    expect(limited.headers["retry-after"]).toBe("3600");
+    expect(store).toHaveBeenCalledTimes(10);
+
+    const other = await post(app, valid, {}, "203.0.113.8");
+    expect(other.statusCode).toBe(201);
+
+    await app.close();
+  });
+
+  it("every POST counts, including invalid and honeypot ones", async () => {
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const { app } = setup(store);
+    const ip = "203.0.113.9";
+
+    for (let i = 0; i < 5; i++) {
+      const res = await post(
+        app,
+        { ...valid, email: "not-an-email" },
+        {},
+        ip,
+      );
+      expect(res.statusCode).toBe(400);
+    }
+    for (let i = 0; i < 5; i++) {
+      const res = await post(app, { ...valid, website: "x" }, {}, ip);
+      expect(res.statusCode).toBe(201);
+    }
+    const blocked = await post(app, valid, {}, ip);
+    expect(blocked.statusCode).toBe(429);
+    expect(store).not.toHaveBeenCalled();
+
+    await app.close();
+  });
+
+  it("preflights do not count", async () => {
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const { app } = setup(store);
+    const ip = "203.0.113.20";
+
+    for (let i = 0; i < 20; i++) {
+      const res = await app.inject({
+        method: "OPTIONS",
+        url: "/volunteer-applications",
+        remoteAddress: ip,
+        headers: {
+          origin: ORIGIN,
+          "access-control-request-method": "POST",
+          "access-control-request-headers": "content-type",
+        },
+      });
+      expect(res.statusCode).toBe(204);
+    }
+
+    const postRes = await post(app, valid, {}, ip);
+    expect(postRes.statusCode).toBe(201);
+
+    await app.close();
+  });
+
+  it("a concurrent burst stores at most 10", async () => {
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const { app } = setup(store);
+    const ip = "203.0.113.30";
+
+    const results = await Promise.all(
+      Array.from({ length: 15 }, () => post(app, valid, {}, ip)),
+    );
+    const ok = results.filter((r) => r.statusCode === 201);
+    const limited = results.filter((r) => r.statusCode === 429);
+    expect(ok).toHaveLength(10);
+    expect(limited).toHaveLength(5);
+    expect(store).toHaveBeenCalledTimes(10);
+
+    await app.close();
+  });
+
+  it("window boundary and Retry-After rounding", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-01T10:00:00.000Z"));
+
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const { app } = setup(store);
+    const ip = "203.0.113.40";
+
+    for (let i = 0; i < 10; i++) {
+      expect((await post(app, valid, {}, ip)).statusCode).toBe(201);
+    }
+
+    vi.setSystemTime(new Date("2026-12-01T10:59:59.500Z"));
+    const almost = await post(app, valid, {}, ip);
+    expect(almost.statusCode).toBe(429);
+    expect(almost.headers["retry-after"]).toBe("1");
+
+    vi.setSystemTime(new Date("2026-12-01T11:00:00.000Z"));
+    const reset = await post(app, valid, {}, ip);
+    expect(reset.statusCode).toBe(201);
+
+    await app.close();
+  });
+
+  it("evicts the oldest IP beyond 10 000 keys", async () => {
+    const { rateLimiter } = await import("./volunteer.js");
+    const hook = rateLimiter(1, 3_600_000);
+
+    const makeReply = () => ({
+      code: vi.fn().mockReturnThis(),
+      header: vi.fn().mockReturnThis(),
+      send: vi.fn(),
+    });
+
+    const req = (ip: string) => ({ ip }) as never;
+    const allowed = async (ip: string) => {
+      const reply = makeReply();
+      await hook(req(ip), reply as never);
+      expect(reply.code).not.toHaveBeenCalled();
+    };
+
+    await allowed("ip-0");
+    for (let i = 1; i <= 10_000; i++) {
+      await allowed(`ip-${i}`);
+    }
+
+    const blocked = makeReply();
+    await hook(req("ip-2"), blocked as never);
+    expect(blocked.code).toHaveBeenCalledWith(429);
+
+    const evicted = makeReply();
+    await hook(req("ip-0"), evicted as never);
+    expect(evicted.code).not.toHaveBeenCalled();
+  });
+});
