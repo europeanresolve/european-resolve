@@ -1,13 +1,35 @@
-import Fastify from "fastify";
+import Fastify, { type FastifyError } from "fastify";
 import { config } from "./config.js";
 import { createRecord } from "./services/storage.js";
 import { registerVolunteer, type StoreVolunteer } from "./volunteer.js";
+
+const CTP_ERROR_CODES: Record<string, string> = {
+  FST_ERR_CTP_INVALID_MEDIA_TYPE: "unsupported_media_type",
+  FST_ERR_CTP_BODY_TOO_LARGE: "payload_too_large",
+  FST_ERR_CTP_INVALID_JSON_BODY: "invalid_json",
+  FST_ERR_CTP_EMPTY_JSON_BODY: "invalid_json",
+};
 
 export const buildApp = (opts: {
   logger?: boolean;
   storeVolunteer?: StoreVolunteer;
 } = {}) => {
   const app = Fastify({ logger: opts.logger ?? false });
+
+  // text/plain is a CORS simple type that skips preflight; with no parser every non-JSON type is 415.
+  app.removeContentTypeParser("text/plain");
+
+  app.setErrorHandler((err: FastifyError, request, reply) => {
+    const status = err.statusCode ?? 500;
+    if (status >= 500) {
+      request.log.error(err);
+    }
+    const code =
+      (err.code && CTP_ERROR_CODES[err.code]) ??
+      (status < 500 ? "bad_request" : "internal_error");
+    return reply.code(status).send({ error: code });
+  });
+
   app.get("/health", async () => ({ status: "ok" }));
   registerVolunteer(
     app,

@@ -8,7 +8,10 @@ export const registerVolunteer = (
   app: FastifyInstance,
   store: StoreVolunteer,
 ): void => {
-  app.post("/volunteer-applications", async (request, reply) => {
+  app.post(
+    "/volunteer-applications",
+    { bodyLimit: 8192 },
+    async (request, reply) => {
     const record = request.body as Record<string, unknown>;
     try {
       const id = await store(record);
@@ -17,5 +20,6 @@ export const registerVolunteer = (
       request.log.error({ err }, "volunteer store failed");
       return reply.code(503).send({ error: "storage_unavailable" });
     }
-  });
+    },
+  );
 };
