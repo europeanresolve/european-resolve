@@ -466,3 +466,158 @@ describe("schema (D-12)", () => {
     await app.close();
   });
 });
+
+describe("CORS (BACK-03)", () => {
+  it("allowed origin gets CORS headers", async () => {
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const { app } = setup(store);
+    const res = await post(app, valid);
+
+    expect(res.statusCode).toBe(201);
+    expect(res.headers["access-control-allow-origin"]).toBe(ORIGIN);
+    expect(res.headers.vary?.toLowerCase()).toContain("origin");
+    expect(res.headers["access-control-allow-credentials"]).toBeUndefined();
+
+    await app.close();
+  });
+
+  it.each([
+    {
+      case: "schema failure",
+      run: (app: FastifyInstance) =>
+        post(app, { ...valid, email: "not-an-email" }),
+    },
+    {
+      case: "unsupported media type",
+      run: (app: FastifyInstance) => post(app, "plain text"),
+    },
+  ])("CORS header survives error replies ($case)", async ({ run }) => {
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const { app } = setup(store);
+    const res = await run(app);
+
+    expect(res.headers["access-control-allow-origin"]).toBe(ORIGIN);
+
+    await app.close();
+  });
+
+  it("CORS header survives storage failure", async () => {
+    const store = vi
+      .fn()
+      .mockRejectedValue(new Error("storage create returned 500"));
+    const { app } = setup(store);
+    const res = await post(app, valid);
+
+    expect(res.statusCode).toBe(503);
+    expect(res.headers["access-control-allow-origin"]).toBe(ORIGIN);
+
+    await app.close();
+  });
+
+  it.each([
+    "https://evil.example",
+    "http://european-resolve.org",
+    "https://www.european-resolve.org",
+    "https://european-resolve.org.evil.example",
+    "https://european-resolve.org:8443",
+    "null",
+  ])("refuses disallowed origin %s", async (origin) => {
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const { app } = setup(store);
+    const res = await post(app, valid, { origin });
+
+    expect(res.statusCode).toBe(403);
+    expect(res.json()).toEqual({ error: "origin_not_allowed" });
+    expect(res.headers["access-control-allow-origin"]).toBeUndefined();
+    expect(store).not.toHaveBeenCalled();
+
+    await app.close();
+  });
+
+  it("missing Origin is refused", async () => {
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const { app } = setup(store);
+    const res = await app.inject({
+      method: "POST",
+      url: "/volunteer-applications",
+      payload: valid,
+      headers: { "content-type": "application/json" },
+    });
+
+    expect(res.statusCode).toBe(403);
+    expect(res.json()).toEqual({ error: "origin_not_allowed" });
+    expect(store).not.toHaveBeenCalled();
+
+    await app.close();
+  });
+
+  it("preflight from the allowed origin", async () => {
+    const { app } = setup();
+    const res = await app.inject({
+      method: "OPTIONS",
+      url: "/volunteer-applications",
+      headers: {
+        origin: ORIGIN,
+        "access-control-request-method": "POST",
+        "access-control-request-headers": "content-type",
+      },
+    });
+
+    expect(res.statusCode).toBe(204);
+    expect(res.headers["access-control-allow-origin"]).toBe(ORIGIN);
+    expect(res.headers["access-control-allow-methods"]).toBe("POST");
+    expect(res.headers["access-control-allow-headers"]).toBe("content-type");
+    expect(res.headers["access-control-max-age"]).toBe("600");
+
+    await app.close();
+  });
+
+  it("preflight from another origin is refused", async () => {
+    const { app } = setup();
+    const res = await app.inject({
+      method: "OPTIONS",
+      url: "/volunteer-applications",
+      headers: {
+        origin: "https://evil.example",
+        "access-control-request-method": "POST",
+        "access-control-request-headers": "content-type",
+      },
+    });
+
+    expect(res.statusCode).toBe(403);
+    expect(res.headers["access-control-allow-origin"]).toBeUndefined();
+
+    await app.close();
+  });
+
+  it("concurrent mixed-origin requests get independent outcomes", async () => {
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const { app } = setup(store);
+
+    const [r1, r2, r3, r4] = await Promise.all([
+      post(app, valid),
+      post(app, valid, { origin: "https://evil.example" }),
+      app.inject({
+        method: "OPTIONS",
+        url: "/volunteer-applications",
+        headers: {
+          origin: ORIGIN,
+          "access-control-request-method": "POST",
+          "access-control-request-headers": "content-type",
+        },
+      }),
+      post(app, valid),
+    ]);
+
+    expect([r1.statusCode, r2.statusCode, r3.statusCode, r4.statusCode]).toEqual([
+      201, 403, 204, 201,
+    ]);
+    expect(r1.headers["access-control-allow-origin"]).toBe(ORIGIN);
+    expect(r2.headers["access-control-allow-origin"]).toBeUndefined();
+    expect(r3.headers["access-control-allow-origin"]).toBe(ORIGIN);
+    expect(r4.headers["access-control-allow-origin"]).toBe(ORIGIN);
+    expect(store).toHaveBeenCalledTimes(2);
+
+    await app.close();
+  });
+});
