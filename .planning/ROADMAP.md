@@ -96,7 +96,7 @@ Plans:
 - [x] 15-02-PLAN.md — Submissions accept only a currently listed position; 503 when the sheet is unreadable; one allowed-origin list for POST and GET; startup env guard and docs (POS-02)
 
 ### Phase 16: Volunteer form page
-**Goal**: On a Cloudflare preview deploy of the feature branch, a visitor can open the volunteer page in their language, choose one open position and apply through an accessible form; when no position is open they see a notice instead of the form. Nothing is merged to `main`; production is unchanged at phase end.
+**Goal**: On a Cloudflare preview deploy of the feature branch, a visitor can open the volunteer page, choose one open position and apply through an accessible form; when no position is open they see a notice instead of the form. Nothing is merged to `main`; production is unchanged at phase end.
 **Depends on**: Phase 15 (and Phase 14)
 **Requirements**: FORM-01, FORM-02, FORM-03, FORM-04, POS-03, POS-04
 **Success Criteria** (what must be TRUE):
@@ -104,7 +104,7 @@ Plans:
   2. A visitor can pick one position, enter name, email, optional phone, city/country, languages (en/fr/nl/de/uk), how they would like to help and availability, tick the single consent to store their data so the team can contact them about volunteering, and submit; there is no newsletter checkbox, and a missing required field or consent blocks submission with an inline message.
   3. After submitting, the visitor sees a success message, or an error message (network failure, validation, rate limit) with their entries kept; both states are announced to assistive technology and the whole form works by keyboard.
   4. With no open positions, the page shows a "no open positions" notice and no form.
-  5. The page is part of the static export and is available in en, fr, nl, de and uk like the event pages; Ukrainian copy uses the informal `ти` register and no user-facing copy contains an em dash.
+  5. The page is part of the static export and ships in English, with every string behind `volunteer.*` locale keys so fr, nl, de and uk can be added later without code changes (translations deferred, see 16-CONTEXT D-03); no user-facing copy contains an em dash.
 **Plans**: TBD
 **UI hint**: yes
 

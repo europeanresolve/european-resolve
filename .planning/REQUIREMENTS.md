@@ -19,7 +19,7 @@ Milestone v1.2 Volunteer Forms. Each maps to roadmap phases.
 - [ ] **FORM-01**: Visitor can submit name, email, optional phone, city/country, languages (en/fr/nl/de/uk), how they would like to help, and availability
 - [ ] **FORM-02**: Visitor must tick one consent to store their data so the team can contact them about volunteering; there is no newsletter consent
 - [ ] **FORM-03**: Visitor sees accessible success and error states after submitting
-- [ ] **FORM-04**: The form page works in the static export and is localized like the event pages
+- [ ] **FORM-04**: The form page works in the static export; its copy is English with localizable `volunteer.*` keys (translations deferred)
 
 ### Open positions
 
