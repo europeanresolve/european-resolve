@@ -797,3 +797,115 @@ describe("abuse handling (BACK-04)", () => {
     expect(evicted.code).not.toHaveBeenCalled();
   });
 });
+
+
+describe("client IP (D-03)", () => {
+  it("keys on the X-Forwarded-For client behind a trusted proxy", async () => {
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const app = buildApp({ storeVolunteer: store, trustProxy: "127.0.0.1" });
+    const hdr = { "x-forwarded-for": "198.51.100.1, 203.0.113.9" };
+
+    for (let i = 0; i < 10; i++) {
+      expect((await post(app, valid, hdr, "127.0.0.1")).statusCode).toBe(201);
+    }
+    expect((await post(app, valid, hdr, "127.0.0.1")).statusCode).toBe(429);
+    expect(
+      (await post(app, valid, { "x-forwarded-for": "198.51.100.1, 203.0.113.10" }, "127.0.0.1"))
+        .statusCode,
+    ).toBe(201);
+
+    await app.close();
+  });
+
+  it("keys on the X-Forwarded-For client when the peer is a Cloudflare edge", async () => {
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const app = buildApp({
+      storeVolunteer: store,
+      trustProxy: "173.245.48.0/20",
+    });
+    const hdr = { "x-forwarded-for": "198.51.100.7" };
+
+    for (let i = 0; i < 10; i++) {
+      expect((await post(app, valid, hdr, "173.245.48.1")).statusCode).toBe(201);
+    }
+    expect((await post(app, valid, hdr, "173.245.48.1")).statusCode).toBe(429);
+    expect(
+      (await post(app, valid, { "x-forwarded-for": "198.51.100.8" }, "173.245.48.1"))
+        .statusCode,
+    ).toBe(201);
+
+    await app.close();
+  });
+
+  it("keys on the client through Cloudflare and a local proxy", async () => {
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const app = buildApp({
+      storeVolunteer: store,
+      trustProxy: "127.0.0.1,173.245.48.0/20",
+    });
+    const hdr = { "x-forwarded-for": "198.51.100.7, 173.245.48.1" };
+
+    for (let i = 0; i < 10; i++) {
+      expect((await post(app, valid, hdr, "127.0.0.1")).statusCode).toBe(201);
+    }
+    const forged = {
+      "x-forwarded-for": "203.0.113.66, 198.51.100.7, 173.245.48.1",
+    };
+    expect((await post(app, valid, forged, "127.0.0.1")).statusCode).toBe(429);
+    expect(
+      (await post(app, valid, { "x-forwarded-for": "198.51.100.8, 173.245.48.1" }, "127.0.0.1"))
+        .statusCode,
+    ).toBe(201);
+
+    await app.close();
+  });
+
+  it("ignores X-Forwarded-For and CF-Connecting-IP from an untrusted peer", async () => {
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const app = buildApp({ storeVolunteer: store, trustProxy: "127.0.0.1" });
+
+    for (let i = 0; i < 10; i++) {
+      const n = 101 + i;
+      const res = await post(
+        app,
+        valid,
+        {
+          "x-forwarded-for": `203.0.113.${n}`,
+          "cf-connecting-ip": `203.0.113.${n}`,
+        },
+        "192.0.2.50",
+      );
+      expect(res.statusCode).toBe(201);
+    }
+    const limited = await post(
+      app,
+      valid,
+      { "x-forwarded-for": "203.0.113.111", "cf-connecting-ip": "203.0.113.111" },
+      "192.0.2.50",
+    );
+    expect(limited.statusCode).toBe(429);
+
+    await app.close();
+  });
+
+  it("ignores X-Forwarded-For when trustProxy is off", async () => {
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const app = buildApp({ storeVolunteer: store });
+    const peer = "192.0.2.60";
+
+    for (let i = 0; i < 10; i++) {
+      const res = await post(
+        app,
+        valid,
+        { "x-forwarded-for": `203.0.113.${200 + i}` },
+        peer,
+      );
+      expect(res.statusCode).toBe(201);
+    }
+    expect(
+      (await post(app, valid, { "x-forwarded-for": "203.0.113.210" }, peer)).statusCode,
+    ).toBe(429);
+
+    await app.close();
+  });
+});
