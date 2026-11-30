@@ -1,4 +1,9 @@
-import type { FastifyBaseLogger, FastifyInstance } from "fastify";
+import type {
+  FastifyBaseLogger,
+  FastifyInstance,
+  FastifyReply,
+  FastifyRequest,
+} from "fastify";
 
 export type Position = {
   title: string;
@@ -125,12 +130,44 @@ export const parsePositions = (
   return positions;
 };
 
+const applyPositionsCors = (
+  request: FastifyRequest,
+  reply: FastifyReply,
+  allowed: ReadonlySet<string>,
+): void => {
+  reply.header("vary", "Origin");
+  const origin = request.headers.origin;
+  if (origin && allowed.has(origin)) {
+    reply.header("access-control-allow-origin", origin);
+  }
+};
+
 export const registerPositions = (
   app: FastifyInstance,
   readPositions: ReadPositions,
+  allowed: ReadonlySet<string>,
 ): void => {
-  app.get("/positions", async (request) => {
-    const rows = await readPositions();
-    return { positions: parsePositions(rows, request.log) };
-  });
+  app.get(
+    "/positions",
+    {
+      onRequest: async (request, reply) => {
+        applyPositionsCors(request, reply, allowed);
+      },
+    },
+    async (request, reply) => {
+      try {
+        const rows = await readPositions();
+        const positions = parsePositions(rows, request.log);
+        return reply
+          .header("cache-control", "public, max-age=60")
+          .send({ positions });
+      } catch (err) {
+        request.log.error({ err }, "positions read failed");
+        return reply
+          .header("cache-control", "no-store")
+          .code(503)
+          .send({ error: "positions_unavailable" });
+      }
+    },
+  );
 };

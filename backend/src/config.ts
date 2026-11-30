@@ -29,5 +29,12 @@ export const config = Object.freeze({
   // IP/CIDR list of hops in front of the app; Fastify 5.12 treats a number as trust-nothing and true trusts the forged leftmost XFF entry.
   http: {
     trustProxy: process.env.TRUST_PROXY || (false as const),
+    allowedOrigins: [
+      "https://european-resolve.org",
+      ...(process.env.EXTRA_ALLOWED_ORIGINS ?? "")
+        .split(",")
+        .map((entry) => entry.trim())
+        .filter(Boolean),
+    ],
   },
 });

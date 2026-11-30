@@ -15,6 +15,7 @@ export const buildApp = (opts: {
   logger?: boolean;
   storeVolunteer?: StoreVolunteer;
   readPositions?: ReadPositions;
+  allowedOrigins?: readonly string[];
   trustProxy?: string | false;
 } = {}) => {
   const app = Fastify({
@@ -57,7 +58,8 @@ export const buildApp = (opts: {
   const readPositions =
     opts.readPositions ??
     (() => readSheet(config.storage, config.storage.positionsPath));
-  registerPositions(app, readPositions);
+  const allowed = new Set(opts.allowedOrigins ?? config.http.allowedOrigins);
+  registerPositions(app, readPositions, allowed);
 
   registerVolunteer(
     app,
