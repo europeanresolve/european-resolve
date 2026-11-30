@@ -4,18 +4,18 @@ milestone: v1.2
 milestone_name: Volunteer Forms
 current_phase: 15
 current_phase_name: Open positions API
-status: executing
-stopped_at: Completed 15-01-PLAN.md
-last_updated: "2026-11-30T14:54:30.000Z"
+status: verifying
+stopped_at: Completed 15-02-PLAN.md
+last_updated: "2026-11-30T14:58:04.333Z"
 last_activity: 2026-11-30
 last_activity_desc: Completed Phase 15 Plan 01
-state_head: 4046c30dba40bdff6aa9da766fda5a2e41a69882
+state_head: edc12f5e685f6981532be84805425106ce0fbdf1
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 5
-  completed_plans: 4
-  percent: 40
+  completed_plans: 5
+  percent: 25
 ---
 
 # Project State
@@ -31,10 +31,10 @@ See: .planning/PROJECT.md (updated 2026-11-30)
 
 Phase: 15 (Open positions API) — EXECUTING
 Plan: 2 of 2
-Status: Executing Phase 15
+Status: Phase complete — ready for verification
 Last activity: 2026-11-30 — Completed Phase 15 Plan 01
 
-Progress: [████░░░░░░] 40%
+Progress: [███░░░░░░░] 25%
 
 ## Performance Metrics
 
@@ -58,6 +58,7 @@ Progress: [████░░░░░░] 40%
 | Phase 14 P02 | 18min | 2 tasks | 3 files |
 | Phase 14 P03 | 25min | 3 tasks | 6 files |
 | Phase 15 P01 | 12min | 3 tasks | 5 files |
+| Phase 15-open-positions-api P02 | 4min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
@@ -75,6 +76,8 @@ Recent decisions affecting current work:
 - [Phase 14]: Storage env guard in server.ts keeps config importable for DMARC/email scripts
 - [Phase 14]: Strict ajv: coerceTypes and removeAdditional false; D-12 volunteerBody on POST
 - [Phase 14]: Hand-rolled originGuard and rateLimiter; TRUST_PROXY CIDR string for client IP
+- [Phase 15-open-positions-api]: POST position check runs in handler after hooks; exact trimmed Set.has only
+- [Phase 15-open-positions-api]: POST and GET CORS share one allowedOrigins Set via originGuard factory
 
 ### Roadmap Evolution
 
@@ -105,6 +108,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T13:41:43.858Z
-Stopped at: Phase 15 context gathered
-Resume file: .planning/phases/15-open-positions-api/15-CONTEXT.md
+Last session: 2026-11-30T14:58:04.228Z
+Stopped at: Completed 15-02-PLAN.md
+Resume file: None

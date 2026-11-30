@@ -86,14 +86,14 @@ Plans:
   1. `GET /positions` returns title, description, time commitment, location and optional deadline for each listed position, and adding or removing a row in `positions.xlsx` changes the response.
   2. A submission naming exactly one currently listed position is stored with that position.
   3. A submission naming no position, several positions, an unknown position, or a position since removed from the sheet is rejected and nothing is stored.
-**Plans:** 2 plans
+**Plans:** 2/2 plans executed
 
 Plans:
 **Wave 1**
 - [x] 15-01-PLAN.md — Tracer: GET /positions from the drive API sheet; parsing rules, 503 on an unreadable sheet, 60 s caching, CORS for allowed origins (POS-01)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 15-02-PLAN.md — Submissions accept only a currently listed position; 503 when the sheet is unreadable; one allowed-origin list for POST and GET; startup env guard and docs (POS-02)
+- [x] 15-02-PLAN.md — Submissions accept only a currently listed position; 503 when the sheet is unreadable; one allowed-origin list for POST and GET; startup env guard and docs (POS-02)
 
 ### Phase 16: Volunteer form page
 **Goal**: On a Cloudflare preview deploy of the feature branch, a visitor can open the volunteer page in their language, choose one open position and apply through an accessible form; when no position is open they see a notice instead of the form. Nothing is merged to `main`; production is unchanged at phase end.
@@ -126,6 +126,6 @@ Plans:
 | 1-10 | v1.0 | see archive | Complete | 2026-11-14 |
 | 11-13 | v1.1 | 12/12 | Complete | 2026-11-30 |
 | 14. Volunteer submission route | v1.2 | 3/3 | Complete    | 2026-11-30 |
-| 15. Open positions API | v1.2 | 1/2 | In progress | 2026-11-30 |
+| 15. Open positions API | v1.2 | 1/2 | In Progress |  |
 | 16. Volunteer form page | v1.2 | 0/TBD | Not started | - |
 | 17. Privacy, retention and go-live | v1.2 | 0/TBD | Not started | - |
