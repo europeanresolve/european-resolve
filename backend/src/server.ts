@@ -6,7 +6,7 @@ if (!config.storage.url || !config.storage.apiKey) {
   throw new Error("STORAGE_API_URL and STORAGE_API_KEY are required");
 }
 
-const app = buildApp({ logger: true });
+const app = buildApp({ logger: true, trustProxy: config.http.trustProxy });
 const port = Number(process.env.PORT) || 3000;
 // Fastify defaults to localhost, which a container port mapping cannot reach.
 const host = process.env.HOST ?? "0.0.0.0";

@@ -13,9 +13,11 @@ const CTP_ERROR_CODES: Record<string, string> = {
 export const buildApp = (opts: {
   logger?: boolean;
   storeVolunteer?: StoreVolunteer;
+  trustProxy?: string | false;
 } = {}) => {
   const app = Fastify({
     logger: opts.logger ?? false,
+    trustProxy: opts.trustProxy ?? false,
     // Fastify defaults coerce "true" to true and silently drop unknown keys.
     ajv: { customOptions: { coerceTypes: false, removeAdditional: false } },
   });
