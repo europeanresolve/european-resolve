@@ -130,6 +130,12 @@ Position card (bordered region: `1px solid var(--color-border)`, `--radius-lg`, 
 - Description rendered with `react-markdown` (Body). Paragraph spacing 8px, lists indented 24px.
 - Apply: `<a href="#apply">` styled as secondary button, visible text `volunteer.positions.apply`, `aria-label` = `volunteer.positions.applyLabel` (starts with the visible word, WCAG 2.5.3).
 
+Visual anchor: the position cards are the page's focal point.
+- The `h1` and the three-sentence intro stay short, so the top of the first card is visible on a 375px-wide phone without scrolling.
+- Cards are the only bordered regions before the form, so they stand out on the paper background without extra colour.
+- The amber bar on the selected card carries the eye from the chosen card to the form below.
+- In the checking, empty and load-error states, the notice takes the cards' place as the focal point.
+
 Notices (empty, load error, send error, success): bordered region on the page background, padding 24px, `--radius-lg`; send error and success add the 4px left bar (`box-shadow: inset 4px 0 0 <color>`).
 
 Form (inside a bordered region, padding 24px, 32px from 40rem; `noValidate`; fields 24px apart; within a field label, hint, error, control 8px apart). Field order:
@@ -196,7 +202,7 @@ All strings via `t()` with these `volunteer.*` keys in `src/locales/en.ts` (D-03
 | OG / Twitter title | `volunteer.meta.ogTitle` | Volunteer with European Resolve |
 | Meta / OG description | `volunteer.meta.description` | Help European Resolve turn concern into action. See the open volunteer positions and apply online. |
 | h1 | `volunteer.title` | Volunteer with European Resolve |
-| Intro (D-19, written by the user 2026-11-30) | `volunteer.intro` | European Resolve is a Brussels-based NGO working on European security, democracy and support for Ukraine. This month we published our first op-ed in La Libre. Now we're building the team to take our work further. |
+| Intro (D-19, written by the user 2026-11-30) | `volunteer.intro` | European Resolve is a Brussels-based NGO working on European security, democracy and support for Ukraine. In November 2026 we published our first op-ed in La Libre. Now we're building the team to take our work further. |
 | Positions h2 | `volunteer.positions.heading` | Open positions |
 | Meta label | `volunteer.positions.timeCommitment` | Time commitment |
 | Meta label | `volunteer.positions.location` | Location |
@@ -289,8 +295,8 @@ Applicable state considerations resolved: 14 covered, 2 backstop, 0 unresolved (
 
 ## Checker Sign-Off
 
-- [x] Dimension 1 Copywriting: FLAG (visible "Apply" label has no noun; aria-label covers it)
-- [x] Dimension 2 Visuals: FLAG (no named focal point; h1 then position cards suggested)
+- [x] Dimension 1 Copywriting: FLAG accepted (visible "Apply" kept by the user; aria-label gives the title)
+- [x] Dimension 2 Visuals: PASS (focal point named: position cards, added 2026-11-30)
 - [x] Dimension 3 Color: PASS
 - [x] Dimension 4 Typography: PASS
 - [x] Dimension 5 Spacing: PASS
