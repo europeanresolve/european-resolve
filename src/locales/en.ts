@@ -1,4 +1,4 @@
-import type { Locale } from "./types";
+import type { Locale, VolunteerLocale } from "./types";
 
 export const en = {
   // hero
@@ -362,4 +362,85 @@ export const en = {
   "nav.register": "Register",
   "nav.fundraise": "Fundraise",
   "nav.fundraiser": "Fundraiser",
-} satisfies Locale;
+  "volunteer.meta.title": "Volunteer | European Resolve",
+  "volunteer.meta.ogTitle": "Volunteer with European Resolve",
+  "volunteer.meta.description":
+    "Help European Resolve turn concern into action. See the open volunteer positions and apply online.",
+  "volunteer.title": "Volunteer with European Resolve",
+  "volunteer.intro":
+    "European Resolve is a Brussels-based NGO working on European security, democracy and support for Ukraine. In November 2026 we published our first op-ed in La Libre. Now we're building the team to take our work further.",
+  "volunteer.positions.heading": "Open positions",
+  "volunteer.positions.timeCommitment": "Time commitment",
+  "volunteer.positions.location": "Location",
+  "volunteer.positions.deadline": "Apply by {date}",
+  "volunteer.positions.apply": "Apply",
+  "volunteer.positions.applyLabel": "Apply for {title}",
+  "volunteer.positions.checking": "Checking open positions…",
+  "volunteer.positions.emptyHeading": "No open positions right now",
+  "volunteer.positions.emptyBody": "Check back later or write to {email}.",
+  "volunteer.positions.errorHeading": "We couldn't load the open positions",
+  "volunteer.positions.errorBody":
+    "Check your connection and try again, or write to {email}.",
+  "volunteer.positions.retry": "Try again",
+  "volunteer.form.submit": "Send application",
+  "volunteer.form.submitting": "Sending…",
+  "volunteer.form.heading": "Your application",
+  "volunteer.form.requiredNote":
+    "All fields are required unless marked optional.",
+  "volunteer.form.position": "Position",
+  "volunteer.form.positionPlaceholder": "Choose a position",
+  "volunteer.form.name": "Full name",
+  "volunteer.form.email": "Email",
+  "volunteer.form.phone": "Phone (optional)",
+  "volunteer.form.cityCountry": "City and country",
+  "volunteer.form.cityCountryHint": "For example, Brussels, Belgium",
+  "volunteer.form.languages": "Languages you speak",
+  "volunteer.form.languagesHint": "Choose at least one.",
+  "volunteer.form.language.en": "English",
+  "volunteer.form.language.fr": "French",
+  "volunteer.form.language.nl": "Dutch",
+  "volunteer.form.language.de": "German",
+  "volunteer.form.language.uk": "Ukrainian",
+  "volunteer.form.helpAreas": "How would you like to help? (optional)",
+  "volunteer.form.helpArea.events": "Events",
+  "volunteer.form.helpArea.translation": "Translation",
+  "volunteer.form.helpArea.design": "Design",
+  "volunteer.form.helpArea.outreach": "Outreach",
+  "volunteer.form.helpArea.other": "Other",
+  "volunteer.form.helpNote":
+    "Anything else you'd like to tell us? (optional)",
+  "volunteer.form.helpNoteHint":
+    "Skills, experience or ideas. Up to 1000 characters.",
+  "volunteer.form.availability": "Availability",
+  "volunteer.form.availabilityHint":
+    "For example, weekday evenings or two weekends a month. Up to 500 characters.",
+  "volunteer.form.consent":
+    "I agree that European Resolve stores the data in this form so the team can contact me about volunteering. We delete it within one month.",
+  "volunteer.form.privacyLink": "Read our privacy policy",
+  "volunteer.form.honeypot": "Leave this field empty",
+  "volunteer.form.noscript":
+    "The application form needs JavaScript. If you can't turn it on, write to {email}.",
+  "volunteer.error.summaryHeading": "Please check your application",
+  "volunteer.error.position": "Choose a position.",
+  "volunteer.error.positionClosed":
+    "This position is no longer open. Choose another one.",
+  "volunteer.error.name": "Enter your name.",
+  "volunteer.error.email": "Enter your email address.",
+  "volunteer.error.emailInvalid":
+    "Enter an email address like name@example.com.",
+  "volunteer.error.cityCountry": "Enter your city and country.",
+  "volunteer.error.languages": "Choose at least one language.",
+  "volunteer.error.availability": "Tell us when you are available.",
+  "volunteer.error.consent": "Tick this box so we can store your application.",
+  "volunteer.error.invalid": "Check this answer.",
+  "volunteer.error.sendHeading": "Your application was not sent",
+  "volunteer.error.network":
+    "We couldn't reach our server. Check your connection and try again.",
+  "volunteer.error.rateLimited":
+    "Too many applications came from your connection. Try again in an hour.",
+  "volunteer.error.unavailable":
+    "Something went wrong on our side. Try again in a few minutes or write to {email}.",
+  "volunteer.success.heading": "Application sent",
+  "volunteer.success.body":
+    "Thanks, we received your application for {position}. We will contact you by email.",
+} satisfies Locale & VolunteerLocale;

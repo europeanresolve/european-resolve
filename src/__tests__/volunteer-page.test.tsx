@@ -80,9 +80,8 @@ describe("volunteer page (POS-03)", () => {
     expect(applyBy[0]).toHaveTextContent("Apply by 15 January 2027");
 
     expect(fetchMock).toHaveBeenCalled();
-    expect(fetchMock.mock.calls[0]?.[0]).toBe(
-      "https://api.european-resolve.org/positions",
-    );
+    const calls = fetchMock.mock.calls as unknown as [string][];
+    expect(calls[0][0]).toBe("https://api.european-resolve.org/positions");
   });
 
   it("exports the volunteer metadata", () => {
@@ -101,9 +100,13 @@ describe("volunteer page (POS-03)", () => {
       "https://european-resolve.org/volunteer",
     );
     expect(metadata.openGraph?.siteName).toBe("European Resolve");
-    expect(metadata.openGraph?.type).toBe("website");
+    expect(
+      (metadata.openGraph as { type?: string } | undefined)?.type,
+    ).toBe("website");
     expect(metadata.openGraph).not.toHaveProperty("images");
-    expect(metadata.twitter?.card).toBe("summary");
+    expect(
+      (metadata.twitter as { card?: string } | undefined)?.card,
+    ).toBe("summary");
     expect(metadata.twitter?.title).toBe("Volunteer with European Resolve");
   });
 });
