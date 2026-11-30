@@ -50,7 +50,7 @@ Full details: `.planning/milestones/v1.1-ROADMAP.md`
 - Drive API plan `04-01` (sheet tracer, repo `mailbox-org-drive-rest-api`) must be done before Phase 15 starts. Todo: `drive-api-sheets-tracer-first`.
 - Drive API GDPR erasure must be brought forward, or a manual erasure procedure must be agreed, before Phase 17 can pass. Todo: `drive-api-erasure-for-retention`. Decide early; it does not block Phases 14-16.
 
-- [ ] **Phase 14: Volunteer submission route** - Backend accepts, validates and stores volunteer submissions on a public route; the storage API stays internal
+- [x] **Phase 14: Volunteer submission route** - Backend accepts, validates and stores volunteer submissions on a public route; the storage API stays internal (completed 2026-11-30)
 - [ ] **Phase 15: Open positions API** - `GET /positions` from `positions.xlsx`; a submission must name exactly one listed position (blocked on drive API plan 04-01)
 - [ ] **Phase 16: Volunteer form page** - Localized static page with the form and positions (pre-rendered, refreshed client-side), or a notice when none are open; preview only
 - [ ] **Phase 17: Privacy, retention and go-live** - Rehearsed one-month erasure procedure, updated `/privacy`, and the single merge to `main` (blocked on drive API erasure decision)
@@ -66,7 +66,7 @@ Full details: `.planning/milestones/v1.1-ROADMAP.md`
   2. A request with the wrong content type, an oversized body, or a payload that fails the schema is rejected with a 4xx and the collection's record count does not change.
   3. A request from any other origin receives no CORS allowance, and no anonymous create on `storage.european-resolve.org` is reachable from the internet; only the backend holds the storage API key.
   4. A submission with the honeypot field filled, or a burst from one IP above the rate limit, stores nothing.
-**Plans:** 2/3 plans executed
+**Plans:** 3/3 plans complete
 
 Plans:
 **Wave 1**
@@ -86,7 +86,14 @@ Plans:
   1. `GET /positions` returns title, description, time commitment, location and optional deadline for each listed position, and adding or removing a row in `positions.xlsx` changes the response.
   2. A submission naming exactly one currently listed position is stored with that position.
   3. A submission naming no position, several positions, an unknown position, or a position since removed from the sheet is rejected and nothing is stored.
-**Plans**: TBD
+**Plans:** 2 plans
+
+Plans:
+**Wave 1**
+- [ ] 15-01-PLAN.md — Tracer: GET /positions from the drive API sheet; parsing rules, 503 on an unreadable sheet, 60 s caching, CORS for allowed origins (POS-01)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 15-02-PLAN.md — Submissions accept only a currently listed position; 503 when the sheet is unreadable; one allowed-origin list for POST and GET; startup env guard and docs (POS-02)
 
 ### Phase 16: Volunteer form page
 **Goal**: On a Cloudflare preview deploy of the feature branch, a visitor can open the volunteer page in their language, choose one open position and apply through an accessible form; when no position is open they see a notice instead of the form. Nothing is merged to `main`; production is unchanged at phase end.
@@ -118,7 +125,7 @@ Plans:
 |-------|-----------|-------|--------|-----------|
 | 1-10 | v1.0 | see archive | Complete | 2026-11-14 |
 | 11-13 | v1.1 | 12/12 | Complete | 2026-11-30 |
-| 14. Volunteer submission route | v1.2 | 3/3 | Complete | 2026-11-30 |
+| 14. Volunteer submission route | v1.2 | 3/3 | Complete    | 2026-11-30 |
 | 15. Open positions API | v1.2 | 0/TBD | Not started | - |
 | 16. Volunteer form page | v1.2 | 0/TBD | Not started | - |
 | 17. Privacy, retention and go-live | v1.2 | 0/TBD | Not started | - |
