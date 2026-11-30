@@ -18,7 +18,7 @@ function stubFetch(
   }>
 ) {
   let i = 0;
-  const fn = vi.fn((url: string, init?: RequestInit) => {
+  const fn = vi.fn((_url: string, _init?: RequestInit) => {
     const spec = responses[i++] ?? responses[responses.length - 1];
     if (spec.reject) return Promise.reject(spec.reject);
     return Promise.resolve({
