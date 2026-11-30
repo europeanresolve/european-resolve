@@ -123,3 +123,6 @@ brev.md
 .planning/intel/mood-board.md
 .planning/intel/typography-system.md
 .planning/intel/visual-identity-proposal.md
+
+# GSD runtime state
+.planning/state.json
