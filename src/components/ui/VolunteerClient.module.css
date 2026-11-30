@@ -2,6 +2,20 @@
   margin-top: var(--space-12);
 }
 
+.applySection {
+  margin-top: var(--space-12);
+  scroll-margin-top: 6rem;
+}
+
+.applyHeading {
+  font-family: var(--font-serif);
+  font-size: var(--text-h3);
+  font-weight: var(--font-bold);
+  line-height: var(--leading-snug);
+  color: var(--color-text-primary);
+  margin: 0 0 var(--space-4);
+}
+
 .sectionHeading {
   font-family: var(--font-serif);
   font-size: var(--text-h3);

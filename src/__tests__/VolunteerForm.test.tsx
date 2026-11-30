@@ -33,14 +33,6 @@ const P_EVENT = {
   deadline: "2027-01-15",
 };
 
-const P_TRANSLATOR = {
-  title: "Translator",
-  description: "Translate event pages into Ukrainian",
-  timeCommitment: "2 hours per week",
-  location: "Remote",
-  deadline: null,
-};
-
 type RecordedCall = { url: string; init?: RequestInit };
 
 function stubBackend(options: {

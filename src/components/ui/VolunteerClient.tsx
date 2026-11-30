@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { t } from "@/locales";
 import { fetchPositions, formatDeadline, type Position } from "@/lib/volunteer";
 import { ObfuscatedEmail } from "@/components/ui/ObfuscatedEmail";
+import { VolunteerForm } from "@/components/ui/VolunteerForm";
 import styles from "./VolunteerClient.module.css";
 
 const CONTACT_EMAIL = "info@european-resolve.org";
@@ -83,6 +84,19 @@ function PositionCard({ position }: { position: Position }) {
   );
 }
 
+function deriveSelectedTitle(
+  list: Position[],
+  positionChoice: string,
+): string {
+  if (list.length === 1) {
+    return list[0]!.title;
+  }
+  if (positionChoice && list.some((p) => p.title === positionChoice)) {
+    return positionChoice;
+  }
+  return "";
+}
+
 export function VolunteerClient({
   initialPositions,
 }: {
@@ -92,12 +106,23 @@ export function VolunteerClient({
     initialPositions,
   );
   const [loadFailed, setLoadFailed] = useState(false);
+  const [positionChoice, setPositionChoice] = useState("");
+  const selectRef = useRef<HTMLSelectElement>(null);
 
   const refresh = useCallback(async () => {
     const fresh = await fetchPositions({ cache: "no-store" });
     if (fresh !== null) {
       setPositions(fresh);
       setLoadFailed(false);
+      setPositionChoice((prev) => {
+        if (fresh.length === 1) {
+          return "";
+        }
+        if (prev && !fresh.some((p) => p.title === prev)) {
+          return "";
+        }
+        return prev;
+      });
       return;
     }
     setPositions((current) => {
@@ -124,6 +149,13 @@ export function VolunteerClient({
   const showError = positions === null && loadFailed;
   const showEmpty = Array.isArray(positions) && positions.length === 0;
   const showList = Array.isArray(positions) && positions.length > 0;
+
+  const selectedTitle = useMemo(() => {
+    if (!showList || !positions) {
+      return "";
+    }
+    return deriveSelectedTitle(positions, positionChoice);
+  }, [positionChoice, positions, showList]);
 
   return (
     <section className={styles.section} aria-labelledby="volunteer-positions-heading">
@@ -163,11 +195,28 @@ export function VolunteerClient({
       ) : null}
 
       {showList ? (
-        <ul className={styles.cardList}>
-          {positions!.map((position) => (
-            <PositionCard key={position.title} position={position} />
-          ))}
-        </ul>
+        <>
+          <ul className={styles.cardList}>
+            {positions!.map((position) => (
+              <PositionCard key={position.title} position={position} />
+            ))}
+          </ul>
+          <section
+            id="apply"
+            className={styles.applySection}
+            aria-labelledby="volunteer-application-heading"
+          >
+            <h2 id="volunteer-application-heading" className={styles.applyHeading}>
+              {t("volunteer.form.heading")}
+            </h2>
+            <VolunteerForm
+              positions={positions!}
+              position={selectedTitle}
+              onPositionChange={setPositionChoice}
+              selectRef={selectRef}
+            />
+          </section>
+        </>
       ) : null}
     </section>
   );

@@ -2,6 +2,7 @@ export const BACKEND_URL =
   process.env.NEXT_PUBLIC_BACKEND_URL || "https://api.european-resolve.org";
 
 const API_TIMEOUT_MS = 10_000;
+const SUBMIT_TIMEOUT_MS = 15_000;
 
 export type Position = {
   title: string;
@@ -91,7 +92,23 @@ export type SubmitResult =
   | { kind: "network" };
 
 export async function submitApplication(
-  _payload: ApplicationPayload,
+  payload: ApplicationPayload,
 ): Promise<SubmitResult> {
-  return { kind: "unavailable" };
+  try {
+    const res = await fetchWithTimeout(
+      `${BACKEND_URL}/volunteer-applications`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      },
+      SUBMIT_TIMEOUT_MS,
+    );
+    if (res.status === 201) {
+      return { kind: "ok" };
+    }
+    return { kind: "unavailable" };
+  } catch {
+    return { kind: "network" };
+  }
 }
