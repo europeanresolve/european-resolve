@@ -10,7 +10,12 @@ export const registerVolunteer = (
 ): void => {
   app.post("/volunteer-applications", async (request, reply) => {
     const record = request.body as Record<string, unknown>;
-    const id = await store(record);
-    return reply.code(201).send({ id });
+    try {
+      const id = await store(record);
+      return reply.code(201).send({ id });
+    } catch (err) {
+      request.log.error({ err }, "volunteer store failed");
+      return reply.code(503).send({ error: "storage_unavailable" });
+    }
   });
 };

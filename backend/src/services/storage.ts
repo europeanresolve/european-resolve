@@ -13,6 +13,13 @@ export const createRecord = async (
     signal: AbortSignal.timeout(5000),
   });
 
-  const body = (await res.json()) as { id: string };
+  if (res.status !== 201) {
+    throw new Error(`storage create returned ${res.status}`);
+  }
+
+  const body = (await res.json()) as { id?: unknown };
+  if (typeof body.id !== "string") {
+    throw new Error("storage create returned no id");
+  }
   return body.id;
 };
