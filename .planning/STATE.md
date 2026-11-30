@@ -2,9 +2,14 @@
 gsd_state_version: "1.0"
 milestone: v1.2
 milestone_name: Volunteer Forms
+current_phase: 14
+current_phase_name: Volunteer submission route
 status: planning
-last_updated: "2026-11-30T09:30:00.000Z"
+stopped_at: Phase 14 context gathered
+last_updated: "2026-11-30T09:55:06.104Z"
 last_activity: 2026-11-30
+last_activity_desc: Roadmap created for v1.2 (4 phases, 14/14 requirements mapped)
+state_head: 4e1fab7be1910aba5c65e97d9c98276450a87449
 progress:
   total_phases: 4
   completed_phases: 0
@@ -89,6 +94,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T09:30:00Z
-Stopped at: v1.2 roadmap created; next step is `/gsd-discuss-phase 14` (or `/gsd-plan-phase 14`)
-Resume file: None
+Last session: 2026-11-30T09:55:06.085Z
+Stopped at: Phase 14 context gathered
+Resume file: .planning/phases/14-volunteer-submission-route/14-CONTEXT.md
