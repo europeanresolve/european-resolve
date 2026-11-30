@@ -105,7 +105,18 @@ Plans:
   3. After submitting, the visitor sees a success message, or an error message (network failure, validation, rate limit) with their entries kept; both states are announced to assistive technology and the whole form works by keyboard.
   4. With no open positions, the page shows a "no open positions" notice and no form.
   5. The page is part of the static export and ships in English, with every string behind `volunteer.*` locale keys so fr, nl, de and uk can be added later without code changes (translations deferred, see 16-CONTEXT D-03); no user-facing copy contains an em dash.
-**Plans**: TBD
+**Plans:** 4 plans
+
+Plans:
+**Wave 1**
+- [ ] 16-01-PLAN.md — Tracer: /volunteer pre-renders open positions from GET /positions; browser refresh, checking/empty/load-error states, restricted markdown, 66 English volunteer.* keys (POS-03, POS-04, FORM-04)
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 16-02-PLAN.md — Tracer: send an application and see the thank-you panel; full field set, client checks and error summary, Apply from a card (FORM-01, FORM-02, FORM-03)
+- [ ] 16-04-PLAN.md — Tracer: /volunteer in the exported sitemap with an English copy guard; page layout and dark error colour (FORM-04)
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 16-03-PLAN.md — Tracer: focused send-error notice and no double submits; server field errors and closed-position refetch; phase gate with D-20 manual checks (FORM-03, POS-03)
 **UI hint**: yes
 
 ### Phase 17: Privacy, retention and go-live
