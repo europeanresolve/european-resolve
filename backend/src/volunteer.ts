@@ -1,8 +1,21 @@
-import type { FastifyInstance } from "fastify";
+import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 
 export type StoreVolunteer = (
   record: Record<string, unknown>,
 ) => Promise<string>;
+
+const ALLOWED_ORIGIN = "https://european-resolve.org";
+
+const originGuard = async (
+  request: FastifyRequest,
+  reply: FastifyReply,
+): Promise<void> => {
+  if (request.headers.origin !== ALLOWED_ORIGIN) {
+    return reply.code(403).send({ error: "origin_not_allowed" });
+  }
+  reply.header("access-control-allow-origin", ALLOWED_ORIGIN);
+  reply.header("vary", "Origin");
+};
 
 const textField = (maxLength: number) => ({
   type: "string" as const,
@@ -56,9 +69,26 @@ export const registerVolunteer = (
   app: FastifyInstance,
   store: StoreVolunteer,
 ): void => {
+  app.options(
+    "/volunteer-applications",
+    { onRequest: originGuard },
+    async (_request, reply) => {
+      return reply
+        .code(204)
+        .header("access-control-allow-methods", "POST")
+        .header("access-control-allow-headers", "content-type")
+        .header("access-control-max-age", "600")
+        .send();
+    },
+  );
+
   app.post(
     "/volunteer-applications",
-    { bodyLimit: 8192, schema: { body: volunteerBody } },
+    {
+      bodyLimit: 8192,
+      onRequest: originGuard,
+      schema: { body: volunteerBody },
+    },
     async (request, reply) => {
       const body = request.body as Record<string, unknown> & {
         website?: string;
