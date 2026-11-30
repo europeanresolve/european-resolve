@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
 
 export type StoreVolunteer = (
@@ -15,6 +16,51 @@ const originGuard = async (
   }
   reply.header("access-control-allow-origin", ALLOWED_ORIGIN);
   reply.header("vary", "Origin");
+};
+
+export const rateLimiter = (max: number, windowMs: number) => {
+  const buckets = new Map<string, { n: number; reset: number }>();
+
+  return async (request: FastifyRequest, reply: FastifyReply): Promise<void> => {
+    const now = Date.now();
+    const ip = request.ip;
+    let entry = buckets.get(ip);
+    if (!entry || entry.reset <= now) {
+      if (entry) {
+        buckets.delete(ip);
+      }
+      // shortcut: oldest key evicted at 10 000 IPs and IPv6 hosts can rotate addresses; upgrade to /64 keys or Cloudflare rate rules if abused.
+      if (buckets.size >= 10_000) {
+        const oldest = buckets.keys().next().value;
+        if (oldest !== undefined) {
+          buckets.delete(oldest);
+        }
+      }
+      entry = { n: 0, reset: now + windowMs };
+      buckets.set(ip, entry);
+    }
+    entry.n += 1;
+    if (entry.n > max) {
+      return reply
+        .code(429)
+        .header(
+          "retry-after",
+          String(Math.ceil((entry.reset - now) / 1000)),
+        )
+        .send({ error: "rate_limited" });
+    }
+  };
+};
+
+const honeypot = async (
+  request: FastifyRequest,
+  reply: FastifyReply,
+): Promise<void> => {
+  const body = request.body as { website?: string } | undefined;
+  const website = body?.website;
+  if (website !== undefined && website !== "") {
+    return reply.code(201).send({ id: randomUUID() });
+  }
 };
 
 const textField = (maxLength: number) => ({
@@ -69,6 +115,8 @@ export const registerVolunteer = (
   app: FastifyInstance,
   store: StoreVolunteer,
 ): void => {
+  const limit = rateLimiter(10, 60 * 60 * 1000);
+
   app.options(
     "/volunteer-applications",
     { onRequest: originGuard },
@@ -86,7 +134,8 @@ export const registerVolunteer = (
     "/volunteer-applications",
     {
       bodyLimit: 8192,
-      onRequest: originGuard,
+      onRequest: [originGuard, limit],
+      preValidation: honeypot,
       schema: { body: volunteerBody },
     },
     async (request, reply) => {
