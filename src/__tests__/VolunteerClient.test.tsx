@@ -141,6 +141,30 @@ describe("positions states (D-11 to D-14)", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("shows load error when static empty list and refresh fails", async () => {
+    stubFetchSequence({
+      ok: false,
+      status: 503,
+      json: async () => ({ error: "positions_unavailable" }),
+    });
+
+    render(<VolunteerClient initialPositions={[]} />);
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("heading", {
+          name: "We couldn't load the open positions",
+        }),
+      ).toBeInTheDocument();
+    });
+    expect(
+      screen.queryByRole("heading", { name: "No open positions right now" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Try again" }),
+    ).toBeInTheDocument();
+  });
+
   it("keeps build list when refresh fails with list present", async () => {
     stubFetchSequence({
       ok: false,
