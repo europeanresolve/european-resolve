@@ -4,18 +4,18 @@ milestone: v1.2
 milestone_name: Volunteer Forms
 current_phase: 14
 current_phase_name: Volunteer submission route
-status: executing
-stopped_at: Completed 14-01-PLAN.md
-last_updated: "2026-11-30T13:01:25.336Z"
+status: complete
+stopped_at: Completed 14-03-PLAN.md
+last_updated: "2026-11-30T13:04:25.598Z"
 last_activity: 2026-11-30
-last_activity_desc: Phase 14 execution started
-state_head: 5f45a6368ce342e01baa18c48db0c4c91c81679a
+last_activity_desc: Completed Phase 14 plan 14-03
+state_head: d60cab6d75e73ad4ab139dfb145415cbec26ce4e
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 3
-  completed_plans: 2
-  percent: 0
+  completed_plans: 3
+  percent: 25
 ---
 
 # Project State
@@ -31,7 +31,7 @@ See: .planning/PROJECT.md (updated 2026-11-30)
 
 Phase: 14 (Volunteer submission route) — EXECUTING
 Plan: 3 of 3
-Status: Ready to execute
+Status: Phase 14 plans complete
 Last activity: 2026-11-30 — Phase 14 execution started
 
 Progress: [░░░░░░░░░░] 0%
@@ -55,6 +55,8 @@ Progress: [░░░░░░░░░░] 0%
 | Plan | Duration | Tasks | Files |
 |------|----------|-------|-------|
 | Phase 14 P01 | 12 | 3 tasks | 8 files |
+| Phase 14 P02 | 18min | 2 tasks | 3 files |
+| Phase 14 P03 | 25min | 3 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -70,6 +72,8 @@ Recent decisions affecting current work:
 - [Phase 13]: Image name ghcr.io/europeanresolve/european-resolve-backend; backend.yml is push-only (no pull_request) so branch pushes run once
 - [Phase 13]: Backend image published to ghcr.io (tags main, sha-085c464), package visibility=public
 - [Phase 14]: Storage env guard in server.ts keeps config importable for DMARC/email scripts
+- [Phase 14]: Strict ajv: coerceTypes and removeAdditional false; D-12 volunteerBody on POST
+- [Phase 14]: Hand-rolled originGuard and rateLimiter; TRUST_PROXY CIDR string for client IP
 
 ### Roadmap Evolution
 
@@ -100,6 +104,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T12:59:51.700Z
-Stopped at: Completed 14-01-PLAN.md
+Last session: 2026-11-30T13:04:25.598Z
+Stopped at: Completed 14-03-PLAN.md
 Resume file: None

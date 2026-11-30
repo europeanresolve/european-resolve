@@ -61,8 +61,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 |-------------|-------|--------|
 | BACK-01 | Phase 14 | Complete |
 | BACK-02 | Phase 14 | Complete |
-| BACK-03 | Phase 14 | Pending |
-| BACK-04 | Phase 14 | Pending |
+| BACK-03 | Phase 14 | Complete |
+| BACK-04 | Phase 14 | Complete |
 | POS-01 | Phase 15 | Pending |
 | POS-02 | Phase 15 | Pending |
 | FORM-01 | Phase 16 | Pending |

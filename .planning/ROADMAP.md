@@ -76,7 +76,7 @@ Plans:
 - [x] 14-02-PLAN.md — JSON only, 8 KB limit, strict D-12 schema with field-level errors (BACK-01)
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 14-03-PLAN.md — Origin guard and preflight, honeypot, 10/h per-IP limit, TRUST_PROXY client IP (BACK-03, BACK-04)
+- [x] 14-03-PLAN.md — Origin guard and preflight, honeypot, 10/h per-IP limit, TRUST_PROXY client IP (BACK-03, BACK-04)
 
 ### Phase 15: Open positions API
 **Goal**: The backend serves the currently open positions from `positions.xlsx`, and only a submission that names exactly one of them is accepted.
@@ -118,7 +118,7 @@ Plans:
 |-------|-----------|-------|--------|-----------|
 | 1-10 | v1.0 | see archive | Complete | 2026-11-14 |
 | 11-13 | v1.1 | 12/12 | Complete | 2026-11-30 |
-| 14. Volunteer submission route | v1.2 | 0/TBD | In Progress | - |
+| 14. Volunteer submission route | v1.2 | 3/3 | Complete | 2026-11-30 |
 | 15. Open positions API | v1.2 | 0/TBD | Not started | - |
 | 16. Volunteer form page | v1.2 | 0/TBD | Not started | - |
 | 17. Privacy, retention and go-live | v1.2 | 0/TBD | Not started | - |
