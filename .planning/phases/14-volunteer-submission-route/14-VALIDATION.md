@@ -42,10 +42,14 @@ Filled in by the planner from 14-RESEARCH.md `## Validation Architecture` → Ph
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 14-xx-xx | xx | x | BACK-01 | T-14-xx | non-JSON → 415, >8 KB → 413, schema fail → 400; store not called | unit (inject) | `cd backend && npx vitest run src/volunteer.test.ts` | ❌ W0 | ⬜ pending |
-| 14-xx-xx | xx | x | BACK-02 | T-14-xx | Bearer key sent only to drive API; only `id` returned; failures → 503 without leaking | unit (fetch stub) | `cd backend && npx vitest run src/services/storage.test.ts` | ❌ W0 | ⬜ pending |
-| 14-xx-xx | xx | x | BACK-03 | T-14-xx | ACAO only for `https://european-resolve.org`; other/missing origin → 403 | unit (inject) | `cd backend && npx vitest run src/volunteer.test.ts` | ❌ W0 | ⬜ pending |
-| 14-xx-xx | xx | x | BACK-04 | T-14-xx | honeypot → fake 201, nothing stored; 11th POST/IP/hour → 429 | unit (inject) | `cd backend && npx vitest run src/volunteer.test.ts` | ❌ W0 | ⬜ pending |
+| 14-01-01 | 01 | 1 | BACK-01, BACK-02 | T-14-02 | tracer: valid JSON → one drive POST with `Authorization: Bearer` → 201 `{id}` only, even when the drive returns the full record | e2e (inject + fetch stub) | `npm --prefix backend test -- src/volunteer.test.ts` | ❌ W0 | ⬜ pending |
+| 14-01-02 | 01 | 1 | BACK-02 | T-14-01, T-14-03, T-14-05 | createRecord throws status-only errors (no key, no data); route → 503 `storage_unavailable` after one attempt | unit (fetch stub) | `npm --prefix backend test -- src/services/storage.test.ts src/volunteer.test.ts` | ❌ W0 | ⬜ pending |
+| 14-01-03 | 01 | 1 | BACK-02 | T-14-01, T-14-SC | server refuses to start without `STORAGE_API_URL`/`STORAGE_API_KEY`; no dependency added | smoke (spawn) | `npm --prefix backend run typecheck` (+ spawn check in 14-01 Task 3) | n/a | ⬜ pending |
+| 14-02-01 | 02 | 2 | BACK-01 | T-14-09, T-14-10, T-14-11 | non-JSON → 415, 8192 B ok / 8193 B → 413, bad JSON → 400 `invalid_json`; store not called | unit (inject) | `npm --prefix backend test -- src/volunteer.test.ts -t "payload size, content type and JSON"` | ❌ W0 | ⬜ pending |
+| 14-02-02 | 02 | 2 | BACK-01 | T-14-07, T-14-08, T-14-12 | D-12 schema → 400 `validation_failed` + `fields`; no coercion, no unknown keys; max lengths pass; `website` never stored | unit (inject) | `npm --prefix backend test -- src/volunteer.test.ts -t "schema \(D-12\)"` | ❌ W0 | ⬜ pending |
+| 14-03-01 | 03 | 3 | BACK-03 | T-14-14, T-14-15 | ACAO only for `https://european-resolve.org` (also on errors); other/missing origin → 403; preflight 204 | unit (inject) | `npm --prefix backend test -- src/volunteer.test.ts -t "CORS \(BACK-03\)"` | ❌ W0 | ⬜ pending |
+| 14-03-02 | 03 | 3 | BACK-04 | T-14-16, T-14-18 | honeypot → fake 201, nothing stored; 11th POST/IP/hour → 429 + `Retry-After`; window reset; Map capped at 10 000 | unit (inject) | `npm --prefix backend test -- src/volunteer.test.ts -t "abuse handling \(BACK-04\)"` | ❌ W0 | ⬜ pending |
+| 14-03-03 | 03 | 3 | BACK-04 | T-14-17, T-14-19 | limit keys on XFF client only behind a trusted hop; forged XFF ignored; off by default | unit (inject) | `npm --prefix backend test -- src/volunteer.test.ts -t "client IP \(D-03\)"` | ❌ W0 | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
