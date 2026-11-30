@@ -56,3 +56,42 @@ export function formatDeadline(deadline: string): string {
     timeZone: "UTC",
   }).format(new Date(`${deadline}T00:00:00Z`));
 }
+
+export const LANGUAGES = ["en", "fr", "nl", "de", "uk"] as const;
+export type Language = (typeof LANGUAGES)[number];
+
+export const HELP_AREAS = [
+  "events",
+  "translation",
+  "design",
+  "outreach",
+  "other",
+] as const;
+export type HelpArea = (typeof HELP_AREAS)[number];
+
+export type ApplicationPayload = {
+  position: string;
+  name: string;
+  email: string;
+  phone?: string;
+  cityCountry: string;
+  languages: Language[];
+  helpAreas: HelpArea[];
+  helpNote?: string;
+  availability: string;
+  consent: true;
+  website: string;
+};
+
+export type SubmitResult =
+  | { kind: "ok" }
+  | { kind: "validation"; fields: Record<string, string> }
+  | { kind: "rateLimited" }
+  | { kind: "unavailable" }
+  | { kind: "network" };
+
+export async function submitApplication(
+  _payload: ApplicationPayload,
+): Promise<SubmitResult> {
+  return { kind: "unavailable" };
+}

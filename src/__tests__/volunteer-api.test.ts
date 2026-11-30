@@ -1,5 +1,11 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
-import { fetchPositions, formatDeadline, BACKEND_URL } from "@/lib/volunteer";
+import {
+  fetchPositions,
+  formatDeadline,
+  submitApplication,
+  BACKEND_URL,
+  type ApplicationPayload,
+} from "@/lib/volunteer";
 
 const P = {
   title: "Event volunteer",
@@ -134,6 +140,56 @@ describe("fetchPositions (POS-03)", () => {
     const promise = fetchPositions();
     await vi.advanceTimersByTimeAsync(10_000);
     await expect(promise).resolves.toBeNull();
+  });
+});
+
+const SAMPLE_PAYLOAD: ApplicationPayload = {
+  position: "Event volunteer",
+  name: "Ada Lovelace",
+  email: "ada@example.org",
+  cityCountry: "Brussels, Belgium",
+  languages: ["en"],
+  helpAreas: [],
+  availability: "Weekday evenings",
+  consent: true,
+  website: "",
+};
+
+describe("submitApplication (FORM-01)", () => {
+  it("returns ok for 201 and sends JSON", async () => {
+    const fetchMock = stubFetch({
+      ok: true,
+      status: 201,
+      json: async () => ({ id: "abc" }),
+    });
+
+    const result = await submitApplication(SAMPLE_PAYLOAD);
+
+    expect(result).toEqual({ kind: "ok" });
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${BACKEND_URL}/volunteer-applications`,
+      expect.objectContaining({
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(SAMPLE_PAYLOAD),
+      }),
+    );
+  });
+
+  it("returns network when fetch rejects", async () => {
+    stubFetch({ ok: true, status: 201, reject: new TypeError("network") });
+
+    await expect(submitApplication(SAMPLE_PAYLOAD)).resolves.toEqual({
+      kind: "network",
+    });
+  });
+
+  it("returns unavailable for 500", async () => {
+    stubFetch({ ok: false, status: 500, json: async () => ({}) });
+
+    await expect(submitApplication(SAMPLE_PAYLOAD)).resolves.toEqual({
+      kind: "unavailable",
+    });
   });
 });
 
