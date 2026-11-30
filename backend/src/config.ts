@@ -21,4 +21,8 @@ export const config = Object.freeze({
     sinceDays: Number(process.env.DMARC_SINCE_DAYS) || 0,
     dryRunDefault: process.env.DMARC_DRY_RUN === "true",
   },
+  storage: {
+    url: process.env.STORAGE_API_URL ?? "",
+    apiKey: process.env.STORAGE_API_KEY ?? "",
+  },
 });
