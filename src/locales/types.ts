@@ -1,4 +1,84 @@
-export interface Locale {
+export interface VolunteerLocale {
+  // volunteer.meta.*
+  "volunteer.meta.title": string;
+  "volunteer.meta.ogTitle": string;
+  "volunteer.meta.description": string;
+
+  // volunteer page
+  "volunteer.title": string;
+  "volunteer.intro": string;
+
+  // volunteer.positions.*
+  "volunteer.positions.heading": string;
+  "volunteer.positions.timeCommitment": string;
+  "volunteer.positions.location": string;
+  "volunteer.positions.deadline": string;
+  "volunteer.positions.apply": string;
+  "volunteer.positions.applyLabel": string;
+  "volunteer.positions.checking": string;
+  "volunteer.positions.emptyHeading": string;
+  "volunteer.positions.emptyBody": string;
+  "volunteer.positions.errorHeading": string;
+  "volunteer.positions.errorBody": string;
+  "volunteer.positions.retry": string;
+
+  // volunteer.form.*
+  "volunteer.form.submit": string;
+  "volunteer.form.submitting": string;
+  "volunteer.form.heading": string;
+  "volunteer.form.requiredNote": string;
+  "volunteer.form.position": string;
+  "volunteer.form.positionPlaceholder": string;
+  "volunteer.form.name": string;
+  "volunteer.form.email": string;
+  "volunteer.form.phone": string;
+  "volunteer.form.cityCountry": string;
+  "volunteer.form.cityCountryHint": string;
+  "volunteer.form.languages": string;
+  "volunteer.form.languagesHint": string;
+  "volunteer.form.language.en": string;
+  "volunteer.form.language.fr": string;
+  "volunteer.form.language.nl": string;
+  "volunteer.form.language.de": string;
+  "volunteer.form.language.uk": string;
+  "volunteer.form.helpAreas": string;
+  "volunteer.form.helpArea.events": string;
+  "volunteer.form.helpArea.translation": string;
+  "volunteer.form.helpArea.design": string;
+  "volunteer.form.helpArea.outreach": string;
+  "volunteer.form.helpArea.other": string;
+  "volunteer.form.helpNote": string;
+  "volunteer.form.helpNoteHint": string;
+  "volunteer.form.availability": string;
+  "volunteer.form.availabilityHint": string;
+  "volunteer.form.consent": string;
+  "volunteer.form.privacyLink": string;
+  "volunteer.form.honeypot": string;
+  "volunteer.form.noscript": string;
+
+  // volunteer.error.*
+  "volunteer.error.summaryHeading": string;
+  "volunteer.error.position": string;
+  "volunteer.error.positionClosed": string;
+  "volunteer.error.name": string;
+  "volunteer.error.email": string;
+  "volunteer.error.emailInvalid": string;
+  "volunteer.error.cityCountry": string;
+  "volunteer.error.languages": string;
+  "volunteer.error.availability": string;
+  "volunteer.error.consent": string;
+  "volunteer.error.invalid": string;
+  "volunteer.error.sendHeading": string;
+  "volunteer.error.network": string;
+  "volunteer.error.rateLimited": string;
+  "volunteer.error.unavailable": string;
+
+  // volunteer.success.*
+  "volunteer.success.heading": string;
+  "volunteer.success.body": string;
+}
+
+export interface Locale extends Partial<VolunteerLocale> {
   // hero.* — EventHero
   "hero.overline": string;
   "hero.title": string;
