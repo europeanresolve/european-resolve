@@ -107,6 +107,31 @@ export async function submitApplication(
     if (res.status === 201) {
       return { kind: "ok" };
     }
+    if (res.status === 429) {
+      return { kind: "rateLimited" };
+    }
+    if (res.status === 400) {
+      let body: unknown;
+      try {
+        body = await res.json();
+      } catch {
+        return { kind: "unavailable" };
+      }
+      if (
+        typeof body === "object" &&
+        body !== null &&
+        "error" in body &&
+        (body as { error: unknown }).error === "validation_failed" &&
+        "fields" in body &&
+        typeof (body as { fields: unknown }).fields === "object" &&
+        (body as { fields: Record<string, unknown> }).fields !== null
+      ) {
+        const fields = (body as { fields: Record<string, string> }).fields;
+        if (Object.keys(fields).length > 0) {
+          return { kind: "validation", fields };
+        }
+      }
+    }
     return { kind: "unavailable" };
   } catch {
     return { kind: "network" };

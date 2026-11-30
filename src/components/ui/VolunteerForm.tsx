@@ -37,6 +37,8 @@ const FIELD_ORDER = [
 
 type FieldKey = (typeof FIELD_ORDER)[number];
 
+type SendErrorKind = "network" | "rateLimited" | "unavailable";
+
 export type VolunteerFormProps = {
   positions: Position[];
   position: string;
@@ -74,6 +76,8 @@ export function VolunteerForm({
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<FieldKey, string>>>(
     {},
   );
+  const [sendErrorKind, setSendErrorKind] = useState<SendErrorKind | null>(null);
+  const sendErrorRef = useRef<HTMLDivElement>(null);
 
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -101,6 +105,12 @@ export function VolunteerForm({
       summaryRef.current?.focus();
     }
   }, [submitAttempt, fieldErrors]);
+
+  useEffect(() => {
+    if (submitAttempt > 0 && sendErrorKind !== null) {
+      sendErrorRef.current?.focus();
+    }
+  }, [submitAttempt, sendErrorKind]);
 
   const validate = useCallback((): Partial<Record<FieldKey, string>> => {
     const errors: Partial<Record<FieldKey, string>> = {};
@@ -238,12 +248,32 @@ export function VolunteerForm({
       return;
     }
     setFieldErrors({});
+    setSendErrorKind(null);
     setSubmitting(true);
     const result = await submitApplication(buildPayload());
     setSubmitting(false);
     if (result.kind === "ok") {
       setSuccessPosition(position);
+      return;
     }
+  const showSendError = (kind: SendErrorKind) => {
+      setFieldErrors({});
+      setSendErrorKind(kind);
+      setSubmitAttempt((n) => n + 1);
+    };
+    if (result.kind === "rateLimited") {
+      showSendError("rateLimited");
+      return;
+    }
+    if (result.kind === "network") {
+      showSendError("network");
+      return;
+    }
+    if (result.kind === "validation") {
+      showSendError("unavailable");
+      return;
+    }
+    showSendError("unavailable");
   };
 
   const describedBy = (field: FieldKey, hintId?: string) => {
@@ -291,7 +321,27 @@ export function VolunteerForm({
         method="post"
         onSubmit={handleSubmit}
       >
-        {summaryErrors.length > 0 ? (
+        {sendErrorKind ? (
+          <div
+            ref={sendErrorRef}
+            className={styles.summary}
+            tabIndex={-1}
+            aria-labelledby="volunteer-send-heading"
+          >
+            <h3 id="volunteer-send-heading" className={styles.summaryHeading}>
+              {t("volunteer.error.sendHeading")}
+            </h3>
+            <p className={styles.sendErrorBody}>
+              {sendErrorKind === "network" ? (
+                t("volunteer.error.network")
+              ) : sendErrorKind === "rateLimited" ? (
+                t("volunteer.error.rateLimited")
+              ) : (
+                <CopyWithEmail message={t("volunteer.error.unavailable")} />
+              )}
+            </p>
+          </div>
+        ) : summaryErrors.length > 0 ? (
           <div
             ref={summaryRef}
             className={styles.summary}
