@@ -92,4 +92,19 @@ describe("POST /volunteer-applications", () => {
 
     await app.close();
   });
+
+  it("returns 503 storage_unavailable when storage fails and does not retry", async () => {
+    const store = vi
+      .fn()
+      .mockRejectedValue(new Error("storage create returned 500"));
+    const { app } = setup(store);
+    const res = await post(app, valid);
+
+    expect(res.statusCode).toBe(503);
+    expect(res.json()).toEqual({ error: "storage_unavailable" });
+    expect(res.body).not.toContain("olena@example.org");
+    expect(store).toHaveBeenCalledTimes(1);
+
+    await app.close();
+  });
 });
