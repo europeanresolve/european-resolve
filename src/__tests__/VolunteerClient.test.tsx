@@ -251,22 +251,23 @@ describe("description markdown (D-09, D-10)", () => {
       json: async () => ({ positions: [position] }),
     });
     render(<VolunteerClient initialPositions={[position]} />);
-    return within(screen.getByRole("article"));
+    const article = screen.getByRole("article");
+    return { card: within(article), article };
   }
 
   it("renders bold, italic and lists", () => {
-    const card = renderPosition(
+    const { card } = renderPosition(
       "**Bold** and _italic_\n\n- one\n- two",
     );
 
     expect(card.getByText("Bold").tagName).toBe("STRONG");
     expect(card.getByText("italic").tagName).toBe("EM");
-    expect(card.getByRole("listitem", { name: "one" })).toBeInTheDocument();
-    expect(card.getByRole("listitem", { name: "two" })).toBeInTheDocument();
+    const items = card.getAllByRole("listitem");
+    expect(items.map((li) => li.textContent)).toEqual(["one", "two"]);
   });
 
   it("renders a safe https link", () => {
-    const card = renderPosition("[Read more](https://example.org/x)");
+    const { card } = renderPosition("[Read more](https://example.org/x)");
 
     const link = card.getByRole("link", { name: "Read more" });
     expect(link).toHaveAttribute("href", "https://example.org/x");
@@ -275,35 +276,32 @@ describe("description markdown (D-09, D-10)", () => {
   });
 
   it("renders a mailto link", () => {
-    const card = renderPosition("[Mail](mailto:info@example.org)");
+    const { card } = renderPosition("[Mail](mailto:info@example.org)");
     const mailLink = card.getByRole("link", { name: "Mail" });
     expect(mailLink).toHaveAttribute("href", "mailto:info@example.org");
   });
 
   it("blocks javascript: links", () => {
-    const card = renderPosition("[Bad](javascript:alert(1))");
+    const { card, article } = renderPosition("[Bad](javascript:alert(1))");
 
     expect(card.getByText("Bad")).toBeInTheDocument();
     expect(card.queryByRole("link", { name: "Bad" })).not.toBeInTheDocument();
-    expect(
-      card.container.querySelector("[href*='javascript']"),
-    ).not.toBeInTheDocument();
+    expect(article.querySelector("[href*='javascript']")).toBeNull();
   });
 
   it("does not render raw HTML as elements", () => {
-    const card = renderPosition(
+    const { article } = renderPosition(
       "<script>alert(1)</script><img src=x onerror=alert(1)>",
     );
 
-    expect(card.container.querySelector("script")).toBeNull();
-    expect(card.container.querySelector("img")).toBeNull();
+    expect(article.querySelector("script")).toBeNull();
+    expect(article.querySelector("img")).toBeNull();
   });
 
   it("unwraps disallowed headings to text", () => {
-    const card = renderPosition("# Big heading");
+    const { card } = renderPosition("# Big heading");
 
     expect(card.getByText("Big heading")).toBeInTheDocument();
     expect(card.queryByRole("heading", { level: 1 })).not.toBeInTheDocument();
-    expect(card.queryByRole("heading", { level: 2 })).not.toBeInTheDocument();
   });
 });

@@ -1,12 +1,43 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import ReactMarkdown from "react-markdown";
 import { t } from "@/locales";
 import { fetchPositions, formatDeadline, type Position } from "@/lib/volunteer";
 import { ObfuscatedEmail } from "@/components/ui/ObfuscatedEmail";
 import styles from "./VolunteerClient.module.css";
 
 const CONTACT_EMAIL = "info@european-resolve.org";
+
+const MARKDOWN_ELEMENTS = [
+  "p",
+  "ul",
+  "ol",
+  "li",
+  "strong",
+  "em",
+  "a",
+] as const;
+
+function urlTransform(url: string): string {
+  return /^(https?:|mailto:)/i.test(url) ? url : "";
+}
+
+function PositionDescription({ text }: { text: string }) {
+  return (
+    <ReactMarkdown
+      allowedElements={[...MARKDOWN_ELEMENTS]}
+      unwrapDisallowed
+      urlTransform={urlTransform}
+      components={{
+        a: ({ href, children }) =>
+          href ? <a href={href}>{children}</a> : <>{children}</>,
+      }}
+    >
+      {text}
+    </ReactMarkdown>
+  );
+}
 
 function CopyWithEmail({ message }: { message: string }) {
   const parts = message.split("{email}");
@@ -44,7 +75,9 @@ function PositionCard({ position }: { position: Position }) {
             })}
           </p>
         ) : null}
-        <div className={styles.description}>{position.description}</div>
+        <div className={styles.description}>
+          <PositionDescription text={position.description} />
+        </div>
       </article>
     </li>
   );
