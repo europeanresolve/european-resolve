@@ -229,6 +229,210 @@ describe("open position check (POS-02)", () => {
   });
 });
 
+
+describe("position check edges (POS-02)", () => {
+  it("trims the submitted position", async () => {
+    const { app, store } = setup();
+    const res = await post(app, { ...valid, position: " Event volunteer " });
+
+    expect(res.statusCode).toBe(201);
+    expect(store).toHaveBeenCalledWith({
+      ...valid,
+      position: "Event volunteer",
+    });
+
+    await app.close();
+  });
+
+  it("sheet unreadable on submit", async () => {
+    const readPositions = vi.fn().mockRejectedValue(new Error("drive timeout"));
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const { app } = setup(store, readPositions);
+    const res = await post(app, valid);
+
+    expect(res.statusCode).toBe(503);
+    expect(res.json()).toEqual({ error: "positions_unavailable" });
+    expect(store).not.toHaveBeenCalled();
+
+    await app.close();
+  });
+
+  it("invalid sheet on submit", async () => {
+    const readPositions = vi.fn().mockResolvedValue([
+      { Title: "Event volunteer", Description: "d", "Time commitment": "t" },
+    ]);
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const { app } = setup(store, readPositions);
+    const res = await post(app, valid);
+
+    expect(res.statusCode).toBe(503);
+    expect(res.json()).toEqual({ error: "positions_unavailable" });
+    expect(store).not.toHaveBeenCalled();
+
+    await app.close();
+  });
+
+  it("other letter case is rejected", async () => {
+    const { app, store } = setup();
+    const res = await post(app, { ...valid, position: "event volunteer" });
+
+    expect(res.statusCode).toBe(400);
+    expect(res.json()).toEqual({
+      error: "validation_failed",
+      fields: { position: "enum" },
+    });
+    expect(store).not.toHaveBeenCalled();
+
+    await app.close();
+  });
+
+  it("several positions in one string are rejected", async () => {
+    const { app, store } = setup();
+    const res = await post(app, {
+      ...valid,
+      position: "Event volunteer, Translator",
+    });
+
+    expect(res.statusCode).toBe(400);
+    expect(res.json()).toEqual({
+      error: "validation_failed",
+      fields: { position: "enum" },
+    });
+    expect(store).not.toHaveBeenCalled();
+
+    await app.close();
+  });
+
+  it("a removed position is rejected", async () => {
+    const readPositions = vi
+      .fn()
+      .mockResolvedValueOnce(listedRows)
+      .mockResolvedValueOnce([row("Translator")]);
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const { app } = setup(store, readPositions);
+
+    expect((await post(app, valid)).statusCode).toBe(201);
+    const second = await post(app, valid);
+    expect(second.statusCode).toBe(400);
+    expect(second.json()).toEqual({
+      error: "validation_failed",
+      fields: { position: "enum" },
+    });
+    expect(store).toHaveBeenCalledTimes(1);
+
+    await app.close();
+  });
+
+  it("empty sheet rejects every position", async () => {
+    const readPositions = vi.fn().mockResolvedValue([]);
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const { app } = setup(store, readPositions);
+    const res = await post(app, valid);
+
+    expect(res.statusCode).toBe(400);
+    expect(res.json()).toEqual({
+      error: "validation_failed",
+      fields: { position: "enum" },
+    });
+    expect(store).not.toHaveBeenCalled();
+
+    await app.close();
+  });
+
+  it("past deadline does not block", async () => {
+    const readPositions = vi
+      .fn()
+      .mockResolvedValue([row("Event volunteer", "2020-01-01")]);
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const { app } = setup(store, readPositions);
+    const res = await post(app, valid);
+
+    expect(res.statusCode).toBe(201);
+    expect(store).toHaveBeenCalledTimes(1);
+
+    await app.close();
+  });
+
+  it.each([
+    {
+      case: "missing position",
+      payload: () => withoutKeys("position"),
+      field: "required",
+    },
+    {
+      case: 'position ""',
+      payload: () => ({ ...valid, position: "" }),
+      field: "minLength",
+    },
+    {
+      case: "position wrong type",
+      payload: () => ({ ...valid, position: ["Event volunteer"] }),
+      field: "type",
+    },
+  ])("schema failure $case never reads the sheet", async ({ payload, field }) => {
+    const readPositions = vi.fn().mockResolvedValue(listedRows);
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const { app } = setup(store, readPositions);
+    const res = await post(app, payload());
+
+    expect(res.statusCode).toBe(400);
+    const body = res.json() as {
+      error: string;
+      fields?: Record<string, string>;
+    };
+    expect(body.error).toBe("validation_failed");
+    expect(body.fields?.position).toBe(field);
+    expect(readPositions).not.toHaveBeenCalled();
+    expect(store).not.toHaveBeenCalled();
+
+    await app.close();
+  });
+
+  it("honeypot does not read the sheet", async () => {
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const readPositions = vi.fn().mockResolvedValue(listedRows);
+    const { app } = setup(store, readPositions);
+    const res = await post(app, { ...valid, website: "x" });
+
+    expect(res.statusCode).toBe(201);
+    expect((res.json() as { id: string }).id).toBeDefined();
+    expect(readPositions).not.toHaveBeenCalled();
+    expect(store).not.toHaveBeenCalled();
+
+    await app.close();
+  });
+
+  it("other origin does not read the sheet", async () => {
+    const readPositions = vi.fn().mockResolvedValue(listedRows);
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const { app } = setup(store, readPositions);
+    const res = await post(app, valid, { origin: "https://evil.example" });
+
+    expect(res.statusCode).toBe(403);
+    expect(res.json()).toEqual({ error: "origin_not_allowed" });
+    expect(readPositions).not.toHaveBeenCalled();
+    expect(store).not.toHaveBeenCalled();
+
+    await app.close();
+  });
+
+  it("rate-limited requests do not read the sheet", async () => {
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const readPositions = vi.fn().mockResolvedValue(listedRows);
+    const { app } = setup(store, readPositions);
+    const ip = "203.0.113.55";
+
+    for (let i = 0; i < 10; i++) {
+      expect((await post(app, valid, {}, ip)).statusCode).toBe(201);
+    }
+    expect((await post(app, valid, {}, ip)).statusCode).toBe(429);
+    expect(readPositions).toHaveBeenCalledTimes(10);
+
+    await app.close();
+  });
+});
+
+
 describe("payload size, content type and JSON", () => {
   it.each([
     "text/plain",
