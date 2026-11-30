@@ -1,7 +1,7 @@
 ---
 phase: "16"
 slug: "volunteer-form-page"
-status: draft
+status: approved
 shadcn_initialized: false
 preset: none
 created: "2026-11-30"
@@ -256,7 +256,7 @@ Note for Phase 17: the consent text promises deletion within one month; PRIV-02 
 
 ## UI Considerations
 
-Applicable state considerations resolved: 11 covered, 2 backstop, 0 unresolved.
+Applicable state considerations resolved: 14 covered, 2 backstop, 0 unresolved (probe run 2026-11-30, element kinds confirmed by user).
 
 | Category | Element(s) | Status | Resolution / Reason |
 |----------|------------|--------|---------------------|
@@ -269,6 +269,9 @@ Applicable state considerations resolved: 11 covered, 2 backstop, 0 unresolved.
 | stale | selected position | ✅ covered | A `400` with `fields.position` shows "This position is no longer open. Choose another one.", refetches positions and keeps every other entry |
 | error | form submit | ✅ covered | Client or `400` errors show inline messages plus a focused error summary; network, `429` and `503` show a focused send-error notice; entries are kept in every case |
 | success | form submit | ✅ covered | `201` replaces the form with the success panel naming the position, and focus moves to its heading |
+| loading | form submit | ✅ covered | Submitting: button disabled with "Sending…", a second submit is impossible |
+| partial | form | ✅ covered | On any failed submit (client check, `400`, network, `429`, `503`) every entry is kept |
+| long-text | form textareas and inputs | ✅ covered | `maxLength` mirrors the backend limits (name 100, email 254, phone 30, city/country 100, help note 1000, availability 500); hints state the textarea limits |
 | no-JS | form | ✅ covered | Without JavaScript the list is visible, the submit button stays disabled and the noscript line gives the contact email |
 | overflow | position titles in select | ✅ covered | Native `<select>` handles long option text; the select is `width: 100%` |
 | long-text | card titles, markdown descriptions, URLs | 🧪 backstop | `overflow-wrap: anywhere` keeps long titles, descriptions and bare URLs inside the card at 320px width |
@@ -286,12 +289,12 @@ Applicable state considerations resolved: 11 covered, 2 backstop, 0 unresolved.
 
 ## Checker Sign-Off
 
-- [ ] Dimension 1 Copywriting: PASS
-- [ ] Dimension 2 Visuals: PASS
-- [ ] Dimension 3 Color: PASS
-- [ ] Dimension 4 Typography: PASS
-- [ ] Dimension 5 Spacing: PASS
-- [ ] Dimension 6 Registry Safety: PASS
-- [ ] Dimension 7 Inventory Provenance: PASS
+- [x] Dimension 1 Copywriting: FLAG (visible "Apply" label has no noun; aria-label covers it)
+- [x] Dimension 2 Visuals: FLAG (no named focal point; h1 then position cards suggested)
+- [x] Dimension 3 Color: PASS
+- [x] Dimension 4 Typography: PASS
+- [x] Dimension 5 Spacing: PASS
+- [x] Dimension 6 Registry Safety: PASS
+- [x] Dimension 7 Inventory Provenance: PASS
 
-**Approval:** pending
+**Approval:** approved 2026-11-30
