@@ -24,7 +24,7 @@ export const setup = (
 
 export const post = async (
   app: FastifyInstance,
-  payload: typeof valid,
+  payload: typeof valid | string,
   headers: Record<string, string> = {},
   remoteAddress?: string,
 ) => {
@@ -35,6 +35,23 @@ export const post = async (
     headers: { origin: ORIGIN, ...headers },
     remoteAddress,
   });
+};
+
+const jsonPaddedToBytes = (bytes: number): string => {
+  let body = JSON.stringify(valid);
+  while (Buffer.byteLength(body, "utf8") < bytes) {
+    body += " ";
+  }
+  if (Buffer.byteLength(body, "utf8") !== bytes) {
+    throw new Error(`padding failed: got ${Buffer.byteLength(body, "utf8")}`);
+  }
+  return body;
+};
+
+const errorBodyKeysOnly = (body: Record<string, unknown>) => {
+  for (const key of Object.keys(body)) {
+    expect(["error", "fields"]).toContain(key);
+  }
 };
 
 describe("POST /volunteer-applications", () => {
@@ -104,6 +121,87 @@ describe("POST /volunteer-applications", () => {
     expect(res.json()).toEqual({ error: "storage_unavailable" });
     expect(res.body).not.toContain("olena@example.org");
     expect(store).toHaveBeenCalledTimes(1);
+
+    await app.close();
+  });
+});
+
+describe("payload size, content type and JSON", () => {
+  it.each([
+    "text/plain",
+    "application/x-www-form-urlencoded",
+    "multipart/form-data; boundary=x",
+  ])("rejects Content-Type %s with 415", async (contentType) => {
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const { app } = setup(store);
+    const res = await post(app, "x", { "content-type": contentType });
+
+    expect(res.statusCode).toBe(415);
+    expect(res.json()).toEqual({ error: "unsupported_media_type" });
+    expect(store).not.toHaveBeenCalled();
+
+    await app.close();
+  });
+
+  it("accepts a body of exactly 8192 bytes", async () => {
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const { app } = setup(store);
+    const res = await post(app, jsonPaddedToBytes(8192), {
+      "content-type": "application/json",
+    });
+
+    expect(res.statusCode).toBe(201);
+    expect(store).toHaveBeenCalledTimes(1);
+    expect(store).toHaveBeenCalledWith(valid);
+
+    await app.close();
+  });
+
+  it("rejects a body of 8193 bytes", async () => {
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const { app } = setup(store);
+    const res = await post(app, jsonPaddedToBytes(8193), {
+      "content-type": "application/json",
+    });
+
+    expect(res.statusCode).toBe(413);
+    expect(res.json()).toEqual({ error: "payload_too_large" });
+    expect(store).not.toHaveBeenCalled();
+
+    await app.close();
+  });
+
+  it.each([
+    { label: "malformed", raw: '{"name":' },
+    { label: "empty", raw: "" },
+    { label: "proto pollution", raw: '{"__proto__":{"admin":true}}' },
+  ])("rejects $label JSON with 400 invalid_json", async ({ raw }) => {
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const { app } = setup(store);
+    const res = await post(app, raw, { "content-type": "application/json" });
+
+    expect(res.statusCode).toBe(400);
+    expect(res.json()).toEqual({ error: "invalid_json" });
+    expect(store).not.toHaveBeenCalled();
+
+    await app.close();
+  });
+
+  it("error bodies carry only error and fields", async () => {
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const { app } = setup(store);
+
+    const cases = [
+      await post(app, "x", { "content-type": "text/plain" }),
+      await post(app, jsonPaddedToBytes(8193), {
+        "content-type": "application/json",
+      }),
+      await post(app, '{"name":', { "content-type": "application/json" }),
+    ];
+
+    for (const res of cases) {
+      errorBodyKeysOnly(res.json() as Record<string, unknown>);
+    }
 
     await app.close();
   });
