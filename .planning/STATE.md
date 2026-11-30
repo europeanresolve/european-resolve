@@ -5,16 +5,16 @@ milestone_name: Volunteer Forms
 current_phase: 14
 current_phase_name: Volunteer submission route
 status: executing
-stopped_at: Phase 14 context gathered
-last_updated: "2026-11-30T12:45:41.795Z"
+stopped_at: Completed 14-01-PLAN.md
+last_updated: "2026-11-30T12:59:51.723Z"
 last_activity: 2026-11-30
-last_activity_desc: Roadmap created for v1.2 (4 phases, 14/14 requirements mapped)
-state_head: ed7c772a2b4ace06e8774e71b8dd9961ec0bcec3
+last_activity_desc: Phase 14 execution started
+state_head: 22cca59df5625a215b13a73885260604b3c8e88e
 progress:
   total_phases: 4
   completed_phases: 0
   total_plans: 3
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -25,14 +25,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-30)
 
 **Core value:** european-resolve.org is a credible, transparent public face for the organisation: mission, people and work in one place. Links to team pages and assets keep working.
-**Current focus:** Phase 14 — Volunteer submission route (milestone v1.2 Volunteer Forms, Phases 14-17)
+**Current focus:** Phase 14 — Volunteer submission route
 
 ## Current Position
 
-Phase: 14 (Volunteer submission route) — READY TO EXECUTE
-Plan: — (not yet planned)
+Phase: 14 (Volunteer submission route) — EXECUTING
+Plan: 2 of 3
 Status: Ready to execute
-Last activity: 2026-11-30 — Roadmap created for v1.2 (4 phases, 14/14 requirements mapped)
+Last activity: 2026-11-30 — Phase 14 execution started
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -50,6 +50,11 @@ Progress: [░░░░░░░░░░] 0%
 | - | - | - | - |
 
 *Updated after each plan completion*
+**Per-Plan Metrics:**
+
+| Plan | Duration | Tasks | Files |
+|------|----------|-------|-------|
+| Phase 14 P01 | 12 | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -64,6 +69,7 @@ Recent decisions affecting current work:
 - [Phase 13]: fastify pinned 5.12.8 after human approval; tsx moved to dependencies; PORT/HOST read inline in server.ts
 - [Phase 13]: Image name ghcr.io/europeanresolve/european-resolve-backend; backend.yml is push-only (no pull_request) so branch pushes run once
 - [Phase 13]: Backend image published to ghcr.io (tags main, sha-085c464), package visibility=public
+- [Phase 14]: Storage env guard in server.ts keeps config importable for DMARC/email scripts
 
 ### Roadmap Evolution
 
@@ -94,6 +100,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T09:55:06.085Z
-Stopped at: Phase 14 context gathered
-Resume file: .planning/phases/14-volunteer-submission-route/14-CONTEXT.md
+Last session: 2026-11-30T12:59:51.700Z
+Stopped at: Completed 14-01-PLAN.md
+Resume file: None

@@ -66,11 +66,11 @@ Full details: `.planning/milestones/v1.1-ROADMAP.md`
   2. A request with the wrong content type, an oversized body, or a payload that fails the schema is rejected with a 4xx and the collection's record count does not change.
   3. A request from any other origin receives no CORS allowance, and no anonymous create on `storage.european-resolve.org` is reachable from the internet; only the backend holds the storage API key.
   4. A submission with the honeypot field filled, or a burst from one IP above the rate limit, stores nothing.
-**Plans:** 3 plans
+**Plans:** 1/3 plans executed
 
 Plans:
 **Wave 1**
-- [ ] 14-01-PLAN.md — Tracer: valid submission stored through the drive API, storage failures as 503, storage env required (BACK-02)
+- [x] 14-01-PLAN.md — Tracer: valid submission stored through the drive API, storage failures as 503, storage env required (BACK-02)
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 14-02-PLAN.md — JSON only, 8 KB limit, strict D-12 schema with field-level errors (BACK-01)
@@ -118,7 +118,7 @@ Plans:
 |-------|-----------|-------|--------|-----------|
 | 1-10 | v1.0 | see archive | Complete | 2026-11-14 |
 | 11-13 | v1.1 | 12/12 | Complete | 2026-11-30 |
-| 14. Volunteer submission route | v1.2 | 0/TBD | Not started | - |
+| 14. Volunteer submission route | v1.2 | 0/TBD | In Progress | - |
 | 15. Open positions API | v1.2 | 0/TBD | Not started | - |
 | 16. Volunteer form page | v1.2 | 0/TBD | Not started | - |
 | 17. Privacy, retention and go-live | v1.2 | 0/TBD | Not started | - |

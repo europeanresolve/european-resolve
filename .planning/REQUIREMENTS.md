@@ -9,8 +9,8 @@ Milestone v1.2 Volunteer Forms. Each maps to roadmap phases.
 
 ### Backend
 
-- [ ] **BACK-01**: The backend service accepts volunteer submissions on a public route and validates payload size, content type and schema itself
-- [ ] **BACK-02**: The browser never reaches the storage API; the backend holds its API key and calls it over the internal network
+- [x] **BACK-01**: The backend service accepts volunteer submissions on a public route and validates payload size, content type and schema itself
+- [x] **BACK-02**: The browser never reaches the storage API; the backend holds its API key and calls it over the internal network
 - [ ] **BACK-03**: The backend allows cross-origin requests only from european-resolve.org
 - [ ] **BACK-04**: The backend applies its own rate limit and honeypot check before storing anything
 
@@ -59,8 +59,8 @@ Which phases cover which requirements. Updated during roadmap creation.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| BACK-01 | Phase 14 | Pending |
-| BACK-02 | Phase 14 | Pending |
+| BACK-01 | Phase 14 | Complete |
+| BACK-02 | Phase 14 | Complete |
 | BACK-03 | Phase 14 | Pending |
 | BACK-04 | Phase 14 | Pending |
 | POS-01 | Phase 15 | Pending |
