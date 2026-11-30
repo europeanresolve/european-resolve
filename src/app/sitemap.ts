@@ -21,6 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${BASE_URL}/events/2026-run-for-ukraine/fundraise`,
       priority: 0.8,
     },
+    { url: `${BASE_URL}/volunteer`, priority: 0.7 },
     { url: `${BASE_URL}/privacy`, priority: 0.2 },
   ];
 }
