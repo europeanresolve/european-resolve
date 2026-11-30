@@ -66,14 +66,14 @@ Full details: `.planning/milestones/v1.1-ROADMAP.md`
   2. A request with the wrong content type, an oversized body, or a payload that fails the schema is rejected with a 4xx and the collection's record count does not change.
   3. A request from any other origin receives no CORS allowance, and no anonymous create on `storage.european-resolve.org` is reachable from the internet; only the backend holds the storage API key.
   4. A submission with the honeypot field filled, or a burst from one IP above the rate limit, stores nothing.
-**Plans:** 1/3 plans executed
+**Plans:** 2/3 plans executed
 
 Plans:
 **Wave 1**
 - [x] 14-01-PLAN.md — Tracer: valid submission stored through the drive API, storage failures as 503, storage env required (BACK-02)
 
 **Wave 2** *(blocked on Wave 1 completion)*
-- [ ] 14-02-PLAN.md — JSON only, 8 KB limit, strict D-12 schema with field-level errors (BACK-01)
+- [x] 14-02-PLAN.md — JSON only, 8 KB limit, strict D-12 schema with field-level errors (BACK-01)
 
 **Wave 3** *(blocked on Wave 2 completion)*
 - [ ] 14-03-PLAN.md — Origin guard and preflight, honeypot, 10/h per-IP limit, TRUST_PROXY client IP (BACK-03, BACK-04)
