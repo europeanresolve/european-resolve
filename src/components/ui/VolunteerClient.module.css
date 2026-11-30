@@ -160,3 +160,28 @@
     text-decoration: underline;
   }
 }
+
+.applyLink {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-base);
+  font-weight: var(--font-bold);
+  line-height: var(--leading-normal);
+  min-height: 2.75rem;
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-text-primary);
+  background: transparent;
+  color: var(--color-text-primary);
+  text-decoration: none;
+  width: fit-content;
+
+  &:hover {
+    background: var(--color-surface);
+  }
+}
+
+.card[data-selected="true"] {
+  box-shadow: inset 4px 0 0 var(--color-amber);
+}

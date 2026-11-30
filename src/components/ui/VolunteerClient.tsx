@@ -54,10 +54,21 @@ function CopyWithEmail({ message }: { message: string }) {
   );
 }
 
-function PositionCard({ position }: { position: Position }) {
+function PositionCard({
+  position,
+  selected,
+  onApply,
+}: {
+  position: Position;
+  selected: boolean;
+  onApply: (title: string, event: React.MouseEvent<HTMLAnchorElement>) => void;
+}) {
   return (
     <li className={styles.cardItem}>
-      <article className={styles.card}>
+      <article
+        className={styles.card}
+        data-selected={selected ? "true" : undefined}
+      >
         <h3 className={styles.cardTitle}>{position.title}</h3>
         <dl className={styles.meta}>
           <div className={styles.metaRow}>
@@ -79,6 +90,16 @@ function PositionCard({ position }: { position: Position }) {
         <div className={styles.description}>
           <PositionDescription text={position.description} />
         </div>
+        <a
+          href="#apply"
+          className={styles.applyLink}
+          aria-label={t("volunteer.positions.applyLabel", {
+            title: position.title,
+          })}
+          onClick={(event) => onApply(position.title, event)}
+        >
+          {t("volunteer.positions.apply")}
+        </a>
       </article>
     </li>
   );
@@ -150,7 +171,18 @@ export function VolunteerClient({
   const showEmpty = Array.isArray(positions) && positions.length === 0;
   const showList = Array.isArray(positions) && positions.length > 0;
 
-  const selectedTitle = useMemo(() => {
+  const handleApply = (
+    title: string,
+    event: React.MouseEvent<HTMLAnchorElement>,
+  ) => {
+    if (selectRef.current) {
+      event.preventDefault();
+      setPositionChoice(title);
+      selectRef.current.focus();
+    }
+  };
+
+    const selectedTitle = useMemo(() => {
     if (!showList || !positions) {
       return "";
     }
@@ -198,7 +230,12 @@ export function VolunteerClient({
         <>
           <ul className={styles.cardList}>
             {positions!.map((position) => (
-              <PositionCard key={position.title} position={position} />
+              <PositionCard
+                key={position.title}
+                position={position}
+                selected={position.title === selectedTitle}
+                onApply={handleApply}
+              />
             ))}
           </ul>
           <section

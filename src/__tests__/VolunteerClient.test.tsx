@@ -321,7 +321,7 @@ function holdMountPositionsRefresh(
     resolveMount = resolve;
   });
   let positionsCalls = 0;
-  const fetchMock = vi.fn((url: string, init?: RequestInit) => {
+  const fetchMock = vi.fn((url: string, _init?: RequestInit) => {
     if (url.endsWith("/positions")) {
       positionsCalls += 1;
       if (positionsCalls === 1) {
@@ -436,7 +436,7 @@ describe("choosing a position (D-06, D-07)", () => {
   });
 
   it("Apply after success keeps the native jump", async () => {
-    const fetchMock = vi.fn((url: string, init?: RequestInit) => {
+    const fetchMock = vi.fn((url: string, _init?: RequestInit) => {
       if (url.endsWith("/positions")) {
         return Promise.resolve({
           ok: true,
