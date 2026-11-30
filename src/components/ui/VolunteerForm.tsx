@@ -37,12 +37,77 @@ const FIELD_ORDER = [
 
 type FieldKey = (typeof FIELD_ORDER)[number];
 
+const FORM_FIELD_KEYS = new Set([
+  "position",
+  "name",
+  "email",
+  "phone",
+  "cityCountry",
+  "languages",
+  "helpAreas",
+  "helpNote",
+  "availability",
+  "consent",
+]);
+
+type FormFieldKey = FieldKey | "phone" | "helpAreas" | "helpNote";
+
+const SUMMARY_ORDER: FormFieldKey[] = [
+  ...FIELD_ORDER,
+  "phone",
+  "helpAreas",
+  "helpNote",
+];
+
+function mapServerValidationFields(
+  fields: Record<string, string>,
+): { errors: Partial<Record<FormFieldKey, string>>; mappable: boolean } {
+  const errors: Partial<Record<FormFieldKey, string>> = {};
+  let mappable = false;
+  for (const key of Object.keys(fields)) {
+    if (!FORM_FIELD_KEYS.has(key)) {
+      continue;
+    }
+    mappable = true;
+    switch (key) {
+      case "position":
+        errors.position = t("volunteer.error.positionClosed");
+        break;
+      case "email":
+        errors.email = t("volunteer.error.emailInvalid");
+        break;
+      case "name":
+        errors.name = t("volunteer.error.name");
+        break;
+      case "cityCountry":
+        errors.cityCountry = t("volunteer.error.cityCountry");
+        break;
+      case "languages":
+        errors.languages = t("volunteer.error.languages");
+        break;
+      case "availability":
+        errors.availability = t("volunteer.error.availability");
+        break;
+      case "consent":
+        errors.consent = t("volunteer.error.consent");
+        break;
+      case "phone":
+      case "helpAreas":
+      case "helpNote":
+        errors[key] = t("volunteer.error.invalid");
+        break;
+    }
+  }
+  return { errors, mappable };
+}
+
 type SendErrorKind = "network" | "rateLimited" | "unavailable";
 
 export type VolunteerFormProps = {
   positions: Position[];
   position: string;
   onPositionChange: (title: string) => void;
+  onPositionClosed?: () => void;
   selectRef: RefObject<HTMLSelectElement | null>;
 };
 
@@ -64,6 +129,7 @@ export function VolunteerForm({
   positions,
   position,
   onPositionChange,
+  onPositionClosed,
   selectRef,
 }: VolunteerFormProps) {
   const formId = useId();
@@ -73,7 +139,7 @@ export function VolunteerForm({
   const [successPosition, setSuccessPosition] = useState<string | null>(null);
   const successHeadingRef = useRef<HTMLHeadingElement>(null);
   const [submitAttempt, setSubmitAttempt] = useState(0);
-  const [fieldErrors, setFieldErrors] = useState<Partial<Record<FieldKey, string>>>(
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<FormFieldKey, string>>>(
     {},
   );
   const [sendErrorKind, setSendErrorKind] = useState<SendErrorKind | null>(null);
@@ -149,7 +215,7 @@ export function VolunteerForm({
     position,
   ]);
 
-  const clearFieldError = useCallback((field: FieldKey) => {
+  const clearFieldError = useCallback((field: FormFieldKey) => {
     setFieldErrors((current) => {
       if (!current[field]) {
         return current;
@@ -224,7 +290,19 @@ export function VolunteerForm({
     website,
   ]);
 
-  const focusField = (field: FieldKey) => {
+  const focusField = (field: FormFieldKey) => {
+    if (field === "helpAreas") {
+      document.getElementById("volunteer-helpArea-events")?.focus();
+      return;
+    }
+    if (field === "helpNote") {
+      document.getElementById("volunteer-helpNote")?.focus();
+      return;
+    }
+    if (field === "phone") {
+      document.getElementById("volunteer-phone")?.focus();
+      return;
+    }
     if (field === "languages") {
       document.getElementById("volunteer-language-en")?.focus();
       return;
@@ -270,13 +348,25 @@ export function VolunteerForm({
       return;
     }
     if (result.kind === "validation") {
-      showSendError("unavailable");
+      const { errors: serverErrors, mappable } = mapServerValidationFields(
+        result.fields,
+      );
+      if (!mappable || Object.keys(serverErrors).length === 0) {
+        showSendError("unavailable");
+        return;
+      }
+      setSendErrorKind(null);
+      setFieldErrors(serverErrors);
+      setSubmitAttempt((n) => n + 1);
+      if ("position" in result.fields) {
+        onPositionClosed?.();
+      }
       return;
     }
     showSendError("unavailable");
   };
 
-  const describedBy = (field: FieldKey, hintId?: string) => {
+  const describedBy = (field: FormFieldKey, hintId?: string) => {
     const ids: string[] = [];
     if (hintId) {
       ids.push(hintId);
@@ -287,7 +377,7 @@ export function VolunteerForm({
     return ids.length > 0 ? ids.join(" ") : undefined;
   };
 
-  const summaryErrors = FIELD_ORDER.filter((key) => fieldErrors[key]).map(
+  const summaryErrors = SUMMARY_ORDER.filter((key) => fieldErrors[key]).map(
     (key) => ({
       key,
       message: fieldErrors[key]!,
@@ -355,7 +445,7 @@ export function VolunteerForm({
               {summaryErrors.map(({ key, message }) => (
                 <li key={key}>
                   <a
-                    href={`#volunteer-${key === "languages" ? "language-en" : key}`}
+                    href={`#volunteer-${key === "languages" ? "language-en" : key === "helpAreas" ? "helpArea-events" : key}`}
                     onClick={(e) => {
                       e.preventDefault();
                       focusField(key);
@@ -475,6 +565,11 @@ export function VolunteerForm({
           <label className={styles.label} htmlFor="volunteer-phone">
             {t("volunteer.form.phone")}
           </label>
+          {fieldErrors.phone ? (
+            <p id="volunteer-phone-error" className={styles.error}>
+              {fieldErrors.phone}
+            </p>
+          ) : null}
           <input
             id="volunteer-phone"
             className={styles.control}
@@ -484,6 +579,8 @@ export function VolunteerForm({
             maxLength={30}
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
+            aria-invalid={fieldErrors.phone ? true : undefined}
+            aria-describedby={describedBy("phone")}
           />
         </div>
 
@@ -545,6 +642,11 @@ export function VolunteerForm({
 
         <fieldset className={styles.fieldset} id="volunteer-helpAreas">
           <legend className={styles.legend}>{t("volunteer.form.helpAreas")}</legend>
+          {fieldErrors.helpAreas ? (
+            <p id="volunteer-helpAreas-error" className={styles.error}>
+              {fieldErrors.helpAreas}
+            </p>
+          ) : null}
           {HELP_AREAS.map((area) => (
             <label key={area} className={styles.checkboxRow} htmlFor={`volunteer-helpArea-${area}`}>
               <input
@@ -552,6 +654,8 @@ export function VolunteerForm({
                 type="checkbox"
                 checked={helpAreas.has(area)}
                 onChange={() => toggleHelpArea(area)}
+                aria-invalid={fieldErrors.helpAreas ? true : undefined}
+                aria-describedby={describedBy("helpAreas")}
               />
               {t(`volunteer.form.helpArea.${area}`)}
             </label>
@@ -565,6 +669,11 @@ export function VolunteerForm({
           <p id="volunteer-helpNote-hint" className={styles.hint}>
             {t("volunteer.form.helpNoteHint")}
           </p>
+          {fieldErrors.helpNote ? (
+            <p id="volunteer-helpNote-error" className={styles.error}>
+              {fieldErrors.helpNote}
+            </p>
+          ) : null}
           <textarea
             id="volunteer-helpNote"
             className={styles.control}
@@ -573,7 +682,8 @@ export function VolunteerForm({
             maxLength={1000}
             value={helpNote}
             onChange={(e) => setHelpNote(e.target.value)}
-            aria-describedby="volunteer-helpNote-hint"
+            aria-invalid={fieldErrors.helpNote ? true : undefined}
+            aria-describedby={describedBy("helpNote", "volunteer-helpNote-hint")}
           />
         </div>
 

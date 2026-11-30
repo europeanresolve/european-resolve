@@ -250,6 +250,7 @@ export function VolunteerClient({
               positions={positions!}
               position={selectedTitle}
               onPositionChange={setPositionChoice}
+              onPositionClosed={refresh}
               selectRef={selectRef}
             />
           </section>
