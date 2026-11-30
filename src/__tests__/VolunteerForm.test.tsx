@@ -96,11 +96,26 @@ function stubBackend(options: {
   const fn = vi.fn((url: string, init?: RequestInit) => {
     calls.push({ url, init });
     if (url.endsWith("/positions")) {
-      const queue = options.positionQueue;
-      const positions =
-        queue && positionIndex < queue.length
-          ? queue[positionIndex++]
-          : (options.positions ?? [P_EVENT]);
+      const queue = options.positionQueue as
+        | Array<unknown[] | { fail: true; status: number }>
+        | undefined;
+      if (queue && positionIndex < queue.length) {
+        const entry = queue[positionIndex++]!;
+        if (typeof entry === "object" && entry !== null && "fail" in entry) {
+          const fail = entry as { fail: true; status: number };
+          return Promise.resolve({
+            ok: false,
+            status: fail.status,
+            json: async () => ({ error: "positions_unavailable" }),
+          });
+        }
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => ({ positions: entry }),
+        });
+      }
+      const positions = options.positions ?? [P_EVENT];
       return Promise.resolve({
         ok: true,
         status: 200,
@@ -553,6 +568,195 @@ describe("send errors (D-18)", () => {
         screen.getByRole("heading", { name: "Application sent" }),
       ).toBeInTheDocument();
     });
+  });
+});
+
+
+describe("server field errors (D-18)", () => {
+  it("maps email format to inline and summary", async () => {
+    stubBackend({
+      positions: [P_EVENT],
+      submitStatus: 400,
+      submitBody: { error: "validation_failed", fields: { email: "format" } },
+    });
+    render(<VolunteerClient initialPositions={[P_EVENT]} />);
+    await fillRequiredWithHelpEvent();
+    fireEvent.click(screen.getByRole("button", { name: "Send application" }));
+    await waitFor(() => {
+      expect(getSummary()).toHaveFocus();
+    });
+    expect(
+      screen.getByText("Enter an email address like name@example.com."),
+    ).toBeInTheDocument();
+    expect(screen.getByLabelText("Email")).toHaveAttribute("aria-invalid", "true");
+    expect(
+      screen.queryByRole("heading", { name: "Your application was not sent" }),
+    ).not.toBeInTheDocument();
+    expect(
+      within(getSummary()).getByRole("link", {
+        name: "Enter an email address like name@example.com.",
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("maps helpAreas enum to checkboxes", async () => {
+    stubBackend({
+      positions: [P_EVENT],
+      submitStatus: 400,
+      submitBody: { error: "validation_failed", fields: { helpAreas: "enum" } },
+    });
+    render(<VolunteerClient initialPositions={[P_EVENT]} />);
+    await fillRequiredWithHelpEvent();
+    fireEvent.click(screen.getByRole("button", { name: "Send application" }));
+    await waitFor(() => {
+      expect(screen.getByText("Check this answer.")).toBeInTheDocument();
+    });
+    for (const area of ["Events", "Translation", "Design", "Outreach", "Other"]) {
+      expect(screen.getByRole("checkbox", { name: area })).toHaveAttribute(
+        "aria-invalid",
+        "true",
+      );
+    }
+  });
+
+  it("maps name pattern to enter your name", async () => {
+    stubBackend({
+      positions: [P_EVENT],
+      submitStatus: 400,
+      submitBody: { error: "validation_failed", fields: { name: "pattern" } },
+    });
+    render(<VolunteerClient initialPositions={[P_EVENT]} />);
+    await fillRequiredWithHelpEvent();
+    fireEvent.click(screen.getByRole("button", { name: "Send application" }));
+    await waitFor(() => {
+      expect(screen.getByText("Enter your name.")).toBeInTheDocument();
+    });
+  });
+
+  it("shows send error for unknown website field", async () => {
+    stubBackend({
+      positions: [P_EVENT],
+      submitStatus: 400,
+      submitBody: { error: "validation_failed", fields: { website: "const" } },
+    });
+    render(<VolunteerClient initialPositions={[P_EVENT]} />);
+    await fillRequiredWithHelpEvent();
+    fireEvent.click(screen.getByRole("button", { name: "Send application" }));
+    await waitFor(() => {
+      expect(getSendErrorRegion()).toHaveFocus();
+    });
+    expect(
+      screen.getByText(/Something went wrong on our side/),
+    ).toBeInTheDocument();
+  });
+});
+
+describe("closed position (D-15)", () => {
+  it("refetches and resets", async () => {
+    const { calls } = stubBackend({
+      positionQueue: [[P_EVENT, P_TRANSLATOR], [P_TRANSLATOR]],
+      submitQueue: [
+        {
+          status: 400,
+          body: { error: "validation_failed", fields: { position: "enum" } },
+        },
+        { status: 201, body: { id: "x" } },
+      ],
+    });
+    render(<VolunteerClient initialPositions={[P_EVENT, P_TRANSLATOR]} />);
+    await waitFor(() => {
+      expect(screen.getByLabelText("Position")).toBeInTheDocument();
+    });
+    const select = screen.getByLabelText("Position");
+    fireEvent.change(select, { target: { value: "Event volunteer" } });
+    fireEvent.change(screen.getByLabelText("Full name"), {
+      target: { value: "Ada Lovelace" },
+    });
+    fireEvent.change(screen.getByLabelText("Email"), {
+      target: { value: "ada@example.org" },
+    });
+    fireEvent.change(screen.getByLabelText("City and country"), {
+      target: { value: "Brussels, Belgium" },
+    });
+    fireEvent.click(screen.getByRole("checkbox", { name: "English" }));
+    fireEvent.change(screen.getByLabelText("Availability"), {
+      target: { value: "Weekday evenings" },
+    });
+    fireEvent.click(
+      screen.getByRole("checkbox", {
+        name: /^I agree that European Resolve stores/,
+      }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Send application" }));
+    await waitFor(() => {
+      expect(
+        screen.getByText("This position is no longer open. Choose another one."),
+      ).toBeInTheDocument();
+    });
+    expect(getSummary()).toHaveFocus();
+    expect(select).toHaveValue("");
+    expect(screen.getByLabelText("Full name")).toHaveValue("Ada Lovelace");
+    expect(calls.filter((c) => c.url.endsWith("/positions"))).toHaveLength(2);
+    expect(
+      calls.findLast((c) => c.url.endsWith("/positions"))?.init?.cache,
+    ).toBe("no-store");
+    fireEvent.change(select, { target: { value: "Translator" } });
+    await waitFor(() => {
+      expect(
+        screen.queryByText("This position is no longer open. Choose another one."),
+      ).not.toBeInTheDocument();
+    });
+    stubBackend({
+      positionQueue: [[P_TRANSLATOR], [P_TRANSLATOR]],
+      submitQueue: [{ status: 201, body: { id: "x" } }],
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Send application" }));
+    await waitFor(() => {
+      expect(
+        screen.getByText(
+          "Thanks, we received your application for Translator. We will contact you by email.",
+        ),
+      ).toBeInTheDocument();
+    });
+  });
+
+  it("shows the notice when nothing is left open", async () => {
+    stubBackend({
+      positionQueue: [[P_EVENT, P_TRANSLATOR], []],
+      submitStatus: 400,
+      submitBody: { error: "validation_failed", fields: { position: "enum" } },
+    });
+    render(<VolunteerClient initialPositions={[P_EVENT, P_TRANSLATOR]} />);
+    await fillRequiredWithHelpEvent("Event volunteer");
+    fireEvent.click(screen.getByRole("button", { name: "Send application" }));
+    await waitFor(() => {
+      expect(
+        screen.getByRole("heading", { name: "No open positions right now" }),
+      ).toBeInTheDocument();
+    });
+    expect(screen.queryByRole("button", { name: "Send application" })).toBeNull();
+  });
+
+  it("keeps the list when the refetch fails", async () => {
+    stubBackend({
+      positionQueue: [
+        [P_EVENT, P_TRANSLATOR],
+        { fail: true, status: 503 },
+      ],
+      submitStatus: 400,
+      submitBody: { error: "validation_failed", fields: { position: "enum" } },
+    });
+    render(<VolunteerClient initialPositions={[P_EVENT, P_TRANSLATOR]} />);
+    await fillRequiredWithHelpEvent("Event volunteer");
+    fireEvent.click(screen.getByRole("button", { name: "Send application" }));
+    await waitFor(() => {
+      expect(
+        screen.getByText("This position is no longer open. Choose another one."),
+      ).toBeInTheDocument();
+    });
+    expect(
+      screen.getByRole("heading", { level: 3, name: "Event volunteer" }),
+    ).toBeInTheDocument();
   });
 });
 
