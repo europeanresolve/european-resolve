@@ -23,7 +23,7 @@ Milestone v1.2 Volunteer Forms. Each maps to roadmap phases.
 
 ### Open positions
 
-- [ ] **POS-01**: `GET /positions` serves title, description, time commitment, location and optional deadline from `positions.xlsx`
+- [x] **POS-01**: `GET /positions` serves title, description, time commitment, location and optional deadline from `positions.xlsx`
 - [ ] **POS-02**: A submission must name exactly one currently listed position; any other is rejected
 - [ ] **POS-03**: The page pre-renders positions at build time and refreshes them client-side
 - [ ] **POS-04**: When no positions are open, the page shows a notice instead of the form
@@ -63,7 +63,7 @@ Which phases cover which requirements. Updated during roadmap creation.
 | BACK-02 | Phase 14 | Complete |
 | BACK-03 | Phase 14 | Complete |
 | BACK-04 | Phase 14 | Complete |
-| POS-01 | Phase 15 | Pending |
+| POS-01 | Phase 15 | Complete (15-01) |
 | POS-02 | Phase 15 | Pending |
 | FORM-01 | Phase 16 | Pending |
 | FORM-02 | Phase 16 | Pending |

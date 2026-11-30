@@ -5,17 +5,17 @@ milestone_name: Volunteer Forms
 current_phase: 15
 current_phase_name: Open positions API
 status: executing
-stopped_at: Phase 15 context gathered
-last_updated: "2026-11-30T14:11:00.666Z"
+stopped_at: Completed 15-01-PLAN.md
+last_updated: "2026-11-30T14:54:30.000Z"
 last_activity: 2026-11-30
-last_activity_desc: Phase 14 complete, transitioned to Phase 15
-state_head: 9767be4acff9b7cac4d4122116c92937f6e8b49c
+last_activity_desc: Completed Phase 15 Plan 01
+state_head: 4046c30dba40bdff6aa9da766fda5a2e41a69882
 progress:
   total_phases: 4
   completed_phases: 1
   total_plans: 5
-  completed_plans: 3
-  percent: 25
+  completed_plans: 4
+  percent: 40
 ---
 
 # Project State
@@ -25,16 +25,16 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-30)
 
 **Core value:** european-resolve.org is a credible, transparent public face for the organisation: mission, people and work in one place. Links to team pages and assets keep working.
-**Current focus:** Phase 14 — Volunteer submission route
+**Current focus:** Phase 15 — Open positions API
 
 ## Current Position
 
-Phase: 15 (Open positions API) — READY TO EXECUTE
-Plan: Not started
-Status: Ready to execute
-Last activity: 2026-11-30 — Phase 14 complete, transitioned to Phase 15
+Phase: 15 (Open positions API) — EXECUTING
+Plan: 2 of 2
+Status: Executing Phase 15
+Last activity: 2026-11-30 — Completed Phase 15 Plan 01
 
-Progress: [███░░░░░░░] 25%
+Progress: [████░░░░░░] 40%
 
 ## Performance Metrics
 
@@ -57,6 +57,7 @@ Progress: [███░░░░░░░] 25%
 | Phase 14 P01 | 12 | 3 tasks | 8 files |
 | Phase 14 P02 | 18min | 2 tasks | 3 files |
 | Phase 14 P03 | 25min | 3 tasks | 6 files |
+| Phase 15 P01 | 12min | 3 tasks | 5 files |
 
 ## Accumulated Context
 
