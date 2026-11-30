@@ -2,17 +2,17 @@
 gsd_state_version: "1.0"
 milestone: v1.2
 milestone_name: Volunteer Forms
-current_phase: 14
-current_phase_name: Volunteer submission route
-status: complete
-stopped_at: Completed 14-03-PLAN.md
-last_updated: "2026-11-30T13:04:25.598Z"
+current_phase: 15
+current_phase_name: Open positions API
+status: planning
+stopped_at: Phase 15 context gathered
+last_updated: "2026-11-30T13:41:43.889Z"
 last_activity: 2026-11-30
-last_activity_desc: Completed Phase 14 plan 14-03
-state_head: d60cab6d75e73ad4ab139dfb145415cbec26ce4e
+last_activity_desc: Phase 14 complete, transitioned to Phase 15
+state_head: 4530c416a1c473ae2cabcb66d466d14c34c6fc40
 progress:
   total_phases: 4
-  completed_phases: 0
+  completed_phases: 1
   total_plans: 3
   completed_plans: 3
   percent: 25
@@ -29,17 +29,17 @@ See: .planning/PROJECT.md (updated 2026-11-30)
 
 ## Current Position
 
-Phase: 14 (Volunteer submission route) — EXECUTING
-Plan: 3 of 3
-Status: Phase 14 plans complete
-Last activity: 2026-11-30 — Phase 14 execution started
+Phase: 15 — Open positions API
+Plan: Not started
+Status: Ready to plan
+Last activity: 2026-11-30 — Phase 14 complete, transitioned to Phase 15
 
-Progress: [░░░░░░░░░░] 0%
+Progress: [███░░░░░░░] 25%
 
 ## Performance Metrics
 
 **Velocity:**
-- Total plans completed: 0 (v1.2)
+- Total plans completed: 3 (v1.2)
 - Average duration: -
 - Total execution time: -
 
@@ -47,7 +47,7 @@ Progress: [░░░░░░░░░░] 0%
 
 | Phase | Plans | Total | Avg/Plan |
 |-------|-------|-------|----------|
-| - | - | - | - |
+| 14 | 3 | - | - |
 
 *Updated after each plan completion*
 **Per-Plan Metrics:**
@@ -104,6 +104,6 @@ Items acknowledged and deferred at milestone close, most recent first:
 
 ## Session Continuity
 
-Last session: 2026-11-30T13:04:25.598Z
-Stopped at: Completed 14-03-PLAN.md
-Resume file: None
+Last session: 2026-11-30T13:41:43.858Z
+Stopped at: Phase 15 context gathered
+Resume file: .planning/phases/15-open-positions-api/15-CONTEXT.md
