@@ -747,6 +747,90 @@ describe("schema (D-12)", () => {
   });
 });
 
+
+describe("allowed origins (D-20)", () => {
+  const PREVIEW = "https://abc123.european-resolve.pages.dev";
+
+  it("POST from an extra allowed origin", async () => {
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const app = buildApp({
+      storeVolunteer: store,
+      readPositions: vi.fn().mockResolvedValue(listedRows),
+      allowedOrigins: [ORIGIN, PREVIEW],
+    });
+    const res = await post(app, valid, { origin: PREVIEW });
+
+    expect(res.statusCode).toBe(201);
+    expect(res.headers["access-control-allow-origin"]).toBe(PREVIEW);
+    expect(res.headers.vary?.toLowerCase()).toContain("origin");
+
+    await app.close();
+  });
+
+  it("preflight from an extra allowed origin", async () => {
+    const app = buildApp({
+      readPositions: vi.fn().mockResolvedValue(listedRows),
+      allowedOrigins: [ORIGIN, PREVIEW],
+    });
+    const res = await app.inject({
+      method: "OPTIONS",
+      url: "/volunteer-applications",
+      headers: {
+        origin: PREVIEW,
+        "access-control-request-method": "POST",
+        "access-control-request-headers": "content-type",
+      },
+    });
+
+    expect(res.statusCode).toBe(204);
+    expect(res.headers["access-control-allow-origin"]).toBe(PREVIEW);
+
+    await app.close();
+  });
+
+  it("the site origin still works", async () => {
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const app = buildApp({
+      storeVolunteer: store,
+      readPositions: vi.fn().mockResolvedValue(listedRows),
+      allowedOrigins: [ORIGIN, PREVIEW],
+    });
+    const res = await post(app, valid);
+
+    expect(res.statusCode).toBe(201);
+    expect(res.headers["access-control-allow-origin"]).toBe(ORIGIN);
+
+    await app.close();
+  });
+
+  it("one list serves both routes", async () => {
+    const app = buildApp({
+      readPositions: vi.fn().mockResolvedValue(listedRows),
+      allowedOrigins: [ORIGIN, PREVIEW],
+    });
+    const res = await app.inject({
+      method: "GET",
+      url: "/positions",
+      headers: { origin: PREVIEW },
+    });
+
+    expect(res.headers["access-control-allow-origin"]).toBe(PREVIEW);
+
+    await app.close();
+  });
+
+  it("the default app refuses the preview origin", async () => {
+    const { app, readPositions } = setup();
+    const res = await post(app, valid, { origin: PREVIEW });
+
+    expect(res.statusCode).toBe(403);
+    expect(res.json()).toEqual({ error: "origin_not_allowed" });
+    expect(readPositions).not.toHaveBeenCalled();
+
+    await app.close();
+  });
+});
+
 describe("CORS (BACK-03)", () => {
   it("allowed origin gets CORS headers", async () => {
     const store = vi.fn().mockResolvedValue("rec-1");
