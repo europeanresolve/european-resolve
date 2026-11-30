@@ -502,11 +502,14 @@ Sitemap entry:
 | A5 | `.env.local` is gitignored | Pitfall 8 | Local URL committed; check `.gitignore` before creating it |
 | A6 | react-markdown bundle adds ~40-50 KB gzipped to the volunteer page only | Standard Stack | Page weight; acceptable for one page |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **OG image (D-05):** no org asset exists. Recommendation: ship text-only metadata, flag for the user.
+   RESOLVED: text-only metadata with `twitter.card: "summary"` and no image, flagged for the user (D-05 allows flagging). See 16-01-PLAN.md line 153 ("OG image (D-05)") and the 16-01 metadata truth.
 2. **`400 validation_failed` with no `fields`:** show the generic send error (`unavailable`) or the summary with `volunteer.error.invalid`. Recommendation: `unavailable`, since it only happens on a client bug.
+   RESOLVED: treated as `unavailable`, and so is a `fields` object naming nothing the form has. See 16-03-PLAN.md line 127 ("Choices recorded") and truth line 46.
 3. **UI-SPEC vs this research on `LocaleProvider`:** recommend not mounting it (see Anti-Patterns). The planner should note this deviation in the plan.
+   RESOLVED: not mounted; components call `t()` directly. Recorded as a deviation in 16-01-PLAN.md line 152 ("No locale provider") and guarded by the 16-01 Task 1 acceptance grep.
 
 ## Environment Availability
 
