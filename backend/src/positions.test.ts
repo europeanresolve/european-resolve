@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { FastifyInstance } from "fastify";
 import { buildApp } from "./app.js";
+import { parsePositions } from "./positions.js";
 
 const SHEET_PATH = "/v1/content/volunteering/positions.xlsx/Open";
 
@@ -108,5 +109,147 @@ describe("GET /positions (POS-01)", () => {
     expect(readPositions).toHaveBeenCalledTimes(3);
 
     await app.close();
+  });
+});
+
+const row = (overrides: Record<string, unknown>) => ({ ...ROW_EVENT, ...overrides });
+
+const expectedEvent = {
+  title: "Event volunteer",
+  description: "Help on the day of an event",
+  timeCommitment: "4 hours per event",
+  location: "Brussels",
+  deadline: "2026-12-15",
+};
+
+describe("parsePositions (D-04 to D-08)", () => {
+  it("matches headers ignoring case and spaces", () => {
+    const warn = vi.fn();
+    const rows = [
+      {
+        " TITLE ": "Event volunteer",
+        description: "Help on the day of an event",
+        "Time  Commitment": "4 hours per event",
+        LOCATION: "Brussels",
+        " deadline ": "2026-12-15",
+      },
+    ];
+    expect(parsePositions(rows, { warn })).toEqual([expectedEvent]);
+  });
+
+  it.each(["Title", "Description", "Time commitment", "Location"])(
+    "throws when sheet is missing column %s",
+    (column) => {
+      const warn = vi.fn();
+      const base = { ...ROW_EVENT };
+      delete (base as Record<string, unknown>)[column];
+      expect(() => parsePositions([base], { warn })).toThrow(
+        `positions sheet missing column ${column.toLowerCase()}`,
+      );
+    },
+  );
+
+  it("missing Deadline column gives null deadlines", () => {
+    const warn = vi.fn();
+    const { Deadline: _d, ...withoutDeadline } = ROW_EVENT;
+    void _d;
+    expect(parsePositions([withoutDeadline], { warn })).toEqual([
+      { ...expectedEvent, deadline: null },
+    ]);
+  });
+
+  it.each([
+    ["description", row({ Description: null })],
+    ["location", row({ Location: "  " })],
+    ["title", row({ Title: "" })],
+    ["time commitment", row({ "Time commitment": null })],
+  ])(
+    "skips row missing %s with row-number-only warning",
+    (column, incomplete) => {
+      const warn = vi.fn();
+      const result = parsePositions([ROW_EVENT, incomplete], { warn });
+      expect(result).toEqual([expectedEvent]);
+      expect(warn).toHaveBeenCalledTimes(1);
+      const message = String(warn.mock.calls[0]![0]);
+      expect(message).toContain("row 3");
+      expect(message).toContain(column);
+      expect(message).not.toContain("Brussels");
+    },
+  );
+
+  it("blank rows are skipped silently", () => {
+    const warn = vi.fn();
+    const allNull = {
+      Title: null,
+      Description: null,
+      "Time commitment": null,
+      Location: null,
+      Deadline: null,
+    };
+    const allWhitespace = {
+      Title: "  ",
+      Description: "  ",
+      "Time commitment": "  ",
+      Location: "  ",
+      Deadline: "  ",
+    };
+    expect(parsePositions([allNull, allWhitespace, ROW_EVENT], { warn })).toEqual(
+      [expectedEvent],
+    );
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it.each(["rolling", "15/12/2026", 45678, true])(
+    "skips row with invalid deadline %s",
+    (deadline) => {
+      const warn = vi.fn();
+      const invalid = row({ Deadline: deadline });
+      expect(parsePositions([invalid], { warn })).toEqual([]);
+      const message = String(warn.mock.calls[0]![0]);
+      expect(message).toContain("row 2");
+      expect(message).toContain("deadline");
+    },
+  );
+
+  it("reduces deadline forms", () => {
+    const warn = vi.fn();
+    expect(
+      parsePositions([row({ Deadline: "2026-12-15T10:30:00.000Z" })], { warn }),
+    ).toEqual([{ ...expectedEvent, deadline: "2026-12-15" }]);
+    expect(
+      parsePositions([row({ Deadline: "2026-12-15" })], { warn }),
+    ).toEqual([{ ...expectedEvent, deadline: "2026-12-15" }]);
+    expect(parsePositions([row({ Deadline: "  " })], { warn })).toEqual([
+      { ...expectedEvent, deadline: null },
+    ]);
+    expect(parsePositions([row({ Deadline: null })], { warn })).toEqual([
+      { ...expectedEvent, deadline: null },
+    ]);
+    expect(parsePositions([row({ Deadline: "2020-01-01" })], { warn })).toEqual(
+      [{ ...expectedEvent, deadline: "2020-01-01" }],
+    );
+  });
+
+  it("first duplicate title wins", () => {
+    const warn = vi.fn();
+    const duplicate = row({
+      Title: " Event volunteer ",
+      Location: "Ghent",
+    });
+    const result = parsePositions([ROW_EVENT, duplicate], { warn });
+    expect(result).toEqual([expectedEvent]);
+    const message = String(warn.mock.calls[0]![0]);
+    expect(message).toContain("row 3");
+    expect(message).toContain("duplicate");
+  });
+
+  it.each([null, "x", ["a"]])("throws on non-object row %s", (bad) => {
+    const warn = vi.fn();
+    expect(() => parsePositions([ROW_EVENT, bad], { warn })).toThrow();
+  });
+
+  it("an empty sheet is valid", () => {
+    const warn = vi.fn();
+    expect(parsePositions([], { warn })).toEqual([]);
   });
 });
