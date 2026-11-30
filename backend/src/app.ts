@@ -1,6 +1,7 @@
 import Fastify, { type FastifyError } from "fastify";
 import { config } from "./config.js";
-import { createRecord } from "./services/storage.js";
+import { registerPositions, type ReadPositions } from "./positions.js";
+import { createRecord, readSheet } from "./services/storage.js";
 import { registerVolunteer, type StoreVolunteer } from "./volunteer.js";
 
 const CTP_ERROR_CODES: Record<string, string> = {
@@ -13,6 +14,7 @@ const CTP_ERROR_CODES: Record<string, string> = {
 export const buildApp = (opts: {
   logger?: boolean;
   storeVolunteer?: StoreVolunteer;
+  readPositions?: ReadPositions;
   trustProxy?: string | false;
 } = {}) => {
   const app = Fastify({
@@ -51,6 +53,12 @@ export const buildApp = (opts: {
   });
 
   app.get("/health", async () => ({ status: "ok" }));
+
+  const readPositions =
+    opts.readPositions ??
+    (() => readSheet(config.storage, config.storage.positionsPath));
+  registerPositions(app, readPositions);
+
   registerVolunteer(
     app,
     opts.storeVolunteer ??

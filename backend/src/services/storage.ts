@@ -23,3 +23,25 @@ export const createRecord = async (
   }
   return body.id;
 };
+
+export const readSheet = async (
+  storage: { url: string; apiKey: string },
+  path: string,
+): Promise<unknown[]> => {
+  const res = await fetch(`${storage.url}${path}`, {
+    headers: {
+      authorization: `Bearer ${storage.apiKey}`,
+    },
+    signal: AbortSignal.timeout(5000),
+  });
+
+  if (res.status !== 200) {
+    throw new Error(`sheet read returned ${res.status}`);
+  }
+
+  const body = (await res.json()) as { items?: unknown };
+  if (!Array.isArray(body.items)) {
+    throw new Error("sheet read returned no items");
+  }
+  return body.items;
+};
