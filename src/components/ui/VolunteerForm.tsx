@@ -325,6 +325,9 @@ export function VolunteerForm({
       setSubmitAttempt((n) => n + 1);
       return;
     }
+    if (website.trim() !== "") {
+      return;
+    }
     setFieldErrors({});
     setSendErrorKind(null);
     setSubmitting(true);

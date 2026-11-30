@@ -277,7 +277,7 @@ describe("fields and payload (FORM-01, D-16)", () => {
     expect(body.helpNote).toBe("I design posters");
   });
 
-  it("omits blank optional fields and sends honeypot value", async () => {
+  it("omits blank optional fields and does not submit when honeypot is filled", async () => {
     const { calls } = stubBackend({ submitStatus: 201 });
     render(<VolunteerClient initialPositions={[P_EVENT]} />);
     await fillRequired();
@@ -291,16 +291,14 @@ describe("fields and payload (FORM-01, D-16)", () => {
     fireEvent.change(honeypot, { target: { value: "spam" } });
     fireEvent.click(screen.getByRole("button", { name: "Send application" }));
     await waitFor(() => {
-      expect(screen.getByRole("heading", { name: "Application sent" })).toBeInTheDocument();
+      expect(
+        screen.queryByRole("heading", { name: "Application sent" }),
+      ).not.toBeInTheDocument();
     });
-    const body = JSON.parse(
-      String(
-        calls.find((c) => c.url.endsWith("/volunteer-applications"))?.init?.body,
-      ),
-    );
-    expect(body.phone).toBeUndefined();
-    expect(body.helpNote).toBeUndefined();
-    expect(body.website).toBe("spam");
+    expect(
+      calls.find((c) => c.url.endsWith("/volunteer-applications")),
+    ).toBeUndefined();
+    expect(screen.getByRole("button", { name: "Send application" })).toBeInTheDocument();
   });
 });
 
