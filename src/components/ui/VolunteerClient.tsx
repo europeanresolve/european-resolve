@@ -63,6 +63,9 @@ function PositionCard({
   selected: boolean;
   onApply: (title: string, event: React.MouseEvent<HTMLAnchorElement>) => void;
 }) {
+  const formattedDeadline =
+    position.deadline !== null ? formatDeadline(position.deadline) : null;
+
   return (
     <li className={styles.cardItem}>
       <article
@@ -80,11 +83,9 @@ function PositionCard({
             <dd>{position.location}</dd>
           </div>
         </dl>
-        {position.deadline !== null ? (
+        {formattedDeadline !== null ? (
           <p className={styles.deadline}>
-            {t("volunteer.positions.deadline", {
-              date: formatDeadline(position.deadline),
-            })}
+            {t("volunteer.positions.deadline", { date: formattedDeadline })}
           </p>
         ) : null}
         <div className={styles.description}>
@@ -150,9 +151,9 @@ export function VolunteerClient({
       if (current !== null && current.length > 0) {
         return current;
       }
-      setLoadFailed(true);
-      return current;
+      return null;
     });
+    setLoadFailed(true);
   }, []);
 
   useEffect(() => {
