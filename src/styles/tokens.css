@@ -193,6 +193,7 @@
     --color-link: var(--color-amber);
     --color-link-hover: var(--color-amber-60);
     --color-focus: var(--color-amber-60);
+    --color-error: var(--color-red-60);
   }
 
   @media (prefers-color-scheme: dark) {
@@ -207,6 +208,7 @@
       --color-link: var(--color-amber);
       --color-link-hover: var(--color-amber-60);
       --color-focus: var(--color-amber-60);
+      --color-error: var(--color-red-60);
     }
   }
 

@@ -1,0 +1,30 @@
+@layer components {
+  .volunteer {
+    padding-top: 7rem;
+    padding-bottom: 6rem;
+    padding-inline: var(--space-6);
+  }
+
+  .inner {
+    max-width: 42rem;
+    margin-inline: auto;
+  }
+
+  .title {
+    font-family: var(--font-serif);
+    font-weight: var(--font-bold);
+    font-size: clamp(1.75rem, 5vw, 2.25rem);
+    line-height: var(--leading-tight);
+    color: var(--color-text-primary);
+    text-wrap: balance;
+    margin: 0 0 var(--space-4);
+  }
+
+  .intro {
+    font-size: var(--text-base);
+    line-height: var(--leading-relaxed);
+    color: var(--color-text-primary);
+    text-wrap: pretty;
+    margin: 0 0 var(--space-12);
+  }
+}

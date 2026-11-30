@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { t } from "@/locales";
 import { fetchPositions } from "@/lib/volunteer";
 import { VolunteerClient } from "@/components/ui/VolunteerClient";
+import styles from "./page.module.css";
 
 const BASE_URL = "https://european-resolve.org";
 
@@ -29,10 +30,10 @@ export default async function VolunteerPage() {
   const initialPositions = await fetchPositions();
 
   return (
-    <div>
-      <div>
-        <h1>{t("volunteer.title")}</h1>
-        <p>{t("volunteer.intro")}</p>
+    <div className={styles.volunteer}>
+      <div className={styles.inner}>
+        <h1 className={styles.title}>{t("volunteer.title")}</h1>
+        <p className={styles.intro}>{t("volunteer.intro")}</p>
         <VolunteerClient initialPositions={initialPositions} />
       </div>
     </div>
