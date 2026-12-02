@@ -67,6 +67,15 @@ const textField = (maxLength: number) => ({
   pattern: "\\S",
 });
 
+/** Drive collection schema still requires availability with minLength 1 when absent. */
+const availabilityForStorage = (raw: unknown): string => {
+  if (typeof raw !== "string") {
+    return " ";
+  }
+  const trimmed = raw.trim();
+  return trimmed === "" ? " " : trimmed;
+};
+
 export const volunteerBody = {
   type: "object" as const,
   additionalProperties: false,
@@ -76,7 +85,6 @@ export const volunteerBody = {
     "cityCountry",
     "languages",
     "helpAreas",
-    "availability",
     "position",
     "consent",
   ],
@@ -101,7 +109,7 @@ export const volunteerBody = {
       },
     },
     helpNote: { type: "string" as const, maxLength: 1000 },
-    availability: textField(500),
+    availability: { type: "string" as const, maxLength: 500 },
     position: textField(200),
     consent: { type: "boolean" as const, const: true },
     website: { const: "" as const },
@@ -159,7 +167,11 @@ export const registerVolunteer = (
         });
       }
       try {
-        const id = await store({ ...record, position });
+        const id = await store({
+          ...record,
+          position,
+          availability: availabilityForStorage(record.availability),
+        });
         return reply.code(201).send({ id });
       } catch (err) {
         request.log.error({ err }, "volunteer store failed");

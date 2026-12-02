@@ -493,7 +493,7 @@ describe("choosing a position (D-06, D-07)", () => {
       target: { value: "Brussels, Belgium" },
     });
     fireEvent.click(screen.getByRole("checkbox", { name: "English" }));
-    fireEvent.change(screen.getByLabelText("Availability"), {
+    fireEvent.change(screen.getByLabelText(/^Availability/), {
       target: { value: "Weekday evenings" },
     });
     fireEvent.click(

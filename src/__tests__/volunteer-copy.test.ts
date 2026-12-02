@@ -20,9 +20,9 @@ describe("volunteer page copy and discovery (FORM-04)", () => {
     expect(urls.filter((u) => u === `${BASE}/volunteer`)).toHaveLength(1);
   });
 
-  it("has 66 English volunteer keys without an em dash", () => {
+  it("has 60 English volunteer keys without an em dash", () => {
     const entries = volunteerEntries();
-    expect(entries).toHaveLength(66);
+    expect(entries).toHaveLength(60);
     for (const [, value] of entries) {
       expect(value.includes(EM_DASH)).toBe(false);
     }

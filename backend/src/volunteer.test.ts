@@ -619,12 +619,6 @@ describe("schema (D-12)", () => {
       keyword: "maxLength",
     },
     {
-      case: "missing availability",
-      payload: () => withoutKeys("availability"),
-      field: "availability",
-      keyword: "required",
-    },
-    {
       case: "availability over max",
       payload: () => ({ ...valid, availability: repeat("a", 501) }),
       field: "availability",
@@ -716,6 +710,33 @@ describe("schema (D-12)", () => {
     expect(res.statusCode).toBe(201);
     expect(store).toHaveBeenCalledTimes(1);
     expect(store).toHaveBeenCalledWith(atMax);
+
+    await app.close();
+  });
+
+  it("accepts when availability is omitted", async () => {
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const { app } = setup(store);
+    const { availability: _a, ...withoutAvailability } = valid;
+    void _a;
+    const res = await post(app, withoutAvailability);
+
+    expect(res.statusCode).toBe(201);
+    expect(store).toHaveBeenCalledWith({
+      ...withoutAvailability,
+      availability: " ",
+    });
+
+    await app.close();
+  });
+
+  it("stores a single space when availability is blank", async () => {
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const { app } = setup(store);
+    const res = await post(app, { ...valid, availability: "   " });
+
+    expect(res.statusCode).toBe(201);
+    expect(store).toHaveBeenCalledWith({ ...valid, availability: " " });
 
     await app.close();
   });

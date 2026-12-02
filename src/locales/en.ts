@@ -401,19 +401,13 @@ export const en = {
   "volunteer.form.language.nl": "Dutch",
   "volunteer.form.language.de": "German",
   "volunteer.form.language.uk": "Ukrainian",
-  "volunteer.form.helpAreas": "How would you like to help? (optional)",
-  "volunteer.form.helpArea.events": "Events",
-  "volunteer.form.helpArea.translation": "Translation",
-  "volunteer.form.helpArea.design": "Design",
-  "volunteer.form.helpArea.outreach": "Outreach",
-  "volunteer.form.helpArea.other": "Other",
   "volunteer.form.helpNote":
     "Anything else you'd like to tell us? (optional)",
   "volunteer.form.helpNoteHint":
     "Skills, experience or ideas. Up to 1000 characters.",
-  "volunteer.form.availability": "Availability",
+  "volunteer.form.availability": "Availability (optional)",
   "volunteer.form.availabilityHint":
-    "For example, weekday evenings or two weekends a month. Up to 500 characters.",
+    "For example: weekday evenings or weekends.",
   "volunteer.form.consent":
     "I agree that European Resolve stores the data in this form so the team can contact me about volunteering. We delete it within one month.",
   "volunteer.form.privacyLink": "Read our privacy policy",

@@ -11,11 +11,9 @@ import {
 } from "react";
 import { t } from "@/locales";
 import {
-  HELP_AREAS,
   LANGUAGES,
   submitApplication,
   type ApplicationPayload,
-  type HelpArea,
   type Language,
   type Position,
 } from "@/lib/volunteer";
@@ -150,7 +148,6 @@ export function VolunteerForm({
   const [phone, setPhone] = useState("");
   const [cityCountry, setCityCountry] = useState("");
   const [languages, setLanguages] = useState<Set<Language>>(new Set());
-  const [helpAreas, setHelpAreas] = useState<Set<HelpArea>>(new Set());
   const [helpNote, setHelpNote] = useState("");
   const [availability, setAvailability] = useState("");
   const [consent, setConsent] = useState(false);
@@ -198,22 +195,11 @@ export function VolunteerForm({
     if (languages.size === 0) {
       errors.languages = t("volunteer.error.languages");
     }
-    if (!availability.trim()) {
-      errors.availability = t("volunteer.error.availability");
-    }
     if (!consent) {
       errors.consent = t("volunteer.error.consent");
     }
     return errors;
-  }, [
-    availability,
-    cityCountry,
-    consent,
-    email,
-    languages.size,
-    name,
-    position,
-  ]);
+  }, [cityCountry, consent, email, languages.size, name, position]);
 
   const clearFieldError = useCallback((field: FormFieldKey) => {
     setFieldErrors((current) => {
@@ -244,18 +230,6 @@ export function VolunteerForm({
     [clearFieldError, fieldErrors.languages],
   );
 
-  const toggleHelpArea = useCallback((area: HelpArea) => {
-    setHelpAreas((current) => {
-      const next = new Set(current);
-      if (next.has(area)) {
-        next.delete(area);
-      } else {
-        next.add(area);
-      }
-      return next;
-    });
-  }, []);
-
   const buildPayload = useCallback((): ApplicationPayload => {
     const payload: ApplicationPayload = {
       position,
@@ -263,8 +237,7 @@ export function VolunteerForm({
       email: email.trim(),
       cityCountry: cityCountry.trim(),
       languages: LANGUAGES.filter((code) => languages.has(code)),
-      helpAreas: HELP_AREAS.filter((area) => helpAreas.has(area)),
-      availability: availability.trim(),
+      helpAreas: [],
       consent: true,
       website,
     };
@@ -276,12 +249,15 @@ export function VolunteerForm({
     if (helpTrim) {
       payload.helpNote = helpTrim;
     }
+    const availabilityTrim = availability.trim();
+    if (availabilityTrim) {
+      payload.availability = availabilityTrim;
+    }
     return payload;
   }, [
     availability,
     cityCountry,
     email,
-    helpAreas,
     helpNote,
     languages,
     name,
@@ -292,7 +268,7 @@ export function VolunteerForm({
 
   const focusField = (field: FormFieldKey) => {
     if (field === "helpAreas") {
-      document.getElementById("volunteer-helpArea-events")?.focus();
+      document.getElementById("volunteer-helpNote")?.focus();
       return;
     }
     if (field === "helpNote") {
@@ -448,7 +424,7 @@ export function VolunteerForm({
               {summaryErrors.map(({ key, message }) => (
                 <li key={key}>
                   <a
-                    href={`#volunteer-${key === "languages" ? "language-en" : key === "helpAreas" ? "helpArea-events" : key}`}
+                    href={`#volunteer-${key === "languages" ? "language-en" : key === "helpAreas" ? "helpNote" : key}`}
                     onClick={(e) => {
                       e.preventDefault();
                       focusField(key);
@@ -643,28 +619,6 @@ export function VolunteerForm({
           ))}
         </fieldset>
 
-        <fieldset className={styles.fieldset} id="volunteer-helpAreas">
-          <legend className={styles.legend}>{t("volunteer.form.helpAreas")}</legend>
-          {fieldErrors.helpAreas ? (
-            <p id="volunteer-helpAreas-error" className={styles.error}>
-              {fieldErrors.helpAreas}
-            </p>
-          ) : null}
-          {HELP_AREAS.map((area) => (
-            <label key={area} className={styles.checkboxRow} htmlFor={`volunteer-helpArea-${area}`}>
-              <input
-                id={`volunteer-helpArea-${area}`}
-                type="checkbox"
-                checked={helpAreas.has(area)}
-                onChange={() => toggleHelpArea(area)}
-                aria-invalid={fieldErrors.helpAreas ? true : undefined}
-                aria-describedby={describedBy("helpAreas")}
-              />
-              {t(`volunteer.form.helpArea.${area}`)}
-            </label>
-          ))}
-        </fieldset>
-
         <div className={styles.field}>
           <label className={styles.label} htmlFor="volunteer-helpNote">
             {t("volunteer.form.helpNote")}
@@ -702,12 +656,13 @@ export function VolunteerForm({
               {fieldErrors.availability}
             </p>
           ) : null}
-          <textarea
+          <input
             id="volunteer-availability"
             className={styles.control}
+            type="text"
             name="availability"
-            rows={3}
             maxLength={500}
+            autoComplete="off"
             value={availability}
             onChange={(e) => {
               setAvailability(e.target.value);
@@ -715,7 +670,6 @@ export function VolunteerForm({
                 clearFieldError("availability");
               }
             }}
-            required
             aria-invalid={fieldErrors.availability ? true : undefined}
             aria-describedby={describedBy(
               "availability",

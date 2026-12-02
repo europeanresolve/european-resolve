@@ -83,7 +83,7 @@ export type ApplicationPayload = {
   languages: Language[];
   helpAreas: HelpArea[];
   helpNote?: string;
-  availability: string;
+  availability?: string;
   consent: true;
   website: string;
 };

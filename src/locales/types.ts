@@ -41,12 +41,6 @@ export interface VolunteerLocale {
   "volunteer.form.language.nl": string;
   "volunteer.form.language.de": string;
   "volunteer.form.language.uk": string;
-  "volunteer.form.helpAreas": string;
-  "volunteer.form.helpArea.events": string;
-  "volunteer.form.helpArea.translation": string;
-  "volunteer.form.helpArea.design": string;
-  "volunteer.form.helpArea.outreach": string;
-  "volunteer.form.helpArea.other": string;
   "volunteer.form.helpNote": string;
   "volunteer.form.helpNoteHint": string;
   "volunteer.form.availability": string;

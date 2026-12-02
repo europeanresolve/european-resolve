@@ -63,7 +63,7 @@ async function fillRequired(
     target: { value: "Brussels, Belgium" },
   });
   fireEvent.click(screen.getByRole("checkbox", { name: "English" }));
-  fireEvent.change(screen.getByLabelText("Availability"), {
+  fireEvent.change(screen.getByLabelText(/^Availability/), {
     target: { value: "Weekday evenings" },
   });
   fireEvent.click(
@@ -157,7 +157,6 @@ async function fillRequiredWithHelpEvent(
   positionTitle: string = "Event volunteer",
 ) {
   await fillRequired(positionTitle);
-  fireEvent.click(screen.getByRole("checkbox", { name: "Events" }));
 }
 
 function getSendErrorRegion() {
@@ -193,7 +192,7 @@ describe("apply end to end (FORM-01, D-17)", () => {
       target: { value: "Brussels, Belgium" },
     });
     fireEvent.click(screen.getByRole("checkbox", { name: "English" }));
-    fireEvent.change(screen.getByLabelText("Availability"), {
+    fireEvent.change(screen.getByLabelText(/^Availability/), {
       target: { value: "Weekday evenings" },
     });
     fireEvent.click(
@@ -249,6 +248,41 @@ describe("apply end to end (FORM-01, D-17)", () => {
 });
 
 describe("fields and payload (FORM-01, D-16)", () => {
+  it("submits without availability when left blank", async () => {
+    const { calls } = stubBackend({ positions: [P_EVENT], submitStatus: 201 });
+    render(<VolunteerClient initialPositions={[P_EVENT]} />);
+    await waitFor(() => {
+      expect(screen.getByLabelText("Position")).toHaveValue("Event volunteer");
+    });
+    fireEvent.change(screen.getByLabelText("Full name"), {
+      target: { value: "Ada Lovelace" },
+    });
+    fireEvent.change(screen.getByLabelText("Email"), {
+      target: { value: "ada@example.org" },
+    });
+    fireEvent.change(screen.getByLabelText("City and country"), {
+      target: { value: "Brussels, Belgium" },
+    });
+    fireEvent.click(screen.getByRole("checkbox", { name: "English" }));
+    fireEvent.click(
+      screen.getByRole("checkbox", {
+        name: /^I agree that European Resolve stores/,
+      }),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Send application" }));
+    await waitFor(() => {
+      expect(screen.getByRole("heading", { name: "Application sent" })).toBeInTheDocument();
+    });
+    const body = JSON.parse(
+      String(
+        calls.find((c) => c.url.endsWith("/volunteer-applications"))?.init?.body,
+      ),
+    );
+    expect(body).not.toHaveProperty("availability");
+    expect(body.helpAreas).toEqual([]);
+  });
+
+
   it("sends optional fields trimmed and fixed-order arrays", async () => {
     const { calls } = stubBackend({ positions: [P_EVENT], submitStatus: 201 });
     render(<VolunteerClient initialPositions={[P_EVENT]} />);
@@ -256,8 +290,6 @@ describe("fields and payload (FORM-01, D-16)", () => {
     fireEvent.change(screen.getByLabelText("Phone (optional)"), {
       target: { value: " +32 470 00 00 00 " },
     });
-    fireEvent.click(screen.getByRole("checkbox", { name: "Translation" }));
-    fireEvent.click(screen.getByRole("checkbox", { name: "Events" }));
     fireEvent.click(screen.getByRole("checkbox", { name: "Ukrainian" }));
     fireEvent.change(screen.getByLabelText(/Anything else you'd like/i), {
       target: { value: " I design posters " },
@@ -272,7 +304,7 @@ describe("fields and payload (FORM-01, D-16)", () => {
       ),
     );
     expect(body.phone).toBe("+32 470 00 00 00");
-    expect(body.helpAreas).toEqual(["events", "translation"]);
+    expect(body.helpAreas).toEqual([]);
     expect(body.languages).toEqual(["en", "uk"]);
     expect(body.helpNote).toBe("I design posters");
   });
@@ -309,7 +341,7 @@ describe("consent and privacy (FORM-02)", () => {
     await waitFor(() => {
       expect(screen.getByLabelText("Position")).toBeInTheDocument();
     });
-    expect(screen.getAllByRole("checkbox")).toHaveLength(11);
+    expect(screen.getAllByRole("checkbox")).toHaveLength(6);
     expect(screen.queryByText(/newsletter/i)).toBeNull();
     const consent = screen.getByRole("checkbox", {
       name: /^I agree that European Resolve stores/,
@@ -338,14 +370,12 @@ describe("client validation (D-16, D-18)", () => {
       "Enter your email address.",
       "Enter your city and country.",
       "Choose at least one language.",
-      "Tell us when you are available.",
       "Tick this box so we can store your application.",
     ]);
     expect(screen.getByLabelText("Position")).toHaveAttribute("aria-invalid", "true");
     expect(screen.getByLabelText("Full name")).toHaveAttribute("aria-invalid", "true");
     expect(screen.getByLabelText("Email")).toHaveAttribute("aria-invalid", "true");
     expect(screen.getByLabelText("City and country")).toHaveAttribute("aria-invalid", "true");
-    expect(screen.getByLabelText("Availability")).toHaveAttribute("aria-invalid", "true");
     expect(
       screen.getByRole("checkbox", { name: /^I agree that European Resolve stores/ }),
     ).toHaveAttribute("aria-invalid", "true");
@@ -450,9 +480,8 @@ describe("send errors (D-18)", () => {
     expect(screen.getByLabelText("City and country")).toHaveValue(
       "Brussels, Belgium",
     );
-    expect(screen.getByLabelText("Availability")).toHaveValue("Weekday evenings");
+    expect(screen.getByLabelText(/^Availability/)).toHaveValue("Weekday evenings");
     expect(screen.getByRole("checkbox", { name: "English" })).toBeChecked();
-    expect(screen.getByRole("checkbox", { name: "Events" })).toBeChecked();
     expect(
       screen.getByRole("checkbox", {
         name: /^I agree that European Resolve stores/,
@@ -597,7 +626,7 @@ describe("server field errors (D-18)", () => {
     ).toBeInTheDocument();
   });
 
-  it("maps helpAreas enum to checkboxes", async () => {
+  it("maps helpAreas enum to summary when the server rejects the payload", async () => {
     stubBackend({
       positions: [P_EVENT],
       submitStatus: 400,
@@ -607,17 +636,12 @@ describe("server field errors (D-18)", () => {
     await fillRequiredWithHelpEvent();
     fireEvent.click(screen.getByRole("button", { name: "Send application" }));
     await waitFor(() => {
-      expect(screen.getByRole("checkbox", { name: "Events" })).toHaveAttribute(
-        "aria-invalid",
-        "true",
-      );
+      expect(getSummary()).toHaveFocus();
     });
-    for (const area of ["Events", "Translation", "Design", "Outreach", "Other"]) {
-      expect(screen.getByRole("checkbox", { name: area })).toHaveAttribute(
-        "aria-invalid",
-        "true",
-      );
-    }
+    expect(
+      within(getSummary()).getByRole("link", { name: "Check this answer." }),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole("checkbox", { name: "Events" })).toBeNull();
   });
 
   it("maps name pattern to enter your name", async () => {
@@ -680,7 +704,7 @@ describe("closed position (D-15)", () => {
       target: { value: "Brussels, Belgium" },
     });
     fireEvent.click(screen.getByRole("checkbox", { name: "English" }));
-    fireEvent.change(screen.getByLabelText("Availability"), {
+    fireEvent.change(screen.getByLabelText(/^Availability/), {
       target: { value: "Weekday evenings" },
     });
     fireEvent.click(
@@ -778,7 +802,7 @@ describe("form affordances", () => {
       "maxLength",
       "1000",
     );
-    expect(screen.getByLabelText("Availability")).toHaveAttribute("maxLength", "500");
+    expect(screen.getByLabelText(/^Availability/)).toHaveAttribute("maxLength", "500");
   });
 
   it("hides the honeypot from people", async () => {
