@@ -2,7 +2,10 @@
 title: Spike the nested 404 router for unbuilt /work/<slug> pages
 date: 2026-12-05
 priority: high
+resolves_phase: 20
 ---
+
+Update 2026-12-06: item 1 passed on a local Next 16.3.0 export (Turbopack and webpack), no postbuild copy needed (`.planning/workstreams/feed/research/ARCHITECTURE.md`). Items 2 and 3 still need a Cloudflare preview.
 
 Before planning the activity-pages phase, verify on a Cloudflare Pages preview:
 
