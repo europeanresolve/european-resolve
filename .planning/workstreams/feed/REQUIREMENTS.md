@@ -94,12 +94,47 @@ Deferred, tracked but not in this roadmap.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
+| SRC-01 | Phase 18 | Pending |
+| SRC-02 | Phase 18 | Pending |
+| SRC-03 | Phase 18 | Pending |
+| SRC-04 | Phase 18 | Pending |
+| SRC-05 | Phase 18 | Pending |
+| SRC-06 | Phase 18 | Pending |
+| SRC-07 | Phase 18 | Pending |
+| SRC-08 | Phase 18 | Pending |
+| SRC-09 | Phase 18 | Pending |
+| SRC-10 | Phase 18 | Pending |
+| FEED-01 | Phase 19 | Pending |
+| FEED-02 | Phase 19 | Pending |
+| FEED-03 | Phase 19 | Pending |
+| FEED-04 | Phase 19 | Pending |
+| FEED-05 | Phase 19 | Pending |
+| FEED-06 | Phase 19 | Pending |
+| FEED-07 | Phase 20 | Pending |
+| ACTP-01 | Phase 20 | Pending |
+| ACTP-02 | Phase 20 | Pending |
+| ACTP-03 | Phase 20 | Pending |
+| ACTP-04 | Phase 20 | Pending |
+| ACTP-05 | Phase 20 | Pending |
+| ACTP-06 | Phase 21 | Pending |
+| ACTP-07 | Phase 20 | Pending |
+| CAMP-01 | Phase 21 | Pending |
+| CAMP-02 | Phase 21 | Pending |
+| CAMP-03 | Phase 21 | Pending |
+| CAMP-04 | Phase 21 | Pending |
+| CAMP-05 | Phase 21 | Pending |
+| CUT-01 | Phase 22 | Pending |
+| CUT-02 | Phase 22 | Pending |
+| CUT-03 | Phase 22 | Pending |
+| CUT-04 | Phase 22 | Pending |
+| CUT-05 | Phase 22 | Pending |
+| CUT-06 | Phase 22 | Pending |
 
 **Coverage:**
 - v1.3 requirements: 35 total
-- Mapped to phases: 0
-- Unmapped: 35
+- Mapped to phases: 35 ✓
+- Unmapped: 0
 
 ---
 *Requirements defined: 2026-12-07*
-*Last updated: 2026-12-07 after initial definition*
+*Last updated: 2026-12-07 after roadmap creation (phases 18-22)*

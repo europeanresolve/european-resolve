@@ -3,10 +3,10 @@ gsd_state_version: "1.0"
 milestone: v1.3
 milestone_name: Our work
 status: planning
-last_updated: "2026-12-06T21:00:08.000Z"
-last_activity: 2026-12-06
+last_updated: "2026-12-07T12:00:00.000Z"
+last_activity: 2026-12-07
 progress:
-  total_phases: 0
+  total_phases: 5
   completed_phases: 0
   total_plans: 0
   completed_plans: 0
@@ -15,20 +15,74 @@ progress:
 
 # Project State
 
+## Project Reference
+
+See: .planning/PROJECT.md (updated 2026-11-30). Workstream `feed`: requirements in `.planning/workstreams/feed/REQUIREMENTS.md`, roadmap in `.planning/workstreams/feed/ROADMAP.md`.
+
+**Core value:** european-resolve.org is a credible, transparent public face for the organisation: mission, people and work in one place. Links to team pages and assets keep working.
+**Current focus:** Phase 18, Activities and campaigns API
+
 ## Current Position
 
-Phase: Not started (defining requirements)
-Plan: —
-Status: Defining requirements
-Last activity: 2026-12-06 — Milestone v1.3 started
+Phase: 18 (Activities and campaigns API), first of 5 v1.3 phases (18-22)
+Plan: Not planned yet
+Status: Ready to plan
+Last activity: 2026-12-07 — Roadmap created (5 phases, 35/35 requirements mapped)
 
+Progress: [░░░░░░░░░░] 0%
 
-## Progress
+## Performance Metrics
 
-**Phases Complete:** 0
-**Current Plan:** N/A
+**Velocity:**
+- Total plans completed: 0
+- Average duration: -
+- Total execution time: -
+
+**By Phase:**
+
+| Phase | Plans | Total | Avg/Plan |
+|-------|-------|-------|----------|
+| - | - | - | - |
+
+*Updated after each plan completion*
+
+## Accumulated Context
+
+### Decisions
+
+Locked decisions: `.planning/notes/work-feed-architecture.md`. Research: `.planning/workstreams/feed/research/SUMMARY.md`.
+
+- [Roadmap]: Phase numbering continues at 18; v1.2 Volunteer Forms owns 14-17 in the flat roadmap.
+- [Roadmap]: Release rule. Phase 18 (backend only) may merge to `main` when done; Phases 19-22 stay on a feature branch, are verified on a Cloudflare Pages preview, and land on `main` in one merge at the end of Phase 22.
+- [Roadmap]: Text-only v1.3. The images phase (research Phase 23, IMG-01..04) is deferred to v1.4.
+- [Roadmap]: Phase 21 runs in parallel with Phase 20; its closing wave (CAMP-03 links and ACTP-06 JSON-LD on activity pages) waits for Phase 20's `/work/<slug>`.
+- [Roadmap]: FEED-07 (RSS) sits in Phase 20 so every feed item links to a real activity page.
+- [Requirements]: Future-dated activities are hidden (FEED-03); a "Coming up" block is deferred (FEED-F1).
+- [Requirements]: Delivery-type rows need `opsec_checked` before they publish (SRC-06).
+- [Requirements]: Campaign stats are staff-entered and shown verbatim, never summed from activities (CAMP-02).
+- [Research]: Build fetches fail closed, browser fetches degrade. Markdown renders through `react-markdown` + `remark-gfm` with one shared allowlist; never `rehype-raw` or `dangerouslySetInnerHTML`.
+
+### Pending Todos
+
+- `work-404-router-spike` (high): Cloudflare preview check of nested `work/404.html`, Phase 20 wave 0.
+- `drive-api-erasure-for-retention`, `drive-api-sheets-tracer-first`: v1.2, not this workstream.
+
+### Blockers/Concerns
+
+- Fail-closed side effect: after the Phase 22 merge, while the backend is down no push to `main` deploys, v1.2 and team fixes included. Accepted; the `WORK_ALLOW_STALE_BUILD` escape hatch is not built.
+- Shared files with v1.2: Phase 20 moves the Markdown allowlist out of `src/components/ui/VolunteerClient.tsx`, which v1.2 is still changing on `ZioHimself/volunteer-form`. The nav, sitemap and `public/_redirects` are also touched by both. Expect merge conflicts; rebase onto `main` before the Phase 22 merge.
+- OPSEC/GDPR rules in the content guide need review by the European Resolve privacy owner before the first real post (Phase 18).
+- Takedown latency: drive API cache TTL / `stale-if-error` can delay unpublishing; the maximum delay goes into the runbook (Phase 22).
+- Owner input needed: Run for Ukraine 2026 stats and currency (Phase 21); which event rows migrate and their impact lines (Phase 22).
+
+## Deferred Items
+
+| Category | Item | Status | Deferred At | Milestone |
+|----------|------|--------|-------------|-----------|
+| Phase | Activity images (IMG-01..04) | Deferred | 2026-12-07 | v1.4 |
 
 ## Session Continuity
 
-**Stopped At:** N/A
-**Resume File:** None
+Last session: 2026-12-07
+Stopped at: Roadmap created, ready to plan Phase 18
+Resume file: None
