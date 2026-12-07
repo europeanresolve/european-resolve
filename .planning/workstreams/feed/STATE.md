@@ -5,11 +5,11 @@ milestone_name: Our work
 current_phase: 18
 current_phase_name: Activities and campaigns API
 status: planning
-stopped_at: Phase 18 context gathered
-last_updated: "2026-12-07T03:16:44.043Z"
+stopped_at: Phase 19 context gathered
+last_updated: "2026-12-07T03:32:15.426Z"
 last_activity: 2026-12-07
 last_activity_desc: Roadmap created (5 phases, 35/35 requirements mapped)
-state_head: daca430861875e7cea3ba8e16eb7baff2353e12a
+state_head: 4cec403e7ba7f19bcf6eadabfe2e2835f3e7a966
 progress:
   total_phases: 5
   completed_phases: 0
@@ -88,6 +88,6 @@ Locked decisions: `.planning/notes/work-feed-architecture.md`. Research: `.plann
 
 ## Session Continuity
 
-Last session: 2026-12-07T03:16:44.026Z
-Stopped at: Phase 18 context gathered
-Resume file: .planning/workstreams/feed/phases/18-activities-and-campaigns-api/18-CONTEXT.md
+Last session: 2026-12-07T03:32:15.409Z
+Stopped at: Phase 19 context gathered
+Resume file: .planning/workstreams/feed/phases/19-our-work-feed/19-CONTEXT.md
