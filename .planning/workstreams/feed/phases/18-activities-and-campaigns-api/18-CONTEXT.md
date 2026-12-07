@@ -50,6 +50,12 @@ Requirements: SRC-01 to SRC-10 (`.planning/workstreams/feed/REQUIREMENTS.md`). B
 - **D-15:** The user reviews and approves the guide as part of phase 18 verification. No separate privacy-owner sign-off.
 - **D-16:** The author of a post may fill `opsec_checked` themselves. The backend only checks that it is non-empty for `delivery` rows.
 
+### Cross-phase inputs from Phase 19 (added 2026-12-07, see `../19-our-work-feed/19-CONTEXT.md` D-02 to D-05)
+- **D-17:** The `Activities` tab and `GET /activities` add `tags`, an optional list shown as display-only chips. The list format is Claude's choice: for example comma-separated in one cell, trimmed, empty items dropped.
+- **D-18:** The `Activities` tab adds `media_links`, an optional list of press-coverage URLs. Each must be a plain `http(s)` URL, validated like the source link (SRC-09). Invalid entries are dropped and logged with the row number; the row itself is kept.
+- **D-19:** The `Activities` tab adds `legacy_thumbnail`, an optional URL of an already-public event thumbnail (migrated rows only). The backend accepts it only when the activity date is before a configured launch date (env, e.g. `LEGACY_THUMBNAIL_CUTOFF=YYYY-MM-DD`). Later rows that have one are logged and the field is dropped. The URL must be `http(s)`. The site resizes it at build with `sharp`, as `processEventThumbnails` does today. — **Reversibility:** reversible — removed when v1.4 images ship.
+- **D-20:** All three fields appear in `GET /activities` and `GET /activities/:slug`, and the content guide's column reference covers them, including the rule that `legacy_thumbnail` is for migrated rows only.
+
 ### Claude's Discretion
 - Exact column names for all three tabs and the exact type list (proposed in the guide for the user to review), partners format, campaign status values.
 - Response shapes and field names (follow `GET /positions`: a wrapper object, camelCase, ISO `YYYY-MM-DD` dates or `null`), list sort order, error codes (`activities_unavailable`, `campaigns_unavailable`, etc.).
