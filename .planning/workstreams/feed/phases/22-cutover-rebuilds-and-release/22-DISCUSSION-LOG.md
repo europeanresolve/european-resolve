@@ -67,8 +67,20 @@ First ask: "One .docx body per event (copy description and notes)" was selected,
 
 | Option | Description | Selected |
 |--------|-------------|----------|
-| Static map in code, Claude drafts alt | slug -> { file, alt, credit } in src/data | ✓ |
+| Static map in code, Claude drafts alt | slug -> { file, alt, credit } in src/data | ✓ (superseded) |
 | Empty alt (decorative) | | |
+
+**Reconciliation (same session, after CONTEXT was first committed):** phases 18 and 19, discussed in parallel sessions, had already chosen a `legacy_thumbnail` sheet column with a date cutoff (18 D-19, 19 D-05). Re-asked:
+
+| Option | Description | Selected |
+|--------|-------------|----------|
+| Follow 18/19: legacy_thumbnail column | Prepared rows carry the Drive URL; phase 22 drops the static map | ✓ |
+| Keep phase 22's static map | 18 and 19 would drop legacy_thumbnail | |
+
+| Option | Description | Selected |
+|--------|-------------|----------|
+| Two more sheet columns | legacy_thumbnail_alt and legacy_thumbnail_credit, same cutoff | ✓ |
+| Credit only, empty alt | | |
 
 ---
 

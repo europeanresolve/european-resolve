@@ -6,7 +6,7 @@
 <domain>
 ## Phase Boundary
 
-"Our work" replaces "Events" on production in one merge to `main`. This phase moves the 7 rows from the Apps Script events sheet into the `Activities` tab of `work.xlsx`, adds the `/events` and `/events/` 301s, points the Run for Ukraine hub breadcrumbs at `/work`, deletes the Apps Script events code, adds the nightly and manual rebuild workflow behind the Cloudflare Pages deploy hook, and writes the runbook (CUT-01 to CUT-06). It also keeps the 6 existing event photos on their migrated activities (D-07) and repairs `/r4u/<slug>` (D-12), both decided here.
+"Our work" replaces "Events" on production in one merge to `main`. This phase moves the 7 rows from the Apps Script events sheet into the `Activities` tab of `work.xlsx`, adds the `/events` and `/events/` 301s, points the Run for Ukraine hub breadcrumbs at `/work`, deletes the Apps Script events code, adds the nightly and manual rebuild workflow behind the Cloudflare Pages deploy hook, and writes the runbook (CUT-01 to CUT-06). It also fills the 6 existing event photos into the migrated rows through phase 18/19's `legacy_thumbnail` (D-06 to D-08) and repairs `/r4u/<slug>` (D-12).
 
 Not in this phase: the image pipeline, `photo_cleared` and new photos (v1.4, IMG-01 to IMG-04); moving the hub to `/campaigns` (CAMP-F1); a publish button for editors (FEED-F2).
 
@@ -24,16 +24,21 @@ Not in this phase: the image pipeline, `photo_cleared` and new photos (v1.4, IMG
 - Single merge to `main` at the end of this phase, after rebasing onto `main`.
 
 ### Migrating the 7 events (CUT-02)
-- **D-01:** The plan produces the 7 rows ready to paste into the `Activities` tab (slug, date, title, type mapped onto the fixed list, place, partners from `organizers`, source link, campaign, published). An editor pastes them by hand. No migration script; the backend stays read-only.
+- **D-01:** The plan produces the 7 rows ready to paste into the `Activities` tab (slug, date, title, type mapped onto the fixed list, place, partners from `organizers`, source link, campaign, `tags` and `media_links` per 18 D-17/D-18, `legacy_thumbnail` plus alt and credit per D-06/D-08, published). An editor pastes them by hand. No migration script; the backend stays read-only.
 - **D-02:** Row-only activities: no `.docx` bodies. Every `description` and `notes` cell in the events sheet is empty, so there is no text to carry over. The source link is the row's `announcement_url` (Facebook event or post, press-release Google Doc); a relative URL is made absolute (`/events/2026-run-for-ukraine/` becomes `https://european-resolve.org/events/2026-run-for-ukraine/`), and an empty one stays empty.
 - **D-03:** Claude drafts impact lines only where evidence exists: Run for Ukraine from `eventDetails.postEvent.finalStats`, a street action only where its announcement or press release states an outcome. The rest stay empty. Drafts follow the phase 18 content guide, and the user approves them during phase verification.
 - **D-04:** Run for Ukraine 2026 becomes a `charity run` (or the closest fixed type) activity with campaign `run-for-ukraine-2026`, so it shows in the feed and on the campaign page.
 - **D-05:** "Every past event is reachable" is checked against a frozen list of the 7 event names and dates (row-count diff 7 to 7), not a live call to the Apps Script URL, which is deleted in this phase.
 
-### Event photos (scope addition for already-published photos)
-- **D-06:** The 6 events that have a photo keep it after cutover. The source files are the already-resized, metadata-free JPGs that production serves today at `https://european-resolve.org/events/<date>.jpg` (`public/events/` is gitignored and built at deploy time). They are committed as static files under a slug-keyed path outside `public/events/` (e.g. `public/work/<slug>.jpg`). — **Reversibility:** reversible — delete the files and the map.
-- **D-07:** A photo appears on the `/work` card and at the top of `/work/<slug>`, with its credit. The link preview keeps the site default image (ACTP-02 unchanged; no 1200x630 crops).
-- **D-08:** Photos come from a typed `slug -> { file, alt, credit }` map in `src/data/` (TypeScript with `satisfies`, per project conventions). Credits come from the events sheet's `image_credit`. Claude drafts alt text from each photo; the user approves it at verification. Editors cannot add photos through the sheet, so the v1.4 `photo_cleared` gate is still the only route for new images. This adds an optional image to the phase 19 card and phase 20 page components; it touches no backend or sheet schema.
+### Event photos (reconciled with phases 18 and 19)
+- **D-06:** The 6 events that have a photo keep it through the `legacy_thumbnail` column decided in 18 D-19 and 19 D-05: the backend accepts it only for activities dated before `LEGACY_THUMBNAIL_CUTOFF`, and the site resizes it at build with `sharp` as `processEventThumbnails` does today. The prepared rows (D-01) carry each event's `thumbnail_url` (Drive) as `legacy_thumbnail`. Phase 22 adds no static files and no `src/data` map. (Superseded in this session: an earlier D-06/D-08 chose committed JPGs plus a typed map; dropped to match phases 18 and 19.)
+- **D-07:** A photo appears on the `/work` card (phase 19) and also at the top of `/work/<slug>`, with its credit. The link preview keeps the site default image (ACTP-02 unchanged; no 1200x630 crops). The activity page part is an input to phase 20.
+- **D-08:** Two more columns sit next to `legacy_thumbnail`, under the same date cutoff: `legacy_thumbnail_alt` and `legacy_thumbnail_credit` (credit from the events sheet's `image_credit`). Claude drafts the alt text into the prepared rows from each photo; the user approves it at verification. Both are cross-phase inputs for phase 18 (columns, response fields, content guide) and phase 19/20 (rendering); see "Cross-phase inputs" below.
+
+### Cross-phase inputs (from phase 22)
+- **Phase 18:** add `legacy_thumbnail_alt` and `legacy_thumbnail_credit` to the `Activities` tab and to `GET /activities` / `GET /activities/:slug`, with the same `LEGACY_THUMBNAIL_CUTOFF` rule as `legacy_thumbnail` (dropped and logged on later rows), and document them in the content guide.
+- **Phase 19:** the card renders the legacy thumbnail with its alt text and credit.
+- **Phase 20:** `/work/<slug>` shows the legacy thumbnail at the top with alt text and credit; `og:image` stays the site default.
 
 ### Takedown and rebuild alerts (CUT-05, CUT-06)
 - **D-09:** Urgent takedown: the editor unchecks `published` and tells a maintainer, who runs the rebuild workflow manually. The runbook states: gone from the API and the refreshed feed in about 6 minutes (drive API 5 min cache plus `max-age=60`); pre-built pages gone about 10 minutes after the maintainer acts; worst case the next nightly (about 24 h) if no maintainer is reachable; link previews on social sites need a manual re-scrape.
@@ -64,7 +69,8 @@ Not in this phase: the image pipeline, `photo_cleared` and new photos (v1.4, IMG
 - `.planning/notes/work-feed-architecture.md` — locked decisions: `/work`, hub stays at `/events/2026-run-for-ukraine/`, no splat, fail-closed builds
 
 ### Prior phase decisions
-- `.planning/workstreams/feed/phases/18-activities-and-campaigns-api/18-CONTEXT.md` — `work.xlsx` tabs and columns, fixed type list, `published`, row-only activities (D-07), content guide location (D-13), preview CORS
+- `.planning/workstreams/feed/phases/18-activities-and-campaigns-api/18-CONTEXT.md` — `work.xlsx` tabs and columns, fixed type list, `published`, row-only activities (D-07), content guide location (D-13), preview CORS, `tags` / `media_links` / `legacy_thumbnail` (D-17 to D-20)
+- `.planning/workstreams/feed/phases/19-our-work-feed/19-CONTEXT.md` — card fields (D-02), legacy thumbnails on migrated rows only (D-05), nav "Our work" (Nav.tsx), refresh replaces the list (D-17)
 
 ### Research
 - `.planning/workstreams/feed/research/SUMMARY.md` — Phase 22 section, pitfall 4 (redirect shadowing), takedown latency gap
@@ -87,14 +93,14 @@ Not in this phase: the image pipeline, `photo_cleared` and new photos (v1.4, IMG
 - `.github/workflows/ci.yml` and `backend.yml`: existing workflow style (Node versions, checkout, path filters) for the new rebuild workflow.
 
 ### Established Patterns
-- Static data as typed TypeScript with `satisfies` in `src/data/` (e.g. `members.ts`); no JSON files. The photo map (D-08) follows it.
 - `public/_redirects` comments explain why each rule exists and which lines must never be deleted; the new rules follow that style.
 
 ### Integration Points
 - Delete: `src/app/events/page.tsx` (+ `page.module.css`), `src/components/ui/EventTimeline.tsx`, `EventCard.tsx` (+ CSS), `src/lib/events.ts`, `src/lib/events-server.ts`, `src/__tests__/events.test.ts`, `src/__tests__/events-page.spec.tsx`. Keep `EventHero` and `EventGallery` (used by the hub).
 - `src/app/sitemap.ts` lists hub URLs under `/events/2026-run-for-ukraine`; they stay.
 - Locales `src/locales/{en,fr,nl,de,uk}.ts` and `types.ts`: `nav.events` removed, the phase 19 nav key reused.
-- Activity card (phase 19) and activity page (phase 20) gain an optional photo from the D-08 map.
+- Activity card (phase 19) and activity page (phase 20) render `legacy_thumbnail` with `legacy_thumbnail_alt` and `legacy_thumbnail_credit` (D-06 to D-08).
+- `src/lib/events-server.ts` `processEventThumbnails` is reused by phase 19 for `legacy_thumbnail`; when this phase deletes `events-server.ts`, that resize logic must already live in the `/work` build code.
 - Production today: `/events` returns 200 and `/events/` 308s to `/events`; `/r4u/test` 301s to `/events/2026-run-for-ukraine/fundraise/test`, which returns 404.
 
 </code_context>
