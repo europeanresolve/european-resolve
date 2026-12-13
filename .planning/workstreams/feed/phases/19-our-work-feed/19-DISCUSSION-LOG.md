@@ -6,6 +6,7 @@
 **Date:** 2026-12-07
 **Phase:** 19-our-work-feed
 **Areas discussed:** Card content and look, Feed structure and copy, Homepage teaser, Refresh and takedown
+**Update 2026-12-14 areas discussed:** Card fields and impact, Photos and date tile, Homepage carousel scope, /work rows and categories (source: `19-FEEDBACK-homepage-design-a.md`)
 
 ---
 
@@ -68,3 +69,59 @@ Component split and file names, layout within tokens, fetch timeouts, loader mem
 Tag pages and filtering, year grouping or "show older", a LanguageSwitcher with translated UI strings for `/work`.
 
 Todos matched by keyword (`work-404-router-spike`, `drive-api-sheets-tracer-first`) were recorded as not folded without asking: the first belongs to phase 20 and the second is unrelated.
+
+---
+
+# Update 2026-12-14: homepage design A feedback
+
+## Card fields and impact
+
+| Question | Options | Selected |
+|----------|---------|----------|
+| Impact line on the carousel card | Under title, 2 lines / Not on the carousel / Impact as the headline | Not on the carousel |
+| Campaign updates among the 5 latest | Yes, no tag on carousel / Yes, with a campaign tag / No, exclude updates | Yes, no tag on carousel |
+| Title length | Clamp to 3 lines / No clamp / Clamp on carousel only | Clamp to 3 lines |
+
+**Notes:** The carousel card stays at the four design A fields. Supersedes D-01 and D-02.
+
+---
+
+## Photos and date tile
+
+| Question | Options | Selected |
+|----------|---------|----------|
+| Photo scope in v1.3 | Legacy photos + tile / Photo column for all rows / Tile only | Tile only |
+| Legacy photo work in phases 18 and 22 | Drop from v1.3 / Keep columns, ignore on site / Keep and render on activity page | Drop from v1.3 |
+
+**Notes:** The 6 existing event photos are not used in v1.3. Their columns, the cutoff env var and the resize step move to v1.4 with IMG-01 to IMG-04.
+
+---
+
+## Homepage carousel scope
+
+| Question | Options | Selected |
+|----------|---------|----------|
+| How much of design A phase 19 builds | Carousel section only / Carousel + new hero and nav / Whole frame as drawn | Free text: create a separate phase for the main homepage rework and scope phase 19 to the carousel only |
+| Mobile behaviour | As suggested / Keep arrows too / Stack as a list | As suggested |
+
+**Notes:** The hero, mark, nav restyle, next section and footer move to a new homepage-rework phase, to be added to the roadmap.
+
+---
+
+## /work rows and categories
+
+| Question | Options | Selected |
+|----------|---------|----------|
+| OPSEC gate without a delivery category | Internal column, hidden / Every activity needs it / Gate on Fundraising | Every activity needs it |
+| API fields | Cut from the API / Keep in API, hide on site / Cut from cards, keep for pages | Cut from the API |
+| Filter chips on /work | No chips in v1.3 / Yes, category chips | No chips in v1.3 |
+
+**Notes:** Amends SRC-06 and removes SRC-09. Phase 18 needs a replan.
+
+## Claude's Discretion (update)
+
+- Component names, progress-indicator mechanics, carousel markup details beyond the feedback suggestions.
+
+## Deferred Ideas (update)
+
+- Category filter chips, photos and photo credit (v1.4), impact line on the carousel card, homepage rework (new phase).
