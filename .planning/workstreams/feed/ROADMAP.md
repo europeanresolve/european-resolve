@@ -67,7 +67,15 @@ Plans:
   2. A row published after the preview was built appears on `/work` when the page loads, with no rebuild. If that refresh fails, the pre-built list stays on screen.
   3. A build run with the backend stopped, or with activities or campaigns coming back empty, fails, so the previous deployment stays live.
   4. The homepage shows an "Our work" carousel of the five latest activities (date tile, date, category, title) with an "All activities" link to `/work`, and `/work` is listed in the sitemap.
-**Plans**: TBD
+**Plans**: 1/8 plans executed
+- [x] 19-01-PLAN.md
+- [ ] 19-02-PLAN.md
+- [ ] 19-03-PLAN.md
+- [ ] 19-04-PLAN.md
+- [ ] 19-05-PLAN.md
+- [ ] 19-06-PLAN.md
+- [ ] 19-07-PLAN.md
+- [ ] 19-08-PLAN.md
 **UI hint**: yes
 
 ### Phase 20: Activity pages and fresh-slug router
@@ -116,7 +124,7 @@ Plans:
 | Phase | Milestone | Plans | Status | Completed |
 |-------|-----------|-------|--------|-----------|
 | 18. Activities and campaigns API | v1.3 | 0/TBD | In Progress | - |
-| 19. Our work feed | v1.3 | 0/TBD | Not started | - |
+| 19. Our work feed | v1.3 | 0/TBD | In Progress | - |
 | 20. Activity pages and fresh-slug router | v1.3 | 0/TBD | Not started | - |
 | 21. Campaign pages | v1.3 | 0/TBD | Not started | - |
 | 22. Cutover, rebuilds and release | v1.3 | 0/TBD | Not started | - |

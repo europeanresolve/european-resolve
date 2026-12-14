@@ -22,11 +22,11 @@ Decisions: `.planning/notes/work-feed-architecture.md`. Research: `.planning/wor
 
 ### Feed (`/work`)
 
-- [ ] **FEED-01**: Visitor can browse `/work`: activities newest first, each row showing date tile, date, category, title, and the impact line, summary and campaign name when present
+- [x] **FEED-01**: Visitor can browse `/work`: activities newest first, each row showing date tile, date, category, title, and the impact line, summary and campaign name when present
 - [ ] **FEED-02**: Activities published after the last build appear on `/work` when the page loads, without a rebuild
-- [ ] **FEED-03**: Only activities dated today or earlier are listed
+- [x] **FEED-03**: Only activities dated today or earlier are listed
 - [ ] **FEED-04**: The nav shows "Our work" linking to `/work`, and `/work` is in the sitemap
-- [ ] **FEED-05**: The build fails, leaving the previous deployment live, when activities or campaigns cannot be fetched or come back empty; in the browser a failed refresh keeps the pre-built list
+- [x] **FEED-05**: The build fails, leaving the previous deployment live, when activities or campaigns cannot be fetched or come back empty; in the browser a failed refresh keeps the pre-built list
 - [ ] **FEED-06**: The homepage shows the five latest activities in an "Our work" carousel (date tile, date, category, title) with a link to `/work`
 - [ ] **FEED-07**: An RSS feed of activities is available at `/work/feed.xml`
 
@@ -103,11 +103,11 @@ Deferred, tracked but not in this roadmap.
 | SRC-07 | Phase 18 | Complete |
 | SRC-08 | Phase 18 | Complete |
 | SRC-10 | Phase 18 | Complete |
-| FEED-01 | Phase 19 | Pending |
+| FEED-01 | Phase 19 | Complete |
 | FEED-02 | Phase 19 | Pending |
-| FEED-03 | Phase 19 | Pending |
+| FEED-03 | Phase 19 | Complete |
 | FEED-04 | Phase 19 | Pending |
-| FEED-05 | Phase 19 | Pending |
+| FEED-05 | Phase 19 | Complete |
 | FEED-06 | Phase 19 | Pending |
 | FEED-07 | Phase 20 | Pending |
 | ACTP-01 | Phase 20 | Pending |

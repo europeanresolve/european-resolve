@@ -5,16 +5,16 @@ milestone_name: Our work
 current_phase: 19
 current_phase_name: Our work feed
 status: executing
-stopped_at: Phase 20 context updated (design A feedback)
-last_updated: "2026-12-14T05:22:55.034Z"
+stopped_at: Completed 19-01-PLAN.md
+last_updated: "2026-12-14T08:52:08.714Z"
 last_activity: 2026-12-14
-last_activity_desc: Phase 18 execution started
-state_head: 1b58b2cbb2a192ebcf824cbf7d46beadd677d360
+last_activity_desc: Phase 19 execution started
+state_head: 624571b5b889ef23dc1ecb230abad45b02b2d163
 progress:
   total_phases: 6
   completed_phases: 0
   total_plans: 13
-  completed_plans: 5
+  completed_plans: 6
   percent: 0
 ---
 
@@ -25,14 +25,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-30). Workstream `feed`: requirements in `.planning/workstreams/feed/REQUIREMENTS.md`, roadmap in `.planning/workstreams/feed/ROADMAP.md`.
 
 **Core value:** european-resolve.org is a credible, transparent public face for the organisation: mission, people and work in one place. Links to team pages and assets keep working.
-**Current focus:** Phase 18 — Activities and campaigns API
+**Current focus:** Phase 19 — Our work feed
 
 ## Current Position
 
-Phase: 19 (Our work feed) — READY TO EXECUTE
-Plan: 5 of 5
+Phase: 19 (Our work feed) — EXECUTING
+Plan: 2 of 8
 Status: Ready to execute
-Last activity: 2026-12-14 - Completed quick task 261214-30g: point work content guide and env example at website/work/
+Last activity: 2026-12-14 — Phase 19 execution started
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -59,6 +59,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 18 P03 | 20min | 3 tasks | 9 files |
 | Phase 18 P04 | 20min | 3 tasks | 4 files |
 | Phase 18 P05 | 12min | 3 tasks | 6 files |
+| Phase 19 P01 | 15min | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -79,6 +80,7 @@ Locked decisions: `.planning/notes/work-feed-architecture.md`. Research: `.plann
 - [Phase 18]: Category list (Street action, Fundraising, Opinion, Event) and status list (active, completed) approved by maintainer; guide is the column contract
 - [Phase 18]: 18-03: no start-up guard for WORK_WORKBOOK_PATH; unset gives 503 campaigns_unavailable without a network call
 - [Phase 18]: 18-04: OPSEC rule repeated in activities.ts (not extracted) so 18-03 campaign code stays untouched; no backend filter for future-dated activities (open user decision)
+- [Phase 19]: 19-01: fetchActivities and fetchCampaigns share one private fetchList helper
 
 ### Pending Todos
 
@@ -107,9 +109,9 @@ Locked decisions: `.planning/notes/work-feed-architecture.md`. Research: `.plann
 
 ## Session Continuity
 
-Last session: 2026-12-14T05:17:33.640Z
-Stopped at: Phase 20 context updated (design A feedback)
-Resume file: .planning/workstreams/feed/phases/20-activity-pages-and-fresh-slug-router/20-CONTEXT.md
+Last session: 2026-12-14T08:52:08.652Z
+Stopped at: Completed 19-01-PLAN.md
+Resume file: None
 
 ### Roadmap Evolution
 
