@@ -1,5 +1,13 @@
-import { describe, it, expect, afterEach } from "vitest";
-import { render, cleanup, screen, within } from "@testing-library/react";
+import { describe, it, expect, afterEach, vi } from "vitest";
+import {
+  render,
+  cleanup,
+  screen,
+  within,
+  fireEvent,
+  act,
+} from "@testing-library/react";
+import { renderToString } from "react-dom/server";
 import { ShareLinks, type ShareLabels } from "@/components/ui/ShareLinks";
 import { t } from "@/locales";
 
@@ -107,5 +115,127 @@ describe("ShareLinks tracer", () => {
       if (href.startsWith("mailto:")) continue;
       expect(hosts).toContain(new URL(href).host);
     }
+  });
+});
+
+describe("ShareLinks Copy link", () => {
+  const original = Object.getOwnPropertyDescriptor(navigator, "clipboard");
+  const stubClipboard = (writeText: (s: string) => Promise<void>) =>
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText },
+      configurable: true,
+    });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    if (original) Object.defineProperty(navigator, "clipboard", original);
+    else delete (navigator as unknown as Record<string, unknown>).clipboard;
+  });
+
+  const click = async (button: HTMLElement) => {
+    await act(async () => {
+      fireEvent.click(button);
+    });
+  };
+
+  it("renders five links and no status without the Clipboard API", () => {
+    renderShare();
+    expect(screen.getAllByRole("link")).toHaveLength(5);
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("adds a Copy link button after Email and an empty status when it can copy", () => {
+    stubClipboard(vi.fn().mockResolvedValue(undefined));
+    renderShare();
+    const group = screen.getByRole("group", { name: "Share" });
+    const items = within(group).getAllByRole("listitem");
+    expect(items).toHaveLength(6);
+    expect(
+      within(items[5]).getByRole("button", { name: "Copy link" }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  });
+
+  it("writes the canonical url, shows Link copied, clears after 3000 ms", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    stubClipboard(writeText);
+    renderShare();
+    await click(screen.getByRole("button", { name: "Copy link" }));
+    expect(writeText).toHaveBeenCalledTimes(1);
+    expect(writeText).toHaveBeenCalledWith(URL_);
+    expect(screen.getByRole("status")).toHaveTextContent("Link copied");
+    act(() => {
+      vi.advanceTimersByTime(3000);
+    });
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  });
+
+  it("shows the failure message when the write rejects", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    stubClipboard(vi.fn().mockRejectedValue(new Error("denied")));
+    renderShare();
+    await click(screen.getByRole("button", { name: "Copy link" }));
+    expect(screen.getByRole("status")).toHaveTextContent(
+      "Couldn't copy the link",
+    );
+    act(() => {
+      vi.advanceTimersByTime(3000);
+    });
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  });
+
+  it("keeps focus on the button", async () => {
+    stubClipboard(vi.fn().mockResolvedValue(undefined));
+    renderShare();
+    const button = screen.getByRole("button", { name: "Copy link" });
+    button.focus();
+    await click(button);
+    expect(document.activeElement).toBe(button);
+  });
+
+  it("restarts the 3000 ms window on a second click", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    stubClipboard(vi.fn().mockResolvedValue(undefined));
+    renderShare();
+    const button = screen.getByRole("button", { name: "Copy link" });
+    await click(button);
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    await click(button);
+    act(() => {
+      vi.advanceTimersByTime(2000);
+    });
+    expect(screen.getByRole("status")).toHaveTextContent("Link copied");
+    act(() => {
+      vi.advanceTimersByTime(1000);
+    });
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  });
+
+  it("leaves no pending timer and no warning when unmounted early", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    stubClipboard(vi.fn().mockResolvedValue(undefined));
+    const { unmount } = renderShare();
+    await click(screen.getByRole("button", { name: "Copy link" }));
+    unmount();
+    expect(vi.getTimerCount()).toBe(0);
+    act(() => {
+      vi.advanceTimersByTime(3000);
+    });
+    expect(error).not.toHaveBeenCalled();
+    error.mockRestore();
+  });
+
+  it("renders no Copy link button in the first (server) render", () => {
+    stubClipboard(vi.fn().mockResolvedValue(undefined));
+    const html = renderToString(
+      <ShareLinks title={TITLE} url={URL_} labels={labels} />,
+    );
+    expect(html).not.toContain("<button");
+    expect(html).not.toContain('role="status"');
   });
 });
