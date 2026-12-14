@@ -356,3 +356,94 @@ describe("ActivityCarousel content rules", () => {
     expect(src).not.toContain("matchMedia");
   });
 });
+
+const css = readFileSync(
+  join(process.cwd(), "src/components/ui/ActivityCarousel.module.css"),
+  "utf8",
+);
+
+// Text between the opening brace after `header` and its matching close.
+const blockAfter = (source: string, header: string): string => {
+  const start = source.indexOf(header);
+  if (start === -1) return "";
+  const open = source.indexOf("{", start) + 1;
+  let depth = 1;
+  for (let i = open; i < source.length; i++) {
+    if (source[i] === "{") depth++;
+    if (source[i] === "}" && --depth === 0) return source.slice(open, i);
+  }
+  return "";
+};
+
+describe("ActivityCarousel CSS contract", () => {
+  it("pins the scroll-snap geometry and the end padding", () => {
+    for (const decl of [
+      "container-type: inline-size",
+      "overflow-x: auto",
+      "scroll-snap-type: x mandatory",
+      "scrollbar-width: none",
+      "::-webkit-scrollbar",
+      "scroll-padding-inline-start: var(--inset)",
+      "padding-inline-start: var(--inset)",
+      "padding-inline-end: max(0px, calc(100cqw - var(--card) - var(--inset)))",
+      "--card: min(22rem, 80cqw)",
+      "flex: 0 0 var(--card)",
+      "scroll-snap-align: start",
+    ]) {
+      expect(css, decl).toContain(decl);
+    }
+  });
+
+  it("uses smooth scrolling only under no-preference and no viewport width", () => {
+    const smooth = css.indexOf("scroll-behavior: smooth");
+    expect(smooth).toBeGreaterThan(-1);
+    expect(
+      css.indexOf("prefers-reduced-motion: no-preference"),
+    ).toBeGreaterThan(-1);
+    expect(smooth).toBeGreaterThan(
+      css.indexOf("prefers-reduced-motion: no-preference"),
+    );
+    expect(css.match(/scroll-behavior/g)).toHaveLength(1);
+    expect(css).not.toContain("behavior: auto");
+    expect(css).not.toContain("100vw");
+  });
+
+  it("styles the buttons as 2.75rem circles, hidden below 48rem", () => {
+    const button = blockAfter(css, ".button {");
+    expect(button).toContain("width: 2.75rem");
+    expect(button).toContain("height: 2.75rem");
+    expect(button).toContain("border: 1px solid var(--color-black-20)");
+    expect(blockAfter(css, ".buttons {")).toContain("display: none");
+    expect(css).toMatch(/@media \(min-width: 48rem\)[^{]*\{[^]*\.buttons/);
+    const disabled = blockAfter(css, '.button[aria-disabled="true"]');
+    expect(disabled).toContain("var(--color-black-40)");
+    expect(disabled).toContain("var(--color-black-10)");
+  });
+
+  it("colours the bars amber and black 20", () => {
+    expect(blockAfter(css, ".barCurrent {")).toContain(
+      "background-color: var(--color-amber)",
+    );
+    const bar = blockAfter(css, ".bar {");
+    expect(bar).toContain("background-color: var(--color-black-20)");
+    expect(bar).toContain("width: var(--space-10)");
+    expect(bar).toContain("height: 3px");
+  });
+
+  it("keeps the all-activities hover off link-hover and underlines the heading", () => {
+    expect(blockAfter(css, ".allLink:hover {")).not.toContain(
+      "--color-link-hover",
+    );
+    expect(blockAfter(css, ".heading {")).toContain(
+      "font-size: var(--text-display-m)",
+    );
+    const after = blockAfter(css, ".heading::after {");
+    expect(after).toContain("width: 3.5rem");
+    expect(after).toContain("height: 3px");
+    expect(after).toContain("var(--color-amber)");
+  });
+
+  it("uses no --font-semibold token", () => {
+    expect(css).not.toContain("--font-semibold");
+  });
+});
