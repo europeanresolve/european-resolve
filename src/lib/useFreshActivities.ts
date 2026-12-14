@@ -32,3 +32,9 @@ export function useFreshActivities(
 
   return list;
 }
+
+export function useFreshCampaignNames(
+  initial: Record<string, string>,
+): Record<string, string> {
+  return initial;
+}

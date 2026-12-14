@@ -1,7 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
-import { useFreshActivities } from "@/lib/useFreshActivities";
-import type { Activity } from "@/lib/work";
+import {
+  useFreshActivities,
+  useFreshCampaignNames,
+} from "@/lib/useFreshActivities";
+import { campaignName, type Activity } from "@/lib/work";
 
 function makeActivity(overrides: Partial<Activity> = {}): Activity {
   return {
@@ -228,5 +231,63 @@ describe("useFreshActivities keep rules", () => {
       await new Promise((r) => setTimeout(r, 20));
     });
     expect(Array.isArray(result.current)).toBe(true);
+  });
+});
+
+describe("useFreshCampaignNames", () => {
+  const initial = { r4u: "Run for Ukraine 2026" };
+
+  it("returns initial first and requests /campaigns with no-store", () => {
+    const fn = stubFetch({ campaigns: [] });
+    const { result } = renderHook(() => useFreshCampaignNames(initial));
+    expect(result.current).toBe(initial);
+    const [url, init] = fn.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url.endsWith("/campaigns")).toBe(true);
+    expect(init.cache).toBe("no-store");
+  });
+
+  it("replaces the map whole on a non-empty list", async () => {
+    stubFetch({
+      campaigns: [
+        { slug: "r4u", name: "Run for Ukraine 2026 (final)" },
+        { slug: "vigil", name: "Vigil" },
+      ],
+    });
+    const { result } = renderHook(() => useFreshCampaignNames(initial));
+    await waitFor(() =>
+      expect(result.current).toEqual({
+        r4u: "Run for Ukraine 2026 (final)",
+        vigil: "Vigil",
+      }),
+    );
+  });
+
+  it("keeps the build map on reject, 503, malformed and empty", async () => {
+    const failures = [
+      vi.fn(() => Promise.reject(new TypeError("offline"))),
+      vi.fn(() =>
+        Promise.resolve({ ok: false, status: 503, json: async () => ({}) }),
+      ),
+      stubFetch({ campaigns: "x" }),
+      stubFetch({ campaigns: [] }),
+    ];
+    for (const fn of failures) {
+      vi.stubGlobal("fetch", fn);
+      const { result } = renderHook(() => useFreshCampaignNames(initial));
+      await waitFor(() => expect(fn).toHaveBeenCalled());
+      await act(async () => {
+        await new Promise((r) => setTimeout(r, 20));
+      });
+      expect(result.current).toBe(initial);
+      cleanup();
+    }
+  });
+
+  it("never yields a name for an unknown or prototype slug", async () => {
+    stubFetch({ campaigns: [{ slug: "vigil", name: "Vigil" }] });
+    const { result } = renderHook(() => useFreshCampaignNames(initial));
+    await waitFor(() => expect(result.current).toEqual({ vigil: "Vigil" }));
+    expect(campaignName(result.current, "unknown-slug")).toBeUndefined();
+    expect(campaignName(result.current, "constructor")).toBeUndefined();
   });
 });
