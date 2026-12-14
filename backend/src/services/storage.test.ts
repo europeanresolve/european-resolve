@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createRecord } from "./storage.js";
+import { createRecord, readSheet } from "./storage.js";
 
 const storage = {
   url: "http://drive.internal:8080",
@@ -117,5 +117,34 @@ describe("createRecord", () => {
         email: "olena@example.org",
       }),
     ).rejects.toThrow();
+  });
+});
+describe("readSheet", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const reply = (status: number, body: unknown) =>
+    vi.fn(async () => new Response(JSON.stringify(body), { status }));
+
+  it("returns the items of a complete sheet read", async () => {
+    const fetchMock = reply(200, { items: [{ a: 1 }], nextCursor: null });
+    vi.stubGlobal("fetch", fetchMock);
+
+    expect(await readSheet(storage, "/v1/x.xlsx/Tab")).toEqual([{ a: 1 }]);
+
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("http://drive.internal:8080/v1/x.xlsx/Tab");
+    expect(init.headers).toEqual({ authorization: "Bearer test-key" });
+    expect(init.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it("throws on a non-200 status, a body without items and a paginated sheet", async () => {
+    vi.stubGlobal("fetch", reply(404, {}));
+    await expect(readSheet(storage, "/p")).rejects.toThrow("sheet read returned 404");
+    vi.stubGlobal("fetch", reply(200, { nextCursor: null }));
+    await expect(readSheet(storage, "/p")).rejects.toThrow("sheet read returned no items");
+    vi.stubGlobal("fetch", reply(200, { items: [], nextCursor: "abc" }));
+    await expect(readSheet(storage, "/p")).rejects.toThrow("sheet read is paginated");
   });
 });

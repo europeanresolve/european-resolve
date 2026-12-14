@@ -269,3 +269,106 @@ describe("parseCampaignStats (SRC-04, D-02)", () => {
     ]);
   });
 });
+
+describe("GET /campaigns HTTP surface (SRC-02, SRC-04)", () => {
+  const ORIGIN = "https://european-resolve.org";
+  const reader = (campaigns: unknown[] = CAMPAIGN_ROWS, stats: unknown[] = STAT_ROWS) =>
+    vi.fn(async (tab: string) => (tab === "Campaigns" ? campaigns : stats));
+  const get = (readWorkSheet: ReadWorkSheetMock, headers: Record<string, string> = {}) =>
+    buildApp({ readWorkSheet, allowedOrigins: [ORIGIN] }).inject({
+      method: "GET",
+      url: "/campaigns",
+      headers,
+    });
+  type ReadWorkSheetMock = (tab: string) => Promise<unknown[]>;
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("SRC-02 never exposes hidden columns, drafts or OPSEC-pending campaigns", async () => {
+    const res = await get(reader());
+    const body = JSON.stringify(res.json());
+    for (const secret of [
+      "SECRET-INTERNAL-NOTE",
+      "winter-appeal-draft",
+      "pending-campaign",
+      "Internal notes",
+      "OPSEC",
+      "Published",
+    ]) {
+      expect(body).not.toContain(secret);
+    }
+    const { campaigns } = res.json();
+    expect(campaigns).toHaveLength(1);
+    for (const c of campaigns) {
+      expect(Object.keys(c).sort()).toEqual(["asOf", "beneficiary", "name", "slug", "stats", "status"]);
+      for (const st of c.stats) {
+        expect(Object.keys(st).sort()).toEqual(["label", "unit", "value"]);
+      }
+    }
+  });
+
+  it("SRC-04 answers 503 with no-store when a tab is unreadable or a column is missing", async () => {
+    const failing = [
+      vi.fn(async (tab: string) => {
+        if (tab === "Campaigns") throw new Error("sheet read returned 404");
+        return STAT_ROWS;
+      }),
+      vi.fn(async (tab: string) => {
+        if (tab === "Campaign stats") throw new Error("sheet read returned 500");
+        return CAMPAIGN_ROWS;
+      }),
+      reader(without(CAMPAIGN_ROWS, "Status")),
+    ];
+    for (const readWorkSheet of failing) {
+      const res = await get(readWorkSheet);
+      expect(res.statusCode).toBe(503);
+      expect(res.json()).toEqual({ error: "campaigns_unavailable" });
+      expect(res.headers["cache-control"]).toBe("no-store");
+      expect(String(res.headers.vary)).toMatch(/origin/i);
+    }
+  });
+
+  it("SRC-04 caches a 200 for 60 s and reads only the two campaign tabs", async () => {
+    const readWorkSheet = reader();
+    const res = await get(readWorkSheet);
+    expect(res.statusCode).toBe(200);
+    expect(res.headers["cache-control"]).toBe("public, max-age=60");
+    expect(readWorkSheet.mock.calls.map((c) => c[0]).sort()).toEqual(["Campaign stats", "Campaigns"]);
+  });
+
+  it("SRC-04 reflects an allowed origin, still answers any other origin, and varies on Origin", async () => {
+    const allowed = await get(reader(), { origin: ORIGIN });
+    expect(allowed.headers["access-control-allow-origin"]).toBe(ORIGIN);
+    expect(String(allowed.headers.vary)).toMatch(/origin/i);
+    const evil = await get(reader(), { origin: "https://evil.example" });
+    expect(evil.statusCode).toBe(200);
+    expect(evil.headers["access-control-allow-origin"]).toBeUndefined();
+    expect((await get(reader())).statusCode).toBe(200);
+  });
+
+  it("SRC-04 empty: no campaigns gives an empty list and a campaign without stats gives []", async () => {
+    const empty = await get(reader([], []));
+    expect(empty.statusCode).toBe(200);
+    expect(empty.json()).toEqual({ campaigns: [] });
+    const noStats = await get(reader(CAMPAIGN_ROWS, []));
+    expect(noStats.json().campaigns[0].stats).toEqual([]);
+  });
+
+  it("SRC-04 unset WORK_WORKBOOK_PATH answers 503 without a network call", async () => {
+    vi.stubEnv("WORK_WORKBOOK_PATH", "");
+    vi.resetModules();
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const { buildApp: freshBuildApp } = await import("./app.js");
+    const app = freshBuildApp();
+
+    const res = await app.inject({ method: "GET", url: "/campaigns" });
+    expect(res.statusCode).toBe(503);
+    expect(res.json()).toEqual({ error: "campaigns_unavailable" });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect((await app.inject({ method: "GET", url: "/health" })).statusCode).toBe(200);
+  });
+});
