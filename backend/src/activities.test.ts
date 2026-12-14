@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { buildApp } from "./app.js";
 import { ACTIVITY_CATEGORIES, parseActivities } from "./activities.js";
 import {
   ACTIVITY_ROWS,
@@ -267,5 +268,123 @@ describe("parseActivities publish gates (SRC-02, SRC-05, SRC-06, SRC-07)", () =>
     const extra = parse(ACTIVITY_ROWS.map((r) => ({ ...r, "Brand new column": "SECRET-NEW-COLUMN" })));
     expect(extra.out).toEqual(out);
     expect(JSON.stringify(extra.out)).not.toContain("SECRET-NEW-COLUMN");
+  });
+});
+
+describe("GET /activities HTTP surface (SRC-01, SRC-02)", () => {
+  const ORIGIN = "https://european-resolve.org";
+  const reader = (activities: unknown[] = ACTIVITY_ROWS, campaigns: unknown[] = CAMPAIGN_ROWS) =>
+    vi.fn(async (tab: string) => (tab === "Activities" ? activities : campaigns));
+  const get = (readWorkSheet: (tab: string) => Promise<unknown[]>, headers: Record<string, string> = {}) =>
+    buildApp({ readWorkSheet, allowedOrigins: [ORIGIN] }).inject({
+      method: "GET",
+      url: "/activities",
+      headers,
+    });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("SRC-01 sorts newest first and keeps sheet order for equal dates", async () => {
+    const res = await get(
+      reader([
+        row({ Slug: "a", Date: "2026-10-01" }),
+        row({ Slug: "b", Date: "2026-11-20" }),
+        row({ Slug: "c", Date: "2026-10-01" }),
+      ]),
+    );
+    expect(res.json().activities.map((a: { slug: string }) => a.slug)).toEqual(["b", "a", "c"]);
+  });
+
+  it("SRC-02 never exposes internal columns, drafts or held-back activities", async () => {
+    const res = await get(reader());
+    const body = JSON.stringify(res.json());
+    for (const secret of [
+      ...ACTIVITY_SECRET_MARKERS,
+      "draft-activity",
+      "pending-opsec",
+      "winter-appeal-talk",
+    ]) {
+      expect(body).not.toContain(secret);
+    }
+    expect(body.toLowerCase()).not.toContain("published");
+    expect(body.toLowerCase()).not.toContain("opsec");
+    const { activities } = res.json();
+    expect(activities).toHaveLength(2);
+    for (const a of activities) {
+      expect(Object.keys(a).sort()).toEqual([
+        "campaign", "category", "date", "impact", "slug", "summary", "title",
+      ]);
+    }
+    expect(activities[0]).toEqual({
+      slug: "brussels-roundtable",
+      title: "Roundtable on energy resilience",
+      date: "2026-11-20",
+      category: "Event",
+      impact: "40 policy makers briefed",
+      summary: "A closed briefing for 40 policy makers on keeping Ukrainian cities powered.",
+      campaign: RUN,
+    });
+  });
+
+  it("SRC-01 answers 503 with no-store when a tab is unreadable or a column is missing", async () => {
+    const failing = [
+      vi.fn(async (tab: string) => {
+        if (tab === "Activities") throw new Error("sheet read returned 404");
+        return CAMPAIGN_ROWS;
+      }),
+      vi.fn(async (tab: string) => {
+        if (tab === "Campaigns") throw new Error("sheet read returned 500");
+        return ACTIVITY_ROWS;
+      }),
+      reader(without(ACTIVITY_ROWS, "OPSEC checked")),
+      reader(ACTIVITY_ROWS, without(CAMPAIGN_ROWS, "Status")),
+    ];
+    for (const readWorkSheet of failing) {
+      const res = await get(readWorkSheet);
+      expect(res.statusCode).toBe(503);
+      expect(res.json()).toEqual({ error: "activities_unavailable" });
+      expect(res.headers["cache-control"]).toBe("no-store");
+      expect(String(res.headers.vary)).toMatch(/origin/i);
+    }
+  });
+
+  it("SRC-01 caches a 200 for 60 s and reads only the Activities and Campaigns tabs", async () => {
+    const readWorkSheet = reader();
+    const res = await get(readWorkSheet);
+    expect(res.statusCode).toBe(200);
+    expect(res.headers["cache-control"]).toBe("public, max-age=60");
+    expect(readWorkSheet.mock.calls.map((c) => c[0]).sort()).toEqual(["Activities", "Campaigns"]);
+  });
+
+  it("SRC-01 reflects an allowed origin, still answers any other origin, and varies on Origin", async () => {
+    const allowed = await get(reader(), { origin: ORIGIN });
+    expect(allowed.headers["access-control-allow-origin"]).toBe(ORIGIN);
+    expect(String(allowed.headers.vary)).toMatch(/origin/i);
+    const evil = await get(reader(), { origin: "https://evil.example" });
+    expect(evil.statusCode).toBe(200);
+    expect(evil.headers["access-control-allow-origin"]).toBeUndefined();
+  });
+
+  it("SRC-01 empty: an empty Activities tab gives an empty list", async () => {
+    const res = await get(reader([], []));
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ activities: [] });
+  });
+
+  it("SRC-01 unset WORK_WORKBOOK_PATH answers 503 without a network call", async () => {
+    vi.stubEnv("WORK_WORKBOOK_PATH", "");
+    vi.resetModules();
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    const { buildApp: freshBuildApp } = await import("./app.js");
+    const app = freshBuildApp();
+
+    const res = await app.inject({ method: "GET", url: "/activities" });
+    expect(res.statusCode).toBe(503);
+    expect(res.json()).toEqual({ error: "activities_unavailable" });
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });
