@@ -1,21 +1,13 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { CAMPAIGN_ROWS, type SheetRow } from "./fixtures/work.js";
+import { ACTIVITY_CATEGORIES, parseActivities } from "./activities.js";
+import {
+  ACTIVITY_ROWS,
+  ACTIVITY_SECRET_MARKERS,
+  CAMPAIGN_ROWS,
+  type SheetRow,
+} from "./fixtures/work.js";
 
 const WORKBOOK = "/v1/content/work/work.xlsx";
-
-const ROUNDTABLE_ROW: SheetRow = {
-  Slug: "brussels-roundtable",
-  Date: "2026-11-20",
-  Title: "Roundtable on energy resilience",
-  Category: "event",
-  Impact: "40 policy makers briefed",
-  Summary: "A closed briefing for 40 policy makers on keeping Ukrainian cities powered.",
-  Campaign: "run-for-ukraine-2026",
-  Place: "Brussels",
-  "Our role": "Co-organiser",
-  Published: true,
-  "OPSEC checked": "SO",
-};
 
 describe("GET /activities (SRC-01)", () => {
   afterEach(() => {
@@ -36,7 +28,7 @@ describe("GET /activities (SRC-01)", () => {
       );
     const fetchMock = vi.fn(async (url: string) => {
       if (url === `http://drive.internal:8080${WORKBOOK}/Activities`) {
-        return sheet("Activities", [ROUNDTABLE_ROW]);
+        return sheet("Activities", [ACTIVITY_ROWS[0]]);
       }
       if (url === `http://drive.internal:8080${WORKBOOK}/Campaigns`) {
         return sheet("Campaigns", [CAMPAIGN_ROWS[0]]);
@@ -70,5 +62,210 @@ describe("GET /activities (SRC-01)", () => {
       expect(call[0]).not.toContain("Campaign%20stats");
       expect(call[1].headers).toEqual({ authorization: "Bearer test-key" });
     }
+  });
+});
+
+const RUN = "run-for-ukraine-2026";
+const published = new Set([RUN]);
+const row = (over: SheetRow = {}): SheetRow => ({ ...ACTIVITY_ROWS[1], ...over });
+const without = (rows: SheetRow[], key: string): SheetRow[] =>
+  rows.map((r) => Object.fromEntries(Object.entries(r).filter(([k]) => k !== key)));
+const parse = (rows: SheetRow[]) => {
+  const warn = vi.fn();
+  const out = parseActivities(rows, published, { warn });
+  return { out, warn };
+};
+const warnings = (warn: ReturnType<typeof vi.fn>): string[] =>
+  warn.mock.calls.map((c) => String(c[0]));
+
+describe("parseActivities publish gates (SRC-02, SRC-05, SRC-06, SRC-07)", () => {
+  it("SRC-02 skips drafts silently, even with a bad slug or no OPSEC initials; serves yes and TRUE", () => {
+    for (const p of [false, null, "no", 1]) {
+      const { out, warn } = parse([
+        row({ Published: p, Slug: "Bad Slug", "OPSEC checked": null }),
+      ]);
+      expect(out).toEqual([]);
+      expect(warn).not.toHaveBeenCalled();
+    }
+    for (const p of ["yes", " TRUE "]) {
+      expect(parse([row({ Published: p })]).out).toHaveLength(1);
+    }
+  });
+
+  it.each(ACTIVITY_CATEGORIES)(
+    "SRC-06 holds back a published %s without OPSEC initials, serves it with initials",
+    (category) => {
+      for (const opsec of [null, "", "   ", true]) {
+        const { out, warn } = parse([row({ Category: category, "OPSEC checked": opsec })]);
+        expect(out).toEqual([]);
+        expect(warnings(warn)).toEqual(["activities row 2 skipped: not OPSEC-checked"]);
+      }
+      expect(parse([row({ Category: category, "OPSEC checked": "SO" })]).out).toHaveLength(1);
+    },
+  );
+
+  it("SRC-06 runs the gate before every other check", () => {
+    const { warn } = parse([row({ Slug: "Bad Slug", "OPSEC checked": null })]);
+    expect(warnings(warn)).toEqual(["activities row 2 skipped: not OPSEC-checked"]);
+  });
+
+  it("SRC-06 a held-back row does not claim its slug", () => {
+    const { out, warn } = parse([
+      row({ Slug: "x", "OPSEC checked": null }),
+      row({ Slug: "x" }),
+    ]);
+    expect(out.map((a) => a.slug)).toEqual(["x"]);
+    expect(warnings(warn)).toEqual(["activities row 2 skipped: not OPSEC-checked"]);
+  });
+
+  it("SRC-01 a missing required column throws, a missing optional column gives null", () => {
+    for (const name of ["Slug", "Date", "Title", "Category", "Published", "OPSEC checked"]) {
+      expect(() => parse(without([row()], name))).toThrow(
+        `activities sheet missing column ${name.toLowerCase()}`,
+      );
+    }
+    for (const name of ["Impact", "Summary", "Campaign"]) {
+      const { out } = parse(without([row({ Impact: "i", Summary: "s" })], name));
+      expect(out).toHaveLength(1);
+      expect(out[0]![name.toLowerCase() as "impact"]).toBeNull();
+    }
+  });
+
+  it("SRC-05 slugs: bad ones are skipped and logged, boundary ones are served", () => {
+    for (const [slug, reason] of [
+      ["Bad Slug", "invalid slug"],
+      ["404", "reserved slug"],
+      [null, "missing slug"],
+      ["-a", "invalid slug"],
+      ["a-", "invalid slug"],
+      ["a--b", "invalid slug"],
+      ["A", "invalid slug"],
+      ["a b", "invalid slug"],
+      ["забіг-2026", "invalid slug"],
+      ["Run-2026", "invalid slug"],
+    ] as const) {
+      const { out, warn } = parse([row({ Slug: slug })]);
+      expect(out).toEqual([]);
+      expect(warnings(warn)).toEqual([`activities row 2 skipped: ${reason}`]);
+    }
+    expect(
+      parse(["a", "4040", "404-recap"].map((Slug) => row({ Slug }))).out.map((a) => a.slug),
+    ).toEqual(["a", "4040", "404-recap"]);
+  });
+
+  it("SRC-05 a duplicate slug keeps the first row", () => {
+    const { out, warn } = parse([row({ Title: "first" }), row({ Title: "second" })]);
+    expect(out.map((a) => a.title)).toEqual(["first"]);
+    expect(warnings(warn)).toEqual(["activities row 3 skipped: duplicate slug"]);
+  });
+
+  it("SRC-05 a missing title is skipped and logged", () => {
+    const { out, warn } = parse([row({ Title: null })]);
+    expect(out).toEqual([]);
+    expect(warnings(warn)).toEqual(["activities row 2 skipped: missing title"]);
+  });
+
+  it("SRC-07 keeps the typed date of a datetime cell and skips non-dates", () => {
+    for (const d of ["2026-03-01", "2026-03-01T23:30:00.000Z", "2026-03-01T00:30:00.000Z"]) {
+      expect(parse([row({ Date: d })]).out[0]!.date).toBe("2026-03-01");
+    }
+    for (const [d, reason] of [
+      ["01/03/2026", "invalid date"],
+      ["2026-02-30", "invalid date"],
+      [null, "missing date"],
+    ] as const) {
+      const { out, warn } = parse([row({ Date: d })]);
+      expect(out).toEqual([]);
+      expect(warnings(warn)).toEqual([`activities row 2 skipped: ${reason}`]);
+    }
+  });
+
+  it("D-22 matches the category ignoring case and spaces and returns the canonical spelling", () => {
+    for (const [raw, canonical] of [
+      ["Street action", "Street action"],
+      ["street action", "Street action"],
+      [" STREET   ACTION ", "Street action"],
+      ["fundraising", "Fundraising"],
+      ["OPINION", "Opinion"],
+      [" event ", "Event"],
+    ]) {
+      expect(parse([row({ Category: raw })]).out[0]!.category).toBe(canonical);
+    }
+    for (const raw of ["Roundtable", "Fundraiser", "Campaign update", "street-action", "", null, 3]) {
+      const { out, warn } = parse([row({ Category: raw })]);
+      expect(out).toEqual([]);
+      expect(warnings(warn)).toEqual(["activities row 2 skipped: unknown category"]);
+    }
+  });
+
+  it("D-05 keeps a published campaign slug, skips drafts, pending, unknown and mis-cased ones", () => {
+    expect(parse([row({ Campaign: RUN })]).out[0]!.campaign).toBe(RUN);
+    expect(parse([row({ Campaign: null })]).out[0]!.campaign).toBeNull();
+    for (const c of ["winter-appeal-draft", "pending-campaign", "no-such-campaign", "Run-For-Ukraine-2026"]) {
+      const { out, warn } = parse([row({ Campaign: c })]);
+      expect(out).toEqual([]);
+      expect(warnings(warn)).toEqual([
+        "activities row 2 skipped: unknown or unpublished campaign",
+      ]);
+    }
+  });
+
+  it("SRC-01 impact and summary are trimmed text, kept as typed, never Markdown-converted", () => {
+    const md = "**Bold** and [a link](https://x.org)";
+    const a = parse([row({ Impact: "  12 stations  ", Summary: md })]).out[0]!;
+    expect(a.impact).toBe("12 stations");
+    expect(a.summary).toBe(md);
+    const b = parse([row({ Impact: "   ", Summary: "" })]).out[0]!;
+    expect(b.impact).toBeNull();
+    expect(b.summary).toBeNull();
+    expect(parse([row({ Summary: "line one\nline two" })]).out[0]!.summary).toBe(
+      "line one\nline two",
+    );
+    expect(parse([row({ Summary: "Не змінюй цей текст" })]).out[0]!.summary).toBe(
+      "Не змінюй цей текст",
+    );
+    for (const [over, reason] of [
+      [{ Impact: 5 }, "invalid impact type"],
+      [{ Summary: 5 }, "invalid summary type"],
+    ] as const) {
+      const { out, warn } = parse([row(over)]);
+      expect(out).toEqual([]);
+      expect(warnings(warn)).toEqual([`activities row 2 skipped: ${reason}`]);
+    }
+  });
+
+  it("SRC-05 row numbers equal the spreadsheet row, warnings carry no cell text", () => {
+    const blank = Object.fromEntries(Object.keys(row()).map((k) => [k, null]));
+    const { out, warn } = parse([
+      row({ Slug: "a" }),
+      blank,
+      row({ Slug: "b" }),
+      row({ Slug: "Bad Slug", Title: "Secret title" }),
+    ]);
+    expect(out).toHaveLength(2);
+    expect(warnings(warn)).toEqual(["activities row 5 skipped: invalid slug"]);
+    expect(warnings(warn).join("")).not.toMatch(/Bad Slug|Secret title/);
+  });
+
+  it("SRC-01 empty input gives an empty list; Cyrillic title survives", () => {
+    expect(parse([]).out).toEqual([]);
+    expect(parse([row()]).out[0]!.title).toBe("Передача зарядних станцій");
+  });
+
+  it("SRC-02 D-24 allow-list: seven keys, no secret marker, an unknown new column changes nothing", () => {
+    const { out } = parse(ACTIVITY_ROWS);
+    expect(out.map((a) => a.slug)).toEqual(["brussels-roundtable", "kharkiv-stations-handover"]);
+    for (const a of out) {
+      expect(Object.keys(a).sort()).toEqual([
+        "campaign", "category", "date", "impact", "slug", "summary", "title",
+      ]);
+    }
+    const body = JSON.stringify(out);
+    for (const marker of ACTIVITY_SECRET_MARKERS) {
+      expect(body).not.toContain(marker);
+    }
+    const extra = parse(ACTIVITY_ROWS.map((r) => ({ ...r, "Brand new column": "SECRET-NEW-COLUMN" })));
+    expect(extra.out).toEqual(out);
+    expect(JSON.stringify(extra.out)).not.toContain("SECRET-NEW-COLUMN");
   });
 });
