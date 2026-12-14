@@ -110,3 +110,31 @@ export function dateParts(
   );
   return { day: p.day, month: p.month, year: p.year };
 }
+
+export function fetchCampaigns(
+  _init: RequestInit = {},
+): Promise<Campaign[] | null> {
+  return Promise.resolve(null);
+}
+
+export function campaignNames(_list: Campaign[]): Record<string, string> {
+  return {};
+}
+
+export function campaignName(
+  _names: Record<string, string>,
+  _slug: string | null,
+): string | undefined {
+  return undefined;
+}
+
+export function fillTemplate(
+  template: string,
+  _values: Record<string, string | number>,
+): string {
+  return template;
+}
+
+export function activityHref(_slug: string): string {
+  return "";
+}

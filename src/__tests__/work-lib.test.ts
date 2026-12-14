@@ -1,7 +1,13 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
 import {
+  activityHref,
   brusselsToday,
+  campaignName,
+  campaignNames,
   dateParts,
+  fetchActivities,
+  fetchCampaigns,
+  fillTemplate,
   formatActivityDate,
   visibleActivities,
   type Activity,
@@ -127,5 +133,124 @@ describe("visibleActivities", () => {
       { ...one, date: 20261201 } as unknown as Activity,
     ];
     expect(visibleActivities(bad, "2026-12-14")).toEqual([]);
+  });
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
+
+function stubFetch(spec: {
+  ok?: boolean;
+  status?: number;
+  json?: () => Promise<unknown>;
+  reject?: Error;
+}) {
+  const fn = vi.fn(async (_url: string, _init?: RequestInit) => {
+    if (spec.reject) throw spec.reject;
+    return {
+      ok: spec.ok ?? true,
+      status: spec.status ?? 200,
+      json: spec.json ?? (async () => ({})),
+    } as Response;
+  });
+  vi.stubGlobal("fetch", fn);
+  return fn;
+}
+
+describe.each([
+  ["fetchActivities", fetchActivities, "activities", "/activities"],
+  ["fetchCampaigns", fetchCampaigns, "campaigns", "/campaigns"],
+] as const)("%s", (_name, fetcher, key, path) => {
+  it("requests the backend path", async () => {
+    const fn = stubFetch({ json: async () => ({ [key]: [] }) });
+    await fetcher();
+    expect(fn.mock.calls[0][0]).toBe(`https://api.european-resolve.org${path}`);
+  });
+
+  it("returns the array, rows untouched", async () => {
+    const rows = [{ slug: "a", extra: 1 }];
+    stubFetch({ json: async () => ({ [key]: rows }) });
+    expect(await fetcher()).toEqual(rows);
+  });
+
+  it.each([
+    ["a network error", { reject: new TypeError("down") }],
+    ["a 503", { ok: false, status: 503 }],
+    ["unparseable JSON", { json: async () => Promise.reject(new SyntaxError()) }],
+    ["a null body", { json: async () => null }],
+    ["a missing key", { json: async () => ({}) }],
+    ["a non-array value", { json: async () => ({ [key]: "x" }) }],
+  ])("returns null for %s", async (_label, spec) => {
+    stubFetch(spec);
+    expect(await fetcher()).toBeNull();
+  });
+
+  it("resolves null after 10 s when the request hangs", async () => {
+    vi.useFakeTimers();
+    const fn = vi.fn(
+      (_url: string, init?: RequestInit) =>
+        new Promise<Response>((_resolve, reject) => {
+          init?.signal?.addEventListener("abort", () =>
+            reject(new DOMException("aborted", "AbortError")),
+          );
+        }),
+    );
+    vi.stubGlobal("fetch", fn);
+    const result = fetcher();
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(await result).toBeNull();
+    expect(fn.mock.calls[0][1]?.signal).toBeInstanceOf(AbortSignal);
+  });
+});
+
+describe("campaignNames and campaignName", () => {
+  const names = campaignNames([
+    { slug: "r4u", name: "Run for Ukraine 2026", status: "active" } as never,
+  ]);
+
+  it("maps slug to name and ignores other keys", () => {
+    expect(names).toEqual({ r4u: "Run for Ukraine 2026" });
+  });
+
+  it("looks up a known slug", () => {
+    expect(campaignName(names, "r4u")).toBe("Run for Ukraine 2026");
+  });
+
+  it.each([null, "unknown", "constructor", "toString", "__proto__"])(
+    "returns undefined for %s",
+    (slug) => {
+      expect(campaignName(names, slug)).toBeUndefined();
+    },
+  );
+});
+
+describe("fillTemplate", () => {
+  it("fills placeholders", () => {
+    expect(fillTemplate("{current} / {total}", { current: 3, total: 5 })).toBe(
+      "3 / 5",
+    );
+  });
+
+  it("keeps dollar sequences in values exactly as typed", () => {
+    expect(fillTemplate("Campaign: {name}", { name: "A $& B $$ $1" })).toBe(
+      "Campaign: A $& B $$ $1",
+    );
+  });
+
+  it("leaves a placeholder with no value as written", () => {
+    expect(fillTemplate("{a} {b}", { a: "x" })).toBe("x {b}");
+  });
+});
+
+describe("activityHref", () => {
+  it.each([
+    ["stand-with-oleshky", "/work/stand-with-oleshky"],
+    ["a b", "/work/a%20b"],
+    ["javascript:alert(1)", "/work/javascript%3Aalert(1)"],
+    ["a/../b?x=1#y", "/work/a%2F..%2Fb%3Fx%3D1%23y"],
+  ])("%s -> %s", (slug, href) => {
+    expect(activityHref(slug)).toBe(href);
   });
 });

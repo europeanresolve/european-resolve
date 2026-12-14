@@ -2,7 +2,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-import { loadActivitiesOrThrow } from "@/lib/work-build";
+import { loadActivitiesOrThrow, loadCampaignsOrThrow } from "@/lib/work-build";
 import type { Activity } from "@/lib/work";
 
 function makeActivity(overrides: Partial<Activity> = {}): Activity {
@@ -97,5 +97,45 @@ describe("loadActivitiesOrThrow", () => {
     expect(fn.mock.calls[0][0]).toBe(
       "https://api.european-resolve.org/activities",
     );
+  });
+});
+
+describe("loadCampaignsOrThrow", () => {
+  it("resolves a non-empty list", async () => {
+    const list = [{ slug: "r4u", name: "Run for Ukraine 2026" }];
+    const fn = respond({ campaigns: list });
+    await expect(loadCampaignsOrThrow()).resolves.toEqual(list);
+    expect(fn.mock.calls[0][0]).toBe("https://api.european-resolve.org/campaigns");
+  });
+
+  it("throws on a network error", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new TypeError("fetch failed");
+      }),
+    );
+    await expect(loadCampaignsOrThrow()).rejects.toThrow(/Refusing to build/);
+  });
+
+  it("throws on a 503", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({ ok: false, status: 503, json: async () => ({}) })),
+    );
+    await expect(loadCampaignsOrThrow()).rejects.toThrow(/Refusing to build/);
+  });
+
+  it.each([[{}], [{ campaigns: "x" }], [null]])(
+    "throws on a malformed body %j",
+    async (body) => {
+      respond(body);
+      await expect(loadCampaignsOrThrow()).rejects.toThrow(/Refusing to build/);
+    },
+  );
+
+  it("throws on an empty campaigns list", async () => {
+    respond({ campaigns: [] });
+    await expect(loadCampaignsOrThrow()).rejects.toThrow(/Refusing to build/);
   });
 });

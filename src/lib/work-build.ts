@@ -2,8 +2,10 @@ import "server-only";
 import {
   brusselsToday,
   fetchActivities,
+  fetchCampaigns,
   visibleActivities,
   type Activity,
+  type Campaign,
 } from "@/lib/work";
 
 // Build-only: unlike events-server.ts these never degrade to an empty list.
@@ -22,4 +24,8 @@ export async function loadActivitiesOrThrow(): Promise<Activity[]> {
     );
   }
   return visible;
+}
+
+export async function loadCampaignsOrThrow(): Promise<Campaign[]> {
+  return [];
 }
