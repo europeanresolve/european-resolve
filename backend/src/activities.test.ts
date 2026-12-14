@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { buildApp } from "./app.js";
-import { ACTIVITY_CATEGORIES, parseActivities } from "./activities.js";
+import { ACTIVITY_CATEGORIES, parseActivities, stripImages } from "./activities.js";
 import {
   ACTIVITY_ROWS,
   ACTIVITY_SECRET_MARKERS,
@@ -386,5 +386,103 @@ describe("GET /activities HTTP surface (SRC-01, SRC-02)", () => {
     expect(res.statusCode).toBe(503);
     expect(res.json()).toEqual({ error: "activities_unavailable" });
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+});
+
+const DOCS = "/v1/content/work/activities";
+const SEVEN_PLUS_BODY = [
+  "body", "campaign", "category", "date", "impact", "slug", "summary", "title",
+];
+
+describe("GET /activities/:slug (SRC-03)", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("SRC-03 tracer: serves an activity with its body read through the drive API", async () => {
+    vi.stubEnv("STORAGE_API_URL", "http://drive.internal:8080");
+    vi.stubEnv("STORAGE_API_KEY", "test-key");
+    vi.stubEnv("WORK_WORKBOOK_PATH", WORKBOOK);
+    vi.stubEnv("WORK_ACTIVITY_DOCS_PATH", DOCS);
+    vi.resetModules();
+
+    const sheet = (name: string, items: unknown[]) =>
+      new Response(
+        JSON.stringify({ name, rowCount: items.length + 1, items, nextCursor: null }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    const docUrl = `http://drive.internal:8080${DOCS}/brussels-roundtable.docx`;
+    const fetchMock = vi.fn(async (url: string) => {
+      if (url === `http://drive.internal:8080${WORKBOOK}/Activities`) {
+        return sheet("Activities", [ACTIVITY_ROWS[0]]);
+      }
+      if (url === `http://drive.internal:8080${WORKBOOK}/Campaigns`) {
+        return sheet("Campaigns", [CAMPAIGN_ROWS[0]]);
+      }
+      if (url === docUrl) {
+        return new Response(
+          JSON.stringify({
+            name: "brussels-roundtable.docx",
+            markdown: `Intro\n\n![Station handed over](${DOCS}/brussels-roundtable.docx/images/1.png)\n\nAfter`,
+          }),
+          { status: 200, headers: { "content-type": "application/json" } },
+        );
+      }
+      return new Response("{}", { status: 404 });
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const { buildApp: freshBuildApp } = await import("./app.js");
+    const app = freshBuildApp();
+
+    const res = await app.inject({ method: "GET", url: "/activities/brussels-roundtable" });
+
+    expect(res.statusCode).toBe(200);
+    const { activity } = res.json();
+    expect(activity).toEqual({
+      slug: "brussels-roundtable",
+      title: "Roundtable on energy resilience",
+      date: "2026-11-20",
+      category: "Event",
+      impact: "40 policy makers briefed",
+      summary: "A closed briefing for 40 policy makers on keeping Ukrainian cities powered.",
+      campaign: "run-for-ukraine-2026",
+      body: "Intro\n\nStation handed over\n\nAfter",
+    });
+    expect(Object.keys(activity).sort()).toEqual(SEVEN_PLUS_BODY);
+    const docCall = fetchMock.mock.calls.find((c) => c[0] === docUrl) as unknown as [
+      string,
+      RequestInit,
+    ];
+    expect((docCall[1].headers as Record<string, string>).authorization).toBe("Bearer test-key");
+    expect(docCall[1].signal).toBeInstanceOf(AbortSignal);
+  });
+});
+
+describe("stripImages (SRC-03, D-09)", () => {
+  it.each([
+    [
+      "Before\n\n![Station handed over](/v1/content/x.docx/images/1.png)\n\nAfter",
+      "Before\n\nStation handed over\n\nAfter",
+    ],
+    ["![](/v1/c/a.docx/images/2.jpg)", ""],
+    [
+      "![A picture\n\nDescription automatically generated](/v1/c/a.docx/images/3.png)",
+      "A picture Description automatically generated",
+    ],
+    ["![a]b](/v1/c/a.docx/images/4.png) tail", "a]b tail"],
+    [
+      "Donate![here](https://x.org) then ![img](/v1/c/a.docx/images/5.png)",
+      "Donate![here](https://x.org) then img",
+    ],
+    [
+      "[![logo](/v1/c/a.docx/images/6.png)](https://partner.org)",
+      "[logo](https://partner.org)",
+    ],
+    ["Literal !\\[x\\]\\(y\\) stays", "Literal !\\[x\\]\\(y\\) stays"],
+    ["![Передача станції](/v1/c/a.docx/images/7.png)", "Передача станції"],
+  ])("SRC-03 stripImages(%j) gives %j", (input, expected) => {
+    expect(stripImages(input)).toBe(expected);
   });
 });
