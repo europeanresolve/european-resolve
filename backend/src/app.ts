@@ -1,5 +1,6 @@
 import Fastify, { type FastifyError } from "fastify";
 import { makeOriginCheck } from "./allowedOriginCors.js";
+import { registerActivities } from "./activities.js";
 import { registerCampaigns, type ReadWorkSheet } from "./campaigns.js";
 import { config } from "./config.js";
 import { registerPositions, type ReadPositions } from "./positions.js";
@@ -81,6 +82,7 @@ export const buildApp = (opts: {
       );
     });
   registerCampaigns(app, readWorkSheet, isAllowedOrigin);
+  registerActivities(app, { readWorkSheet }, isAllowedOrigin);
 
   registerVolunteer(
     app,
