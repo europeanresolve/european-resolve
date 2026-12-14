@@ -840,6 +840,45 @@ describe("allowed origins (D-20)", () => {
     await app.close();
   });
 
+  it("SRC-10 preflight from a preview origin", async () => {
+    const app = buildApp({
+      readPositions: vi.fn().mockResolvedValue(listedRows),
+      previewOriginSuffix: "european-resolve.pages.dev",
+    });
+    const res = await app.inject({
+      method: "OPTIONS",
+      url: "/volunteer-applications",
+      headers: {
+        origin: PREVIEW,
+        "access-control-request-method": "POST",
+        "access-control-request-headers": "content-type",
+      },
+    });
+
+    expect(res.statusCode).toBe(204);
+    expect(res.headers["access-control-allow-origin"]).toBe(PREVIEW);
+
+    await app.close();
+  });
+
+  it("SRC-10 POST from a lookalike pages.dev origin", async () => {
+    const store = vi.fn().mockResolvedValue("rec-1");
+    const app = buildApp({
+      storeVolunteer: store,
+      readPositions: vi.fn().mockResolvedValue(listedRows),
+      previewOriginSuffix: "european-resolve.pages.dev",
+    });
+    const res = await post(app, valid, {
+      origin: "https://evil-european-resolve.pages.dev",
+    });
+
+    expect(res.statusCode).toBe(403);
+    expect(res.json()).toEqual({ error: "origin_not_allowed" });
+    expect(store).not.toHaveBeenCalled();
+
+    await app.close();
+  });
+
   it("the default app refuses the preview origin", async () => {
     const { app, readPositions } = setup();
     const res = await post(app, valid, { origin: PREVIEW });
