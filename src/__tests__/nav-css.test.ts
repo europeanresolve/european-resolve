@@ -34,6 +34,13 @@ const navCssProblems = (css: string): string[] => {
     if (!blockAfter(media, ".links {").includes("gap: 1rem")) {
       problems.push("media .links lacks gap: 1rem");
     }
+    if (
+      !blockAfter(media, ".nav {").includes("padding-inline: var(--space-4)")
+    ) {
+      problems.push(
+        "media .nav lacks padding-inline: var(--space-4) (nav padding of 1.5rem wraps the wordmark at 320px)",
+      );
+    }
     if (!blockAfter(media, ".wordmark {").includes("font-size: 1rem;")) {
       problems.push(
         "media .wordmark lacks font-size: 1rem (1.125rem measured 90.6px tall at 320px)",
@@ -73,5 +80,16 @@ ${MEDIA}
   .wordmark { font-size: 1.125rem; }
 }`;
     expect(navCssProblems(wide).join("\n")).toContain("font-size: 1rem");
+  });
+
+  it("flags a media block without the nav padding", () => {
+    const noPadding = `.wordmark { font-size: 1.25rem; }
+.links { gap: 2rem; }
+.links a { white-space: nowrap; }
+${MEDIA}
+  .links { gap: 1rem; }
+  .wordmark { font-size: 1rem; }
+}`;
+    expect(navCssProblems(noPadding).join("\n")).toContain("nav padding");
   });
 });
