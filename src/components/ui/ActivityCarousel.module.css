@@ -1,2 +1,19 @@
 .section {
+  background-color: var(--color-background);
+}
+
+.track {
+  position: relative;
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.item {
+  flex: 0 0 22rem;
+  scroll-snap-align: start;
+  margin: 0;
 }
