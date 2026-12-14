@@ -114,7 +114,7 @@ describe("ActivityBody safety matrix", () => {
 
   it("keeps block order and column order", () => {
     const { container } = renderBody(MIXED);
-    const blocks = [...container.children].map((el) =>
+    const blocks = [...container.firstElementChild!.children].map((el) =>
       el.tagName.toLowerCase(),
     );
     expect(blocks).toEqual(["p", "h3", "ul", "blockquote", "div", "hr"]);
@@ -214,5 +214,41 @@ describe("ActivityBody source guards", () => {
   it("has no rehype-raw dependency", () => {
     const pkg = readFileSync(path.join(process.cwd(), "package.json"), "utf8");
     expect(pkg).not.toContain(["rehype", "raw"].join("-"));
+  });
+});
+
+describe("ActivityBody CSS contract", () => {
+  const css = readFileSync(
+    path.join(process.cwd(), "src/components/ui/ActivityBody.module.css"),
+    "utf8",
+  );
+
+  it.each([
+    "overflow-wrap: break-word",
+    "var(--leading-relaxed)",
+    "margin-block-start: var(--space-8)",
+    "padding-inline-start: var(--space-6)",
+    "border-inline-start: 3px solid var(--color-black-20)",
+    "overflow-x: auto",
+    "outline: var(--focus-ring)",
+    "border-collapse: collapse",
+    "min-width: 100%",
+    "var(--text-h3)",
+    "var(--text-lg)",
+  ])("contains %s", (needle) => {
+    expect(css).toContain(needle);
+  });
+
+  it("never uses the link hover colour or a block-display table", () => {
+    expect(css).not.toContain("--color-link-hover");
+    expect(css).not.toMatch(/table[^{]*\{[^}]*display:\s*block/);
+  });
+
+  it("wraps output in the body class and keeps the table region class", () => {
+    const { container } = renderBody(MIXED);
+    expect(container.firstElementChild?.className).toMatch(/body/);
+    expect(container.querySelector('[role="region"]')?.className).toMatch(
+      /tableRegion/,
+    );
   });
 });
