@@ -1,0 +1,85 @@
+.row {
+  position: relative;
+  display: grid;
+  gap: var(--space-4);
+}
+
+@media (min-width: 48rem) {
+  .row {
+    grid-template-columns: 20rem 1fr;
+    column-gap: var(--space-8);
+    align-items: start;
+  }
+}
+
+/* Clamp lives on the heading only: the link's ::after is positioned against
+   the row, so the heading's overflow never clips it. */
+.title {
+  margin: var(--space-2) 0 0;
+  font-family: var(--font-serif);
+  font-size: var(--text-h3);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+  color: var(--color-text-primary);
+  overflow-wrap: break-word;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+.title a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-underline-offset: 2px;
+  transition: text-decoration-color var(--duration-fast) var(--easing-default);
+}
+
+.title a:hover {
+  text-decoration-color: currentColor;
+}
+
+.title a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.row:has(a:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+  border-radius: var(--radius-md);
+}
+
+.title a:focus-visible {
+  outline: none;
+}
+
+.impact {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-base);
+  font-weight: 600;
+  line-height: var(--leading-normal);
+  color: var(--color-text-primary);
+}
+
+.summary {
+  margin: var(--space-2) 0 0;
+  line-height: var(--leading-normal);
+  color: var(--color-black-80);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+/* UI-SPEC Meta style: 13px, medium, Black 80 for contrast */
+.campaign {
+  margin: var(--space-3) 0 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-black-80);
+}
