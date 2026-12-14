@@ -222,8 +222,13 @@ export const registerActivities = (
         const activity = parseActivities(activityRows, published, request.log).find(
           (a) => a.slug === request.params.slug,
         );
+        // A draft, a held-back activity and an unknown slug are indistinguishable, and the
+        // parameter is only compared with parsed slugs, never put into a path (D-06, D-25).
         if (!activity) {
-          return reply.callNotFound();
+          return reply
+            .header("cache-control", "no-store")
+            .code(404)
+            .send({ error: "not_found" });
         }
         const markdown = await deps.readActivityBody(activity.slug);
         if (markdown === null) {
