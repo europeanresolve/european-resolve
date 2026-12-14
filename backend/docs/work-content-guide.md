@@ -15,8 +15,8 @@ These rules come first because breaking them takes the whole feed down.
 
 ## Where things live
 
-- One workbook, `work/work.xlsx`, with four tabs: `Activities`, `Campaigns`, `Campaign stats` and `Guide`.
-- Body documents live in the folder `work/activities`, one Word file per activity, named `<slug>.docx` (for example `charging-stations-handover.docx`).
+- One workbook, `website/work/work.xlsx`, with four tabs: `Activities`, `Campaigns`, `Campaign stats` and `Guide`.
+- Body documents live in the folder `website/work/activities`, one Word file per activity, named `<slug>.docx` (for example `charging-stations-handover.docx`).
 - The backend never reads the `Guide` tab. It is only there so you can find this guide.
 
 What the public can see of an activity is exactly this list, and nothing else:
@@ -31,7 +31,7 @@ Every other column is internal only (see "Internal only columns" below).
 1. Add a row to the `Activities` tab.
 2. Choose a slug (see "Slugs").
 3. Fill Date, Title and Category. Add Impact, Summary and Campaign if you have them.
-4. Optional: put a Word document named `<slug>.docx` in the `work/activities` folder.
+4. Optional: put a Word document named `<slug>.docx` in the `website/work/activities` folder.
 5. Fill `OPSEC checked` with the initials of the person who checked the row against the OPSEC rules below. You may check your own row.
 6. Tick `Published`.
 
@@ -187,7 +187,7 @@ These rules apply to every row of the Activities and Campaigns tabs, whatever th
 
 - **Everything is unavailable at once.** Check row 1 of every tab for a full stop, and check the tab names. This is the usual cause.
 - **One row is missing.** A maintainer can find a log line that names the row number and the reason. Usual causes: `OPSEC checked` is empty, Category is outside the list, the Campaign is not published or not OPSEC-checked, the slug is not valid, or the date was typed as text.
-- **A body is missing.** Check that the file name in `work/activities` equals the slug, with the ending `.docx`.
+- **A body is missing.** Check that the file name in `website/work/activities` equals the slug, with the ending `.docx`.
 - **A figure is missing.** Check that Value is a plain number cell and that the Campaign slug is published.
 
 ## Guide tab text
