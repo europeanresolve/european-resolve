@@ -4,6 +4,7 @@ vi.mock("server-only", () => ({}));
 
 import { GET } from "@/app/work/feed.xml/route";
 import { t } from "@/locales";
+import { buildRss, escapeXml } from "@/lib/work-rss";
 import type { Activity } from "@/lib/work";
 
 const BASE = "https://european-resolve.org";
@@ -126,5 +127,74 @@ describe("GET /work/feed.xml", () => {
     await expect(GET()).rejects.toThrow(/Refusing/);
     respond({ activities: [] });
     await expect(GET()).rejects.toThrow(/Refusing/);
+  });
+});
+
+function items(xml: string): Element[] {
+  return Array.from(parse(xml).getElementsByTagName("item"));
+}
+
+describe("escapeXml", () => {
+  it("escapes the five XML characters", () => {
+    expect(escapeXml(`& < > " '`)).toBe("&amp; &lt; &gt; &quot; &apos;");
+  });
+
+  it("strips forbidden control characters and keeps the rest", () => {
+    const bad = "\u0000\u0008\u000B\u000C\u001F\uFFFE\uFFFF";
+    expect(escapeXml(`a${bad}b`)).toBe("ab");
+    expect(escapeXml("\t\n\rЖиття 🇺🇦")).toBe("\t\n\rЖиття 🇺🇦");
+  });
+});
+
+describe("buildRss hardening", () => {
+  it("keeps hostile sheet text from adding an element", () => {
+    const xml = buildRss([
+      makeActivity({
+        title: `A & B <b>"q"</b>`,
+        summary: "]]></description><item><title>x</title></item>",
+      }),
+      makeActivity({ slug: "z", summary: "bad\u0000\u000Bchar" }),
+    ]);
+    const list = items(xml);
+    expect(list).toHaveLength(2);
+    expect(childText(list[0], "title")).toBe(`A & B <b>"q"</b>`);
+  });
+
+  it("falls back impact, then summary, then title", () => {
+    const d = (o: Partial<Activity>) =>
+      childText(items(buildRss([makeActivity(o)]))[0], "description");
+    expect(d({ impact: "  ", summary: "S" })).toBe("S");
+    expect(d({ impact: null, summary: "  " })).toBe("Title");
+    expect(d({ impact: "I", summary: "S" })).toBe("I");
+  });
+
+  it("emits exactly five child elements and leaks no other field", () => {
+    const row = {
+      ...makeActivity(),
+      body: "SECRET-BODY",
+      place: "SECRET-PLACE",
+      partners: "SECRET-PARTNERS",
+      sourceUrl: "SECRET-URL",
+    } as Activity;
+    const xml = buildRss([row]);
+    expect(
+      Array.from(items(xml)[0].children).map((c) => c.tagName),
+    ).toEqual(["title", "link", "guid", "pubDate", "description"]);
+    expect(xml).not.toMatch(/SECRET/);
+  });
+
+  it("formats pubDate from the calendar day", () => {
+    const pd = (date: string) =>
+      childText(items(buildRss([makeActivity({ date })]))[0], "pubDate");
+    expect(pd("2026-01-01")).toBe("Thu, 01 Jan 2026 12:00:00 GMT");
+    expect(pd("2026-03-08")).toMatch(/^Sun, 08 Mar/);
+  });
+
+  it("keeps backend order for equal dates", () => {
+    const xml = buildRss([
+      makeActivity({ slug: "x", title: "X", date: "2026-05-05" }),
+      makeActivity({ slug: "y", title: "Y", date: "2026-05-05" }),
+    ]);
+    expect(items(xml).map((i) => childText(i, "title"))).toEqual(["X", "Y"]);
   });
 });
