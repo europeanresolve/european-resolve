@@ -2,8 +2,12 @@ import { t } from "@/locales";
 import { BASE_URL } from "@/lib/seo";
 import { activityHref, type Activity } from "@/lib/work";
 
+// XML 1.0 forbids these; a stray one in sheet text would invalidate the feed.
+const FORBIDDEN = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g;
+
 export function escapeXml(text: string): string {
   return text
+    .replace(FORBIDDEN, "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
@@ -22,7 +26,9 @@ function buildItem(a: Activity): string {
     `<link>${link}</link>`,
     `<guid isPermaLink="true">${link}</guid>`,
     `<pubDate>${escapeXml(pubDate(a.date))}</pubDate>`,
-    `<description>${escapeXml(a.impact || a.summary || a.title)}</description>`,
+    `<description>${escapeXml(
+      a.impact?.trim() || a.summary?.trim() || a.title.trim(),
+    )}</description>`,
     "</item>",
   ].join("");
 }
