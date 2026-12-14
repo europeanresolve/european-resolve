@@ -1,0 +1,38 @@
+/* #main paints --color-surface (white); /work wants Paper across the width. */
+.page {
+  background-color: var(--color-background);
+}
+
+/* 7rem top padding is the UI-SPEC /work exception to the spacing scale. */
+.work {
+  max-width: var(--max-width-content);
+  margin-inline: auto;
+  padding: 7rem var(--space-6) var(--space-16);
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--text-display-m);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  color: var(--color-text-primary);
+}
+
+.heading::after {
+  content: "";
+  display: block;
+  width: 3.5rem;
+  height: 3px;
+  margin-top: var(--space-3);
+  background-color: var(--color-amber);
+}
+
+.intro {
+  margin: var(--space-4) 0 var(--space-8);
+  max-width: var(--max-width-prose);
+  font-size: var(--text-base);
+  line-height: var(--leading-normal);
+  color: var(--color-text-primary);
+  text-wrap: pretty;
+}

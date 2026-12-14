@@ -28,7 +28,9 @@ const down: Answer = { ok: false, status: 503, body: {} };
 
 function stubBackend({
   activities,
-  campaigns = ok({ campaigns: [{ slug: "r4u", name: "Run for Ukraine 2026" }] }),
+  campaigns = ok({
+    campaigns: [{ slug: "r4u", name: "Run for Ukraine 2026" }],
+  }),
 }: {
   activities: Answer;
   campaigns?: Answer;
@@ -168,7 +170,10 @@ describe("WorkPage fails closed", () => {
   const good = feed(makeActivity());
 
   it.each([
-    ["fetch rejects", { activities: "reject" as Answer, campaigns: "reject" as Answer }],
+    [
+      "fetch rejects",
+      { activities: "reject" as Answer, campaigns: "reject" as Answer },
+    ],
     ["activities answer 503", { activities: down }],
     ["activities body is {}", { activities: ok({}) }],
     ["campaigns answer 503", { activities: good, campaigns: down }],
