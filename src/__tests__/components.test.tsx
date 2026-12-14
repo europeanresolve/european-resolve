@@ -93,9 +93,17 @@ describe("Nav", () => {
     expect(screen.queryByText("Team")).toBeNull();
   });
 
-  it("renders Events link", () => {
+  it("renders Our work link", () => {
     render(<Nav />);
-    expect(screen.getByText("Events")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Our work" })).toHaveAttribute(
+      "href",
+      "/work",
+    );
+    expect(screen.getByRole("link", { name: "About us" })).toHaveAttribute(
+      "href",
+      "/about",
+    );
+    expect(screen.queryByText("Events")).toBeNull();
   });
 });
 
