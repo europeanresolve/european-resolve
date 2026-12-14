@@ -78,3 +78,13 @@ export function visibleActivities(
     .filter((a) => typeof a.date === "string" && a.date <= today)
     .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
 }
+
+export function formatActivityDate(date: string): string {
+  return date;
+}
+
+export function dateParts(
+  _date: string,
+): { day: string; month: string; year: string } | null {
+  return null;
+}
