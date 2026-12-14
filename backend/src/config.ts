@@ -26,6 +26,7 @@ export const config = Object.freeze({
     apiKey: process.env.STORAGE_API_KEY ?? "",
     positionsPath: process.env.POSITIONS_SHEET_PATH ?? "",
     workWorkbookPath: process.env.WORK_WORKBOOK_PATH ?? "",
+    workActivityDocsPath: process.env.WORK_ACTIVITY_DOCS_PATH ?? "",
   },
   // IP/CIDR list of hops in front of the app; Fastify 5.12 treats a number as trust-nothing and true trusts the forged leftmost XFF entry.
   http: {
