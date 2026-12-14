@@ -56,6 +56,10 @@
 
 /* Header must stay at most 65px tall so the 4.0625rem clearance of profile and event pages holds. */
 @media (max-width: 22.5rem) {
+  .nav {
+    padding-inline: var(--space-4);
+  }
+
   .links {
     gap: 1rem;
   }
