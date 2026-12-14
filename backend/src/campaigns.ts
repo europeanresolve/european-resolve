@@ -1,5 +1,5 @@
 import type { FastifyBaseLogger, FastifyInstance } from "fastify";
-import { type OriginCheck } from "./allowedOriginCors.js";
+import { applyAllowedOriginCors, type OriginCheck } from "./allowedOriginCors.js";
 import {
   assertColumns,
   buildHeaderMap,
@@ -197,21 +197,40 @@ export const parseCampaignStats = (
 export const registerCampaigns = (
   app: FastifyInstance,
   readWorkSheet: ReadWorkSheet,
-  _isAllowedOrigin: OriginCheck,
+  isAllowedOrigin: OriginCheck,
 ): void => {
-  app.get("/campaigns", async (request) => {
-    const [campaignRows, statRows] = await Promise.all([
-      readWorkSheet("Campaigns"),
-      readWorkSheet("Campaign stats"),
-    ]);
-    const parsed = parseCampaigns(campaignRows, request.log);
-    const stats = parseCampaignStats(
-      statRows,
-      new Set(parsed.map((c) => c.slug)),
-      request.log,
-    );
-    return {
-      campaigns: parsed.map((c) => ({ ...c, stats: stats.get(c.slug) ?? [] })),
-    };
-  });
+  app.get(
+    "/campaigns",
+    {
+      // GET never 403s on origin (P15 D-17): a disallowed origin just gets no ACAO.
+      onRequest: async (request, reply) => {
+        applyAllowedOriginCors(request, reply, isAllowedOrigin, "reflect-if-allowed");
+      },
+    },
+    async (request, reply) => {
+      try {
+        const [campaignRows, statRows] = await Promise.all([
+          readWorkSheet("Campaigns"),
+          readWorkSheet("Campaign stats"),
+        ]);
+        const parsed = parseCampaigns(campaignRows, request.log);
+        const stats = parseCampaignStats(
+          statRows,
+          new Set(parsed.map((c) => c.slug)),
+          request.log,
+        );
+        const campaigns = parsed.map((c) => ({ ...c, stats: stats.get(c.slug) ?? [] }));
+        return reply
+          .header("cache-control", "public, max-age=60")
+          .send({ campaigns });
+      } catch (err) {
+        // P14 D-11: the body carries no storage detail; the error goes to the log only.
+        request.log.error({ err }, "campaigns read failed");
+        return reply
+          .header("cache-control", "no-store")
+          .code(503)
+          .send({ error: "campaigns_unavailable" });
+      }
+    },
+  );
 };
