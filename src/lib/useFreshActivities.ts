@@ -2,7 +2,9 @@
 import { useEffect, useState } from "react";
 import {
   brusselsToday,
+  campaignNames,
   fetchActivities,
+  fetchCampaigns,
   visibleActivities,
   type Activity,
 } from "./work";
@@ -33,8 +35,24 @@ export function useFreshActivities(
   return list;
 }
 
+// Same shape as useFreshActivities: replace whole, keep the build map on
+// null or empty. Read only through campaignName(), so a missing slug shows no
+// campaign line.
 export function useFreshCampaignNames(
   initial: Record<string, string>,
 ): Record<string, string> {
-  return initial;
+  const [names, setNames] = useState(initial);
+
+  useEffect(() => {
+    let live = true;
+    fetchCampaigns({ cache: "no-store" }).then((fresh) => {
+      if (!live || !fresh || fresh.length === 0) return;
+      setNames(campaignNames(fresh));
+    });
+    return () => {
+      live = false;
+    };
+  }, []);
+
+  return names;
 }
