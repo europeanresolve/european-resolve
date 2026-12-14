@@ -3,9 +3,9 @@ phase: "19"
 slug: "our-work-feed"
 # status lifecycle: draft (seeded by plan-phase) → validated (set by validate-phase §6)
 # audit-milestone §5.5 distinguishes NOT-VALIDATED (draft) from PARTIAL (validated + nyquist_compliant: false) (#2117)
-status: draft
-nyquist_compliant: false
-wave_0_complete: false
+status: validated
+nyquist_compliant: true
+wave_0_complete: true
 created: "2026-12-07"
 refreshed: "2026-12-14"
 ---
@@ -44,25 +44,25 @@ Task IDs are `<plan>-T<n>`. Every automated command targets a test file that the
 
 | Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
 |---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
-| 19-01-T1 | 19-01 | 1 | FEED-05, FEED-03, FEED-01 | T-19-01, T-19-02 | `loadActivitiesOrThrow` resolves visible rows newest first; throws "Refusing to build" on network error, 503, malformed envelope; throws "empty feed" on `[]` or all-future | unit (tracer) | `npx vitest run src/__tests__/work-build.test.ts` | ❌ W0 | ⬜ pending |
-| 19-01-T2 | 19-01 | 1 | FEED-01, FEED-03 | T-19-02 | Date text and tile parts identical in three host timezones; long month only; Brussels boundary; stable newest-first sort; today visible, tomorrow hidden | unit | `npx vitest run src/__tests__/work-lib.test.ts` and `TZ=Pacific/Kiritimati npx vitest run src/__tests__/work-lib.test.ts` and `TZ=America/Los_Angeles npx vitest run src/__tests__/work-lib.test.ts` | ❌ W0 | ⬜ pending |
-| 19-01-T3 | 19-01 | 1 | FEED-05, FEED-01 | T-19-03, T-19-05, T-19-09 | Fetchers return null on every failure and after 10 s; campaign name lookup never returns a slug or function; `activityHref` stays a path under /work/; `fillTemplate` keeps `$` sequences; campaigns loader throws on empty | unit | `npx vitest run src/__tests__/work-lib.test.ts src/__tests__/work-build.test.ts` | ❌ W0 | ⬜ pending |
-| 19-02-T1 | 19-02 | 1 | FEED-04, D-11 | T-19-06 | Nav link "Our work" to /work, no "Events"; nine `work.*` keys verbatim, no em dash, other locales fall back to English | unit (tracer) | `npx vitest run src/__tests__/work-copy.test.ts src/__tests__/components.test.tsx` | work-copy ❌ W0, components exists (edit) | ⬜ pending |
-| 19-02-T2 | 19-02 | 1 | FEED-04 | — | `.nav` padding-inline pinned inside the 22.5rem media block; existing nav pins still hold | unit (CSS source) | `npx vitest run src/__tests__/nav-css.test.ts` | exists (edit) | ⬜ pending |
-| 19-02-T3 | 19-02 | 1 | FEED-04 | T-19-07 | `/work` once in `sitemap()`, 8 unique URLs, still synchronous | unit | `npx vitest run src/__tests__/profile.test.tsx src/__tests__/volunteer-copy.test.ts` | exists (edit) | ⬜ pending |
-| 19-03-T1 | 19-03 | 2 | FEED-06, FEED-01 | T-19-08, T-19-23, T-19-10 | Card: four fields, one `<time>`, tile `aria-hidden`, link name = full title; markup payload stays text; extra wire keys never reach the DOM; source and CSS contract pins | component | `npx vitest run src/__tests__/work-cards.test.tsx` | ❌ W0 | ⬜ pending |
-| 19-03-T2 | 19-03 | 2 | FEED-01 | T-19-08, T-19-10 | Row: impact, summary, campaign line only when present, no empty element; plain text; two-column CSS pins | component | `npx vitest run src/__tests__/work-cards.test.tsx` | extends W0 file | ⬜ pending |
-| 19-04-T1 | 19-04 | 2 | FEED-02 | T-19-11 | First render is `initial`; non-empty refresh replaces (new appears, removed disappears) | hook (tracer) | `npx vitest run src/__tests__/work-refresh.test.tsx` | ❌ W0 | ⬜ pending |
-| 19-04-T2 | 19-04 | 2 | FEED-03, FEED-05, FEED-02 | T-19-12, T-19-13 | Failure, empty and all-future refresh keep the list; Brussels boundary on refresh; limit after filter; stable order; unmount safe | hook | `npx vitest run src/__tests__/work-refresh.test.tsx` and `TZ=Pacific/Kiritimati npx vitest run src/__tests__/work-refresh.test.tsx` | extends W0 file | ⬜ pending |
-| 19-04-T3 | 19-04 | 2 | FEED-02 | — | Campaign map refreshes whole, keeps build map on failure or empty | hook | `npx vitest run src/__tests__/work-refresh.test.tsx` | extends W0 file | ⬜ pending |
-| 19-05-T1 | 19-05 | 3 | FEED-01, FEED-03, FEED-05 | T-19-01, T-19-15, T-19-16 | `/work` renders h1 and newest-first rows; no slug as campaign name; intro paragraph (work.listIntro) under the h1, no chips or switcher; metadata description equals the intro; page rejects on every bad backend response | component (tracer) | `npx vitest run src/__tests__/work-page.test.tsx` | ❌ W0 | ⬜ pending |
-| 19-05-T2 | 19-05 | 3 | FEED-02, FEED-03, FEED-05 | T-19-11, T-19-13, T-19-15 | List refresh replaces and keeps by the rules; no loading, error or empty state; rows keyed by slug; campaign refresh | component | `npx vitest run src/__tests__/work-list.test.tsx src/__tests__/work-page.test.tsx` | ❌ W0 | ⬜ pending |
-| 19-06-T1 | 19-06 | 3 | FEED-06 | — | Snap math; carousel renders five cards, `1 / 5`, scroll updates counter, Next calls `scrollTo({ left })` once | unit + component (tracer) | `npx vitest run src/__tests__/work-carousel-math.test.ts src/__tests__/work-carousel.test.tsx` | ❌ W0 | ⬜ pending |
-| 19-06-T2 | 19-06 | 3 | FEED-06, FEED-02, FEED-03 | T-19-17 | `aria-disabled` at both ends and ignored clicks; N = 1 and 0; focus calls `scrollIntoView`; refresh slice and clamp; aria semantics | component | `npx vitest run src/__tests__/work-carousel.test.tsx` | extends W0 file | ⬜ pending |
-| 19-06-T3 | 19-06 | 3 | FEED-06 | T-19-18 | CSS contract: end padding, snap, `cqw`, reduced motion only under no-preference, buttons hidden under 48rem, link hover colour | unit (CSS source) | `npx vitest run src/__tests__/work-carousel.test.tsx src/__tests__/work-carousel-math.test.ts` | extends W0 file | ⬜ pending |
-| 19-07-T1 | 19-07 | 4 | FEED-06, FEED-05, FEED-02, FEED-03 | T-19-19, T-19-20 | Home keeps its hero, adds the carousel with five cards and `/work` link, rejects on bad backend responses; about and copy-sweep tests migrated to `await Home()` | component | `npx vitest run src/__tests__/work-home.test.tsx src/__tests__/about.test.tsx src/__tests__/copy-sweep.test.tsx` and `npm test` | work-home ❌ W0, about and copy-sweep exist (edit) | ⬜ pending |
-| 19-08-T1 | 19-08 | 5 | FEED-05 | T-19-21, T-19-22 | Real `next build` against a dead backend exits non-zero with "Refusing to build" | build smoke (tracer) | `node scripts/work-build-smoke.mjs fail` | ❌ W0 | ⬜ pending |
-| 19-08-T2 | 19-08 | 5 | FEED-05, FEED-01, FEED-04, FEED-06 | T-19-21, T-19-22 | Real build against a fixture backend writes `out/work.html` (seven rows newest first, campaign line, no future row), `out/index.html` (five card links, `/work` link) and a sitemap with `/work` | build smoke | `node scripts/work-build-smoke.mjs pass` | extends W0 file | ⬜ pending |
+| 19-01-T1 | 19-01 | 1 | FEED-05, FEED-03, FEED-01 | T-19-01, T-19-02 | `loadActivitiesOrThrow` resolves visible rows newest first; throws "Refusing to build" on network error, 503, malformed envelope; throws "empty feed" on `[]` or all-future | unit (tracer) | `npx vitest run src/__tests__/work-build.test.ts` | exists | ✅ green |
+| 19-01-T2 | 19-01 | 1 | FEED-01, FEED-03 | T-19-02 | Date text and tile parts identical in three host timezones; long month only; Brussels boundary; stable newest-first sort; today visible, tomorrow hidden | unit | `npx vitest run src/__tests__/work-lib.test.ts` and `TZ=Pacific/Kiritimati npx vitest run src/__tests__/work-lib.test.ts` and `TZ=America/Los_Angeles npx vitest run src/__tests__/work-lib.test.ts` | exists | ✅ green |
+| 19-01-T3 | 19-01 | 1 | FEED-05, FEED-01 | T-19-03, T-19-05, T-19-09 | Fetchers return null on every failure and after 10 s; campaign name lookup never returns a slug or function; `activityHref` stays a path under /work/; `fillTemplate` keeps `$` sequences; campaigns loader throws on empty | unit | `npx vitest run src/__tests__/work-lib.test.ts src/__tests__/work-build.test.ts` | exists | ✅ green |
+| 19-02-T1 | 19-02 | 1 | FEED-04, D-11 | T-19-06 | Nav link "Our work" to /work, no "Events"; nine `work.*` keys verbatim, no em dash, other locales fall back to English | unit (tracer) | `npx vitest run src/__tests__/work-copy.test.ts src/__tests__/components.test.tsx` | work-copy exists, components exists (edit) | ✅ green |
+| 19-02-T2 | 19-02 | 1 | FEED-04 | — | `.nav` padding-inline pinned inside the 22.5rem media block; existing nav pins still hold | unit (CSS source) | `npx vitest run src/__tests__/nav-css.test.ts` | exists (edit) | ✅ green |
+| 19-02-T3 | 19-02 | 1 | FEED-04 | T-19-07 | `/work` once in `sitemap()`, 8 unique URLs, still synchronous | unit | `npx vitest run src/__tests__/profile.test.tsx src/__tests__/volunteer-copy.test.ts` | exists (edit) | ✅ green |
+| 19-03-T1 | 19-03 | 2 | FEED-06, FEED-01 | T-19-08, T-19-23, T-19-10 | Card: four fields, one `<time>`, tile `aria-hidden`, link name = full title; markup payload stays text; extra wire keys never reach the DOM; source and CSS contract pins | component | `npx vitest run src/__tests__/work-cards.test.tsx` | exists | ✅ green |
+| 19-03-T2 | 19-03 | 2 | FEED-01 | T-19-08, T-19-10 | Row: impact, summary, campaign line only when present, no empty element; plain text; two-column CSS pins | component | `npx vitest run src/__tests__/work-cards.test.tsx` | exists | ✅ green |
+| 19-04-T1 | 19-04 | 2 | FEED-02 | T-19-11 | First render is `initial`; non-empty refresh replaces (new appears, removed disappears) | hook (tracer) | `npx vitest run src/__tests__/work-refresh.test.tsx` | exists | ✅ green |
+| 19-04-T2 | 19-04 | 2 | FEED-03, FEED-05, FEED-02 | T-19-12, T-19-13 | Failure, empty and all-future refresh keep the list; Brussels boundary on refresh; limit after filter; stable order; unmount safe | hook | `npx vitest run src/__tests__/work-refresh.test.tsx` and `TZ=Pacific/Kiritimati npx vitest run src/__tests__/work-refresh.test.tsx` | exists | ✅ green |
+| 19-04-T3 | 19-04 | 2 | FEED-02 | — | Campaign map refreshes whole, keeps build map on failure or empty | hook | `npx vitest run src/__tests__/work-refresh.test.tsx` | exists | ✅ green |
+| 19-05-T1 | 19-05 | 3 | FEED-01, FEED-03, FEED-05 | T-19-01, T-19-15, T-19-16 | `/work` renders h1 and newest-first rows; no slug as campaign name; intro paragraph (work.listIntro) under the h1, no chips or switcher; metadata description equals the intro; page rejects on every bad backend response | component (tracer) | `npx vitest run src/__tests__/work-page.test.tsx` | exists | ✅ green |
+| 19-05-T2 | 19-05 | 3 | FEED-02, FEED-03, FEED-05 | T-19-11, T-19-13, T-19-15 | List refresh replaces and keeps by the rules; no loading, error or empty state; rows keyed by slug; campaign refresh | component | `npx vitest run src/__tests__/work-list.test.tsx src/__tests__/work-page.test.tsx` | exists | ✅ green |
+| 19-06-T1 | 19-06 | 3 | FEED-06 | — | Snap math; carousel renders five cards, `1 / 5`, scroll updates counter, Next calls `scrollTo({ left })` once | unit + component (tracer) | `npx vitest run src/__tests__/work-carousel-math.test.ts src/__tests__/work-carousel.test.tsx` | exists | ✅ green |
+| 19-06-T2 | 19-06 | 3 | FEED-06, FEED-02, FEED-03 | T-19-17 | `aria-disabled` at both ends and ignored clicks; N = 1 and 0; focus calls `scrollIntoView`; refresh slice and clamp; aria semantics | component | `npx vitest run src/__tests__/work-carousel.test.tsx` | exists | ✅ green |
+| 19-06-T3 | 19-06 | 3 | FEED-06 | T-19-18 | CSS contract: end padding, snap, `cqw`, reduced motion only under no-preference, buttons hidden under 48rem, link hover colour | unit (CSS source) | `npx vitest run src/__tests__/work-carousel.test.tsx src/__tests__/work-carousel-math.test.ts` | exists | ✅ green |
+| 19-07-T1 | 19-07 | 4 | FEED-06, FEED-05, FEED-02, FEED-03 | T-19-19, T-19-20 | Home keeps its hero, adds the carousel with five cards and `/work` link, rejects on bad backend responses; about and copy-sweep tests migrated to `await Home()` | component | `npx vitest run src/__tests__/work-home.test.tsx src/__tests__/about.test.tsx src/__tests__/copy-sweep.test.tsx` and `npm test` | work-home exists, about and copy-sweep exist (edit) | ✅ green |
+| 19-08-T1 | 19-08 | 5 | FEED-05 | T-19-21, T-19-22 | Real `next build` against a dead backend exits non-zero with "Refusing to build" | build smoke (tracer) | `node scripts/work-build-smoke.mjs fail` | exists | ✅ green |
+| 19-08-T2 | 19-08 | 5 | FEED-05, FEED-01, FEED-04, FEED-06 | T-19-21, T-19-22 | Real build against a fixture backend writes `out/work.html` (seven rows newest first, campaign line, no future row), `out/index.html` (five card links, `/work` link) and a sitemap with `/work` | build smoke | `node scripts/work-build-smoke.mjs pass` | exists | ✅ green |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
@@ -83,20 +83,20 @@ Requirement coverage check: FEED-01 (19-01, 19-03, 19-05, 19-08), FEED-02 (19-04
 
 Tests are written first inside each task (RED before GREEN), so the files below are created by the named task's RED step; there is no separate scaffold task. No shared fixtures module exists or is added: each test file has its own `makeActivity(overrides)` builder and fetch stub.
 
-- [ ] `src/__tests__/work-build.test.ts` (with `vi.mock("server-only", () => ({}))`): created in 19-01-T1, extended in 19-01-T3
-- [ ] `src/__tests__/work-lib.test.ts`: created in 19-01-T2 (dates, filter, sort), extended in 19-01-T3 (fetchers, campaign map, `fillTemplate`, `activityHref`)
-- [ ] `src/__tests__/work-copy.test.ts`: created in 19-02-T1
-- [ ] `src/__tests__/work-cards.test.tsx`: created in 19-03-T1, extended in 19-03-T2
-- [ ] `src/__tests__/work-refresh.test.tsx`: created in 19-04-T1, extended in 19-04-T2 and T3
-- [ ] `src/__tests__/work-page.test.tsx` (with the `server-only` mock): created in 19-05-T1
-- [ ] `src/__tests__/work-list.test.tsx`: created in 19-05-T2
-- [ ] `src/__tests__/work-carousel-math.test.ts` and `src/__tests__/work-carousel.test.tsx`: created in 19-06-T1, the component file extended in 19-06-T2 and T3
-- [ ] `src/__tests__/work-home.test.tsx` (with the `server-only` mock): created in 19-07-T1
-- [ ] Edit `about.test.tsx` (5 renders of `Home`) and `copy-sweep.test.tsx` (1 renderer): `await Home()` with a `fetch` stub and the `server-only` mock, in 19-07-T1
-- [ ] Edit `components.test.tsx` Nav test (19-02-T1), `nav-css.test.ts` (19-02-T2), `profile.test.tsx` sitemap count 7 to 8 (19-02-T3)
-- [ ] jsdom stubs for `Element.prototype.scrollTo` and `scrollIntoView` live inside `work-carousel.test.tsx` only (not in `vitest.setup.ts`), set in `beforeEach`, removed in `afterEach`
-- [ ] `scripts/work-build-smoke.mjs`: created in 19-08-T1, extended in 19-08-T2
-- [ ] Framework install: none
+- [x] `src/__tests__/work-build.test.ts` (with `vi.mock("server-only", () => ({}))`): created in 19-01-T1, extended in 19-01-T3
+- [x] `src/__tests__/work-lib.test.ts`: created in 19-01-T2 (dates, filter, sort), extended in 19-01-T3 (fetchers, campaign map, `fillTemplate`, `activityHref`)
+- [x] `src/__tests__/work-copy.test.ts`: created in 19-02-T1
+- [x] `src/__tests__/work-cards.test.tsx`: created in 19-03-T1, extended in 19-03-T2
+- [x] `src/__tests__/work-refresh.test.tsx`: created in 19-04-T1, extended in 19-04-T2 and T3
+- [x] `src/__tests__/work-page.test.tsx` (with the `server-only` mock): created in 19-05-T1
+- [x] `src/__tests__/work-list.test.tsx`: created in 19-05-T2
+- [x] `src/__tests__/work-carousel-math.test.ts` and `src/__tests__/work-carousel.test.tsx`: created in 19-06-T1, the component file extended in 19-06-T2 and T3
+- [x] `src/__tests__/work-home.test.tsx` (with the `server-only` mock): created in 19-07-T1
+- [x] Edit `about.test.tsx` (5 renders of `Home`) and `copy-sweep.test.tsx` (1 renderer): `await Home()` with a `fetch` stub and the `server-only` mock, in 19-07-T1
+- [x] Edit `components.test.tsx` Nav test (19-02-T1), `nav-css.test.ts` (19-02-T2), `profile.test.tsx` sitemap count 7 to 8 (19-02-T3)
+- [x] jsdom stubs for `Element.prototype.scrollTo` and `scrollIntoView` live inside `work-carousel.test.tsx` only (not in `vitest.setup.ts`), set in `beforeEach`, removed in `afterEach`
+- [x] `scripts/work-build-smoke.mjs`: created in 19-08-T1, extended in 19-08-T2
+- [x] Framework install: none
 
 ---
 
@@ -121,11 +121,19 @@ All of these are recorded as `{ statement, verification: backstop }` truths in t
 
 ## Validation Sign-Off
 
-- [ ] All tasks have `<automated>` verify or Wave 0 dependencies
-- [ ] Sampling continuity: no 3 consecutive tasks without automated verify
-- [ ] Wave 0 covers all MISSING references
-- [ ] No watch-mode flags
-- [ ] Feedback latency < 60s
-- [ ] `nyquist_compliant: true` set in frontmatter
+- [x] All tasks have `<automated>` verify or Wave 0 dependencies
+- [x] Sampling continuity: no 3 consecutive tasks without automated verify
+- [x] Wave 0 covers all MISSING references
+- [x] No watch-mode flags
+- [x] Feedback latency < 60s
+- [x] `nyquist_compliant: true` set in frontmatter
 
-**Approval:** pending
+**Approval:** validated 2026-12-14 (Nyquist audit: 19 of 19 tasks covered, 0 gaps; build smokes `fail` and `pass` green; manual-only items remain human-needed)
+
+## Validation Audit 2026-12-14
+
+| Metric | Count |
+|---|---|
+| Gaps found | 0 |
+| Resolved | 0 |
+| Escalated | 0 |
