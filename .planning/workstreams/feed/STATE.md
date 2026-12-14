@@ -5,16 +5,16 @@ milestone_name: Our work
 current_phase: 18
 current_phase_name: Activities and campaigns API
 status: executing
-stopped_at: Completed 18-03-PLAN.md
-last_updated: "2026-12-14T00:31:07.350Z"
+stopped_at: Completed 18-04-PLAN.md
+last_updated: "2026-12-14T00:34:04.038Z"
 last_activity: 2026-12-14
 last_activity_desc: Phase 18 execution started
-state_head: 02392e3e5324c5630b347e68f6c358b5e2af41f6
+state_head: 5079eba8c53c4d6e37c92b1e033e0e0bb8f1d3b7
 progress:
   total_phases: 6
   completed_phases: 0
   total_plans: 5
-  completed_plans: 3
+  completed_plans: 4
   percent: 0
 ---
 
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-11-30). Workstream `feed`: requirements 
 ## Current Position
 
 Phase: 18 (Activities and campaigns API) — EXECUTING
-Plan: 4 of 5
+Plan: 5 of 5
 Status: Ready to execute
 Last activity: 2026-12-14 — Phase 18 execution started
 
@@ -57,6 +57,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 18 P01 | 10min | 2 tasks | 7 files |
 | Phase 18 P02 | 25min | 3 tasks | 2 files |
 | Phase 18 P03 | 20min | 3 tasks | 9 files |
+| Phase 18 P04 | 20min | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -76,6 +77,7 @@ Locked decisions: `.planning/notes/work-feed-architecture.md`. Research: `.plann
 - [Phase 18]: Preview CORS: one OriginCheck predicate (exact list + https://<one label>.<PREVIEW_ORIGIN_SUFFIX>) shared by GET and volunteer POST; suffix needs >=3 labels or buildApp throws
 - [Phase 18]: Category list (Street action, Fundraising, Opinion, Event) and status list (active, completed) approved by maintainer; guide is the column contract
 - [Phase 18]: 18-03: no start-up guard for WORK_WORKBOOK_PATH; unset gives 503 campaigns_unavailable without a network call
+- [Phase 18]: 18-04: OPSEC rule repeated in activities.ts (not extracted) so 18-03 campaign code stays untouched; no backend filter for future-dated activities (open user decision)
 
 ### Pending Todos
 
@@ -98,8 +100,8 @@ Locked decisions: `.planning/notes/work-feed-architecture.md`. Research: `.plann
 
 ## Session Continuity
 
-Last session: 2026-12-14T00:31:04.713Z
-Stopped at: Completed 18-03-PLAN.md
+Last session: 2026-12-14T00:34:04.019Z
+Stopped at: Completed 18-04-PLAN.md
 Resume file: None
 
 ### Roadmap Evolution

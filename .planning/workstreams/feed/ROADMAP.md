@@ -42,7 +42,7 @@ v1.0 Run for Ukraine and v1.1 About Us have shipped. v1.2 Volunteer Forms (Phase
   3. `GET /campaigns` returns each published campaign with name, slug, status, beneficiary and its stats (value, unit or currency, label) plus an as-of date, exactly as typed. Every sheet date, including a datetime cell, comes back as the same calendar date with no day shift in Europe/Brussels.
   4. A browser request from a preview origin of this site's Cloudflare Pages project gets the same CORS allowance as production, while any other origin, including other `*.pages.dev` sites, gets none.
   5. An editor opening the sheet finds a content guide next to it with a reference for every column, the impact-line writing rules and the OPSEC rules (generic unit names, oblast or direction at most, publish after handover).
-**Plans**: 3/5 plans executed
+**Plans**: 4/5 plans executed
 
 Plans:
 **Wave 1**
@@ -53,7 +53,7 @@ Plans:
 - [x] 18-03-PLAN.md — GET /campaigns with staff-typed stats; shared sheetRows helpers (SRC-02, 04, 05, 06, 07), wave 2
 
 **Wave 3** *(blocked on Wave 2 completion)*
-- [ ] 18-04-PLAN.md — GET /activities list: category, summary, OPSEC gate on every activity, only the seven shown fields (SRC-01, 02, 05, 06, 07), wave 3
+- [x] 18-04-PLAN.md — GET /activities list: category, summary, OPSEC gate on every activity, only the seven shown fields (SRC-01, 02, 05, 06, 07), wave 3
 
 **Wave 4** *(blocked on Wave 3 completion)*
 - [ ] 18-05-PLAN.md — GET /activities/:slug with docx body, images stripped, three-response leak test (SRC-02, 03, 06), wave 4

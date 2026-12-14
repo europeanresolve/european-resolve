@@ -10,7 +10,7 @@ Decisions: `.planning/notes/work-feed-architecture.md`. Research: `.planning/wor
 
 ### Content source (backend)
 
-- [ ] **SRC-01**: Staff can publish an activity by adding a row to the activities sheet on Drive (slug, date, title, category, impact line, summary, campaign, published flag, `opsec_checked`); the category is one of four: Street action, Fundraising, Opinion, Event
+- [x] **SRC-01**: Staff can publish an activity by adding a row to the activities sheet on Drive (slug, date, title, category, impact line, summary, campaign, published flag, `opsec_checked`); the category is one of four: Street action, Fundraising, Opinion, Event
 - [x] **SRC-02**: `GET /activities` returns only published activities, with only known columns; hidden or internal sheet columns never appear in the response
 - [ ] **SRC-03**: `GET /activities/:slug` returns a published activity with its body as Markdown from `<slug>.docx`, image nodes removed (alt text kept); unpublished or unknown slugs return 404
 - [x] **SRC-04**: `GET /campaigns` returns published campaigns with name, slug, status, beneficiary and staff-entered stats (value, unit or currency, label) plus an as-of date
@@ -94,7 +94,7 @@ Deferred, tracked but not in this roadmap.
 
 | Requirement | Phase | Status |
 |-------------|-------|--------|
-| SRC-01 | Phase 18 | Pending |
+| SRC-01 | Phase 18 | Complete |
 | SRC-02 | Phase 18 | Complete |
 | SRC-03 | Phase 18 | Pending |
 | SRC-04 | Phase 18 | Complete |
