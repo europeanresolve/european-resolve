@@ -7,11 +7,12 @@ status: draft
 nyquist_compliant: false
 wave_0_complete: false
 created: "2026-12-07"
+refreshed: "2026-12-14"
 ---
 
 # Phase 19 — Validation Strategy
 
-> Per-phase validation contract for feedback sampling during execution.
+> Per-phase validation contract for feedback sampling during execution. Refreshed 2026-12-14 from the updated 19-RESEARCH.md (design A: carousel, date tile, `/work` rows, no photos). The per-task rows are keyed by requirement until the plans exist; the planner fills in task IDs.
 
 ---
 
@@ -19,53 +20,59 @@ created: "2026-12-07"
 
 | Property | Value |
 |----------|-------|
-| **Framework** | vitest 4.1.5, jsdom, @testing-library/react 16, jest-dom matchers |
-| **Config file** | `vitest.config.ts` (includes `src/**/*.test.{ts,tsx}`, `src/**/*.spec.{ts,tsx}`; `@` alias) |
-| **Quick run command** | `npx vitest run src/__tests__/work` (and the specific files a task touches) |
+| **Framework** | vitest 4.1.5, jsdom 29, @testing-library/react 16, jest-dom matchers |
+| **Config file** | `vitest.config.ts` (includes `src/**/*.test.{ts,tsx}` and `src/**/*.spec.{ts,tsx}`; `@` alias; `vitest.setup.ts`) |
+| **Quick run command** | `npx vitest run src/__tests__/work` (substring filter; every new test file is named `work-*.test.ts(x)`) |
 | **Full suite command** | `npm test && npm run typecheck && npm run lint` |
-| **Estimated runtime** | ~30 seconds (full suite) |
+| **Baseline** | 20 files, 381 tests pass; typecheck and lint clean |
+| **Estimated runtime** | ~30 seconds for the full suite, a few seconds for the quick run |
 
 ---
 
 ## Sampling Rate
 
-- **After every task commit:** Run the quick run command for the files the task touches
-- **After every plan wave:** Run the full suite command
-- **Before `/gsd-verify-work`:** Full suite green, both build smokes (fail and success), then preview checks
-- **Max feedback latency:** 30 seconds
+- **After every task commit:** Run `npx vitest run src/__tests__/work` plus any legacy test file the task edited
+- **After every plan wave:** Run `npm test && npm run typecheck && npm run lint`
+- **Before `/gsd-verify-work`:** Full suite green, both build smokes, manual preview checks
+- **Max feedback latency:** 60 seconds
 
 ---
 
 ## Per-Task Verification Map
 
-Filled by the planner per task. Requirement-level map from research:
-
-| Requirement | Behavior | Test Type | Automated Command | File Exists | Status |
-|-------------|----------|-----------|-------------------|-------------|--------|
-| FEED-01 | Newest first; card shows date, title, impact (headline when present), type, place, campaign name | unit + component | `npx vitest run src/__tests__/work.test.ts src/__tests__/ActivityFeed.test.tsx` | ❌ W0 | ⬜ pending |
-| FEED-01 | Date string equals the sheet date in any host time zone | unit | `npx vitest run src/__tests__/work.test.ts` (optionally `TZ=Pacific/Kiritimati`) | ❌ W0 | ⬜ pending |
-| FEED-02 | Refresh replaces the list (new item appears, removed item disappears) | component | `npx vitest run src/__tests__/ActivityFeed.test.tsx` | ❌ W0 | ⬜ pending |
-| FEED-03 | Future-dated items hidden at build and on refresh, Brussels date | unit + component | `npx vitest run src/__tests__/work.test.ts src/__tests__/ActivityFeed.test.tsx` | ❌ W0 | ⬜ pending |
-| FEED-04 | Nav "Our work" → `/work`; `/work` once in the sitemap | unit | `npx vitest run src/__tests__/work-copy.test.ts src/__tests__/components.test.tsx` | ❌ W0 (components.test.tsx exists) | ⬜ pending |
-| FEED-05 | Loaders and pages reject on null / 503 / empty / nothing visible; refresh failure keeps the list | unit + component | `npx vitest run src/__tests__/work-build.test.ts src/__tests__/work-page.test.tsx src/__tests__/ActivityFeed.test.tsx` | ❌ W0 | ⬜ pending |
-| FEED-05 | `next build` exits non-zero with the backend down | smoke | `NEXT_PUBLIC_BACKEND_URL=http://127.0.0.1:9 npm run build; test $? -ne 0` | n/a | ⬜ pending |
-| FEED-06 | Homepage shows the 3 newest with dates and badges, "See all our work" → `/work`; refreshes | component | `npx vitest run src/__tests__/LatestWork.test.tsx src/__tests__/about.test.tsx` | ❌ W0 | ⬜ pending |
-| D-11 | `work.*` keys: no em dash; other locales fall back to English | unit | `npx vitest run src/__tests__/work-copy.test.ts` | ❌ W0 | ⬜ pending |
+| Task ID | Plan | Wave | Requirement | Threat Ref | Secure Behavior | Test Type | Automated Command | File Exists | Status |
+|---------|------|------|-------------|------------|-----------------|-----------|-------------------|-------------|--------|
+| TBD | TBD | TBD | FEED-01 | — | Newest first, stable for equal dates; row shows impact, summary and campaign name only when present; date equals the sheet date in any host timezone; tile `aria-hidden`, `<time datetime>` once | unit + component | `npx vitest run src/__tests__/work-lib.test.ts src/__tests__/work-list.test.tsx src/__tests__/work-cards.test.tsx` (also `TZ=Pacific/Kiritimati npx vitest run src/__tests__/work-lib.test.ts`) | ❌ W0 | ⬜ pending |
+| TBD | TBD | TBD | FEED-02 | — | Refresh replaces the list: a new row appears, an unpublished row disappears; cards keyed by slug | component | `npx vitest run src/__tests__/work-list.test.tsx src/__tests__/work-carousel.test.tsx` | ❌ W0 | ⬜ pending |
+| TBD | TBD | TBD | FEED-03 | — | Future-dated activities hidden at build and on refresh, at the Europe/Brussels date boundary | unit + component | `npx vitest run src/__tests__/work-lib.test.ts src/__tests__/work-list.test.tsx` | ❌ W0 | ⬜ pending |
+| TBD | TBD | TBD | FEED-04 | — | Nav "Our work" links to `/work`; `/work` appears once in the sitemap (total 8) | unit | `npx vitest run src/__tests__/work-copy.test.ts src/__tests__/components.test.tsx src/__tests__/profile.test.tsx` | components and profile exist (edit), work-copy ❌ W0 | ⬜ pending |
+| TBD | TBD | TBD | FEED-05 | — | Loaders and pages throw on null, 503, malformed, empty or nothing visible; a failed or empty refresh keeps the list | unit + component | `npx vitest run src/__tests__/work-build.test.ts src/__tests__/work-page.test.tsx src/__tests__/work-list.test.tsx` | ❌ W0 | ⬜ pending |
+| TBD | TBD | TBD | FEED-05 | — | `next build` exits non-zero with the backend down, and exits 0 against a fixture backend and writes `out/work.html` | build smoke | see Build smokes | n/a | ⬜ pending |
+| TBD | TBD | TBD | FEED-06 | — | Homepage shows the five latest with "All activities" to `/work`; refresh slices to 5 after filtering; counter, bars, `aria-disabled` at both ends; N = 1 hides controls; end padding and focus handling | component + pure | `npx vitest run src/__tests__/work-carousel.test.tsx src/__tests__/work-carousel-math.test.ts src/__tests__/about.test.tsx` | carousel files ❌ W0, about exists (edit) | ⬜ pending |
+| TBD | TBD | TBD | D-11 | — | `work.*` keys exist, contain no em dash, and other locales fall back to English | unit | `npx vitest run src/__tests__/work-copy.test.ts` | ❌ W0 | ⬜ pending |
 
 *Status: ⬜ pending · ✅ green · ❌ red · ⚠️ flaky*
 
-**Build smoke (success path) without Phase 18:** run a local fixture server serving `{ activities: [...] }` and `{ campaigns: [...] }` on port 4010, then `NEXT_PUBLIC_BACKEND_URL=http://127.0.0.1:4010 npm run build && test -f out/work.html`. The URL gets inlined into that local client bundle; never deploy it.
+---
+
+## Build smokes (commands, not tests)
+
+- **Failure path (FEED-05):** `NEXT_PUBLIC_BACKEND_URL=http://127.0.0.1:9 npm run build; test $? -ne 0`
+- **Success path:** run a fixture server answering `/activities` with `{"activities":[{"slug":"a","title":"T","date":"2026-01-15","category":"Event","impact":null,"summary":null,"campaign":"r4u"}]}` and `/campaigns` with `{"campaigns":[{"slug":"r4u","name":"Run for Ukraine 2026"}]}`, then `NEXT_PUBLIC_BACKEND_URL=http://127.0.0.1:<port> npm run build && test -f out/work.html`. Unverified until phase 19 code exists. The wire shapes come from the phase 18 plans, not shipped code.
 
 ---
 
 ## Wave 0 Requirements
 
-- [ ] `npm ci` in the worktree
-- [ ] `src/__tests__/work.test.ts`: `formatActivityDate`, `brusselsToday`, `visibleActivities`, fetchers (null vs list, envelope check)
-- [ ] `src/__tests__/work-build.test.ts`: with `vi.mock("server-only", () => ({}))`
-- [ ] `src/__tests__/work-page.test.tsx`, `ActivityFeed.test.tsx`, `LatestWork.test.tsx`, `work-copy.test.ts`
-- [ ] Update `about.test.tsx` and `copy-sweep.test.tsx` to `await Home()` with a fetch stub (and `vi.mock("server-only")`)
-- [ ] Fixture builder `makeActivity(overrides)` (pattern from `events-page.spec.tsx` `makeEvent`), local to each test file
+- [ ] `src/__tests__/work-lib.test.ts`: `formatActivityDate`, `dateParts`, `brusselsToday`, `visibleActivities`, fetchers, `campaignNames`
+- [ ] `src/__tests__/work-build.test.ts` (with `vi.mock("server-only", () => ({}))`)
+- [ ] `src/__tests__/work-carousel-math.test.ts`: `nearestIndex`, `stepTarget`
+- [ ] `src/__tests__/work-carousel.test.tsx`, `work-list.test.tsx`, `work-cards.test.tsx`, `work-page.test.tsx`, `work-copy.test.ts`
+- [ ] Edit `about.test.tsx` (5 renders) and `copy-sweep.test.tsx` (1 renderer): `await Home()` with a `fetch` stub and the `server-only` mock
+- [ ] Edit the `components.test.tsx` Nav "Events" test; edit the `profile.test.tsx` sitemap count from 7 to 8
+- [ ] A local `makeActivity(overrides)` builder in each test file (no shared fixtures module exists)
+- [ ] jsdom stubs for `Element.prototype.scrollTo` and `scrollIntoView` inside the carousel test file only (not in `vitest.setup.ts`)
+- [ ] Framework install: none
 
 ---
 
@@ -73,8 +80,13 @@ Filled by the planner per task. Requirement-level map from research:
 
 | Behavior | Requirement | Why Manual | Test Instructions |
 |----------|-------------|------------|-------------------|
-| Feed and teaser render against the real backend on a Cloudflare preview | FEED-01, FEED-02, FEED-06 | Needs Phase 18 deployed and preview CORS (SRC-10) | Open the preview `/work` and `/`; publish a row, reload, see it appear; unpublish, reload, see it disappear |
-| Nav fits on one row at 320px and 360px with three links | FEED-04 | Visual layout | Headless Chromium or device check on the preview |
+| Four "next" clicks reach "5 / 5" and next becomes disabled at 1440 px; swipe and shift-wheel scroll | FEED-06 | jsdom has no layout or scroll-snap | Cloudflare preview at 1440 px |
+| About 1.2 cards, arrows hidden, bars and counter kept, card 5 snaps to the gutter | FEED-06 | Layout | Preview at 375 px |
+| Tab through cards: each focused card snaps into view, ring surrounds the whole card | FEED-06 | Focus and scroll interaction | Keyboard on the preview |
+| Reduced motion: button clicks jump, no smooth scroll | FEED-06 | `matchMedia` is absent in jsdom | Emulate `prefers-reduced-motion: reduce` |
+| Header stays at most 65 px tall at 320 and 360 px | FEED-04 | Layout | Preview at 320 and 360 px |
+| Tile month text identical after hydration, no console warning | FEED-01 | WebKit-specific `Intl` output | Safari on the preview |
+| Longest title (15 February Shahed replica) clamps to 3 lines on card and row; the full title is the link's accessible name | FEED-01 | Layout | Preview, then inspect the accessibility tree |
 
 ---
 
@@ -84,7 +96,7 @@ Filled by the planner per task. Requirement-level map from research:
 - [ ] Sampling continuity: no 3 consecutive tasks without automated verify
 - [ ] Wave 0 covers all MISSING references
 - [ ] No watch-mode flags
-- [ ] Feedback latency < 30s
+- [ ] Feedback latency < 60s
 - [ ] `nyquist_compliant: true` set in frontmatter
 
 **Approval:** pending
