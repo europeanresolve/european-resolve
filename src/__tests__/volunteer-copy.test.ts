@@ -1,4 +1,7 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi, afterEach } from "vitest";
+
+vi.mock("server-only", () => ({}));
+
 import sitemap from "@/app/sitemap";
 import { en } from "@/locales/en";
 import { tWithLocale } from "@/locales";
@@ -15,8 +18,32 @@ function volunteerEntries(): [string, string][] {
 }
 
 describe("volunteer page copy and discovery (FORM-04)", () => {
-  it("lists /volunteer once", () => {
-    const urls = sitemap().map((e) => e.url);
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("lists /volunteer once", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          activities: [
+            {
+              slug: "a",
+              title: "A",
+              date: "2020-01-01",
+              category: "Event",
+              impact: null,
+              summary: null,
+              campaign: null,
+            },
+          ],
+        }),
+      })),
+    );
+    const urls = (await sitemap()).map((e) => e.url);
     expect(urls.filter((u) => u === `${BASE}/volunteer`)).toHaveLength(1);
   });
 

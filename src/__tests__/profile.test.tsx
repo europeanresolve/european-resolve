@@ -1,4 +1,12 @@
-import { describe, it, expect, vi, afterEach } from "vitest";
+import {
+  describe,
+  it,
+  expect,
+  vi,
+  afterEach,
+  beforeAll,
+  afterAll,
+} from "vitest";
 import { render, screen, cleanup, within } from "@testing-library/react";
 import TeamMemberPage, {
   generateMetadata,
@@ -6,6 +14,8 @@ import TeamMemberPage, {
 } from "@/app/about/team/[slug]/page";
 import { members } from "@/data/members";
 import sitemap from "@/app/sitemap";
+
+vi.mock("server-only", () => ({}));
 
 vi.mock("next/link", () => ({
   default: ({
@@ -87,13 +97,46 @@ describe("profile page", () => {
   });
 });
 
+const row = (slug: string, date: string) => ({
+  slug,
+  title: slug,
+  date,
+  category: "Event",
+  impact: null,
+  summary: null,
+  campaign: null,
+});
+
+function stubFetch(activities: unknown[], ok = true, status = 200) {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => ({ ok, status, json: async () => ({ activities }) })),
+  );
+}
+
 describe("sitemap", () => {
-  const urls = sitemap().map((e) => e.url);
+  let urls: string[] = [];
+  const BASE = "https://european-resolve.org";
+
+  beforeAll(async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-14T12:00:00Z"));
+    stubFetch([
+      row("b", "2026-09-28"),
+      row("c", "2999-01-01"),
+      row("a", "2026-12-05"),
+      row("d", "2026-12-05"),
+    ]);
+    urls = (await sitemap()).map((e) => e.url);
+  });
+
+  afterAll(() => {
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
 
   it("lists /about exactly once", () => {
-    expect(
-      urls.filter((u) => u === "https://european-resolve.org/about"),
-    ).toHaveLength(1);
+    expect(urls.filter((u) => u === `${BASE}/about`)).toHaveLength(1);
   });
 
   it("lists no member page", () => {
@@ -101,13 +144,28 @@ describe("sitemap", () => {
   });
 
   it("lists /work exactly once", () => {
-    expect(
-      urls.filter((u) => u === "https://european-resolve.org/work"),
-    ).toHaveLength(1);
+    expect(urls.filter((u) => u === `${BASE}/work`)).toHaveLength(1);
   });
 
-  it("has 8 unique URLs", () => {
-    expect(urls).toHaveLength(8);
+  it("lists each visible activity once in feed order, after the static entries", () => {
+    expect(urls.slice(8)).toEqual([
+      `${BASE}/work/a`,
+      `${BASE}/work/d`,
+      `${BASE}/work/b`,
+    ]);
+    expect(urls).not.toContain(`${BASE}/work/c`);
+    expect(urls).not.toContain(`${BASE}/work/404`);
+  });
+
+  it("has 8 static plus 3 activity URLs, all unique", () => {
+    expect(urls).toHaveLength(11);
     expect(new Set(urls).size).toBe(urls.length);
+  });
+
+  it("rejects when the backend fails or is empty", async () => {
+    stubFetch([], false, 503);
+    await expect(sitemap()).rejects.toThrow(/Refusing/);
+    stubFetch([]);
+    await expect(sitemap()).rejects.toThrow(/empty feed/);
   });
 });
