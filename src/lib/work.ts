@@ -210,3 +210,8 @@ export function slugFromPathname(pathname: string): string | null {
   }
   return isRoutableSlug(slug) ? slug : null;
 }
+
+// RED stub: replaced in the GREEN commit.
+export function isVisible(_a: { date: unknown }, _today: string): boolean {
+  return false;
+}

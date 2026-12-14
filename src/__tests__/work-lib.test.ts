@@ -11,6 +11,7 @@ import {
   fillTemplate,
   formatActivityDate,
   isRoutableSlug,
+  isVisible,
   slugFromPathname,
   visibleActivities,
   type Activity,
@@ -332,4 +333,132 @@ describe("fetchActivity slug guard", () => {
       expect(fn).not.toHaveBeenCalled();
     },
   );
+});
+
+const wire = (overrides: Record<string, unknown> = {}) => ({
+  slug: "a",
+  title: "T",
+  date: "2026-12-05",
+  category: "Event",
+  impact: "I",
+  summary: "S",
+  campaign: "r4u",
+  body: "B",
+  ...overrides,
+});
+
+describe("fetchActivity result", () => {
+  it("returns ok with the eight fields", async () => {
+    stubFetch({ json: async () => ({ activity: wire({ place: "x" }) }) });
+    expect(await fetchActivity("a")).toEqual({
+      status: "ok",
+      activity: wire(),
+    });
+  });
+
+  it("gives not_found only for a 404", async () => {
+    stubFetch({ ok: false, status: 404 });
+    expect(await fetchActivity("a")).toEqual({ status: "not_found" });
+  });
+
+  it.each([403, 429, 500, 502, 503])("gives unavailable for %i", async (s) => {
+    stubFetch({ ok: false, status: s });
+    expect(await fetchActivity("a")).toEqual({ status: "unavailable" });
+  });
+
+  it("gives unavailable for a network error", async () => {
+    stubFetch({ reject: new TypeError("down") });
+    expect(await fetchActivity("a")).toEqual({ status: "unavailable" });
+  });
+
+  it("gives unavailable after 10 s when the request hangs", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(
+        (_url: string, init?: RequestInit) =>
+          new Promise<Response>((_resolve, reject) => {
+            init?.signal?.addEventListener("abort", () =>
+              reject(new DOMException("aborted", "AbortError")),
+            );
+          }),
+      ),
+    );
+    const result = fetchActivity("a");
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(await result).toEqual({ status: "unavailable" });
+  });
+
+  it("gives unavailable for unparseable JSON", async () => {
+    stubFetch({ json: async () => Promise.reject(new SyntaxError()) });
+    expect(await fetchActivity("a")).toEqual({ status: "unavailable" });
+  });
+
+  it.each([
+    [null],
+    [[]],
+    [{}],
+    [{ activity: null }],
+    [{ activity: "x" }],
+    [{ activity: [] }],
+  ])("gives unavailable for envelope %j", async (body) => {
+    stubFetch({ json: async () => body });
+    expect(await fetchActivity("a")).toEqual({ status: "unavailable" });
+  });
+
+  it("gives unavailable when the slug differs from the requested one", async () => {
+    stubFetch({ json: async () => ({ activity: wire({ slug: "b" }) }) });
+    expect(await fetchActivity("a")).toEqual({ status: "unavailable" });
+  });
+
+  it.each([
+    ["title", 1],
+    ["date", 20261205],
+    ["category", null],
+    ["impact", 1],
+    ["summary", 1],
+    ["campaign", 1],
+    ["body", 1],
+    ["impact", undefined],
+    ["summary", undefined],
+    ["campaign", undefined],
+    ["body", undefined],
+  ])("gives unavailable for %s = %j", async (key, value) => {
+    stubFetch({
+      json: async () => ({ activity: wire({ [key]: value }) }),
+    });
+    expect(await fetchActivity("a")).toEqual({ status: "unavailable" });
+  });
+
+  it("accepts null impact, summary, campaign and body", async () => {
+    const nulls = { impact: null, summary: null, campaign: null, body: null };
+    stubFetch({ json: async () => ({ activity: wire(nulls) }) });
+    expect(await fetchActivity("a")).toEqual({
+      status: "ok",
+      activity: wire(nulls),
+    });
+  });
+
+  it("passes no-store and an abort signal through", async () => {
+    const fn = stubFetch({ json: async () => ({ activity: wire() }) });
+    await fetchActivity("a", { cache: "no-store" });
+    const init = fn.mock.calls[0][1];
+    expect(init?.cache).toBe("no-store");
+    expect(init?.signal).toBeInstanceOf(AbortSignal);
+  });
+});
+
+describe("isVisible", () => {
+  it.each([
+    ["2026-12-14", true],
+    ["2026-12-15", false],
+    ["2026-12-13", true],
+  ])("%s against 2026-12-14 is %s", (date, expected) => {
+    expect(isVisible({ date }, "2026-12-14")).toBe(expected);
+  });
+
+  it("is false for a non-string date", () => {
+    expect(isVisible({ date: 20261201 }, "2026-12-14")).toBe(false);
+    expect(isVisible({ date: null }, "2026-12-14")).toBe(false);
+  });
 });
