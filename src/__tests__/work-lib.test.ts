@@ -6,9 +6,12 @@ import {
   campaignNames,
   dateParts,
   fetchActivities,
+  fetchActivity,
   fetchCampaigns,
   fillTemplate,
   formatActivityDate,
+  isRoutableSlug,
+  slugFromPathname,
   visibleActivities,
   type Activity,
 } from "@/lib/work";
@@ -260,4 +263,73 @@ describe("activityHref", () => {
   ])("%s -> %s", (slug, href) => {
     expect(activityHref(slug)).toBe(href);
   });
+});
+
+describe("isRoutableSlug", () => {
+  it.each(["a", "kyiv-street-action", "a1-b2", "2026-run"])(
+    "accepts %s",
+    (slug) => {
+      expect(isRoutableSlug(slug)).toBe(true);
+    },
+  );
+
+  it.each([
+    "",
+    "A",
+    "a_b",
+    "a--b",
+    "-a",
+    "a-",
+    "a b",
+    "a/b",
+    "a.b",
+    "../x",
+    "%2e%2e",
+    "404",
+    "\u043a\u0438\u0457\u0432",
+  ])("rejects %j", (slug) => {
+    expect(isRoutableSlug(slug)).toBe(false);
+  });
+});
+
+describe("slugFromPathname", () => {
+  it.each([
+    ["/work/kyiv-street-action", "kyiv-street-action"],
+    ["/work/kyiv-street-action/", "kyiv-street-action"],
+    ["/work/%61bc", "abc"],
+  ])("%s -> %s", (path, slug) => {
+    expect(slugFromPathname(path)).toBe(slug);
+  });
+
+  it.each([
+    "/work",
+    "/work/",
+    "/work/404",
+    "/work/404/",
+    "/work/a/b",
+    "/work/a.b",
+    "/work/a.png",
+    "/work/UPPER",
+    "/work/%2e%2e",
+    "/work/%2E%2E",
+    "/other/a",
+    "",
+    "/",
+    "/work/%E0%A4%A",
+    "/work/a%2Fb",
+    "/work/%D0%BA",
+  ])("%j -> null", (path) => {
+    expect(slugFromPathname(path)).toBeNull();
+  });
+});
+
+describe("fetchActivity slug guard", () => {
+  it.each(["../x", "404", ""])(
+    "%j resolves not_found without calling fetch",
+    async (slug) => {
+      const fn = stubFetch({});
+      expect(await fetchActivity(slug)).toEqual({ status: "not_found" });
+      expect(fn).not.toHaveBeenCalled();
+    },
+  );
 });

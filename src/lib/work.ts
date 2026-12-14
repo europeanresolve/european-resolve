@@ -187,3 +187,12 @@ export async function fetchActivity(
     return { status: "unavailable" };
   }
 }
+
+// RED stubs: replaced in the GREEN commit.
+export function isRoutableSlug(_s: string): boolean {
+  return true;
+}
+
+export function slugFromPathname(_pathname: string): string | null {
+  return null;
+}
