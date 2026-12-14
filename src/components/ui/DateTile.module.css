@@ -1,0 +1,48 @@
+.tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--space-2);
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  padding: var(--space-6);
+  background-color: var(--color-black);
+  border-radius: var(--radius-md);
+}
+
+.rule {
+  display: block;
+  width: var(--space-10);
+  /* UI-SPEC exception: 3px amber rule, no matching spacing token */
+  height: 3px;
+  background-color: var(--color-amber);
+}
+
+.day {
+  font-family: var(--font-serif);
+  font-weight: 700;
+  line-height: 1;
+  color: var(--color-paper);
+}
+
+/* UI-SPEC exception: display size for the day numeral, size s */
+.s .day {
+  font-size: 6rem;
+}
+
+/* UI-SPEC exception: display size for the day numeral, size m */
+.m .day {
+  font-size: 7rem;
+}
+
+.monthYear {
+  font-family: var(--font-sans);
+  /* UI-SPEC exception: 15px label, between --text-sm and --text-base */
+  font-size: 0.9375rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  color: var(--color-amber);
+}

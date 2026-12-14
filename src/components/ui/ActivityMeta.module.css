@@ -1,0 +1,29 @@
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+/* UI-SPEC Meta style: 13px, medium, Black 80 for contrast */
+.date {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: var(--leading-normal);
+  color: var(--color-black-80);
+}
+
+.badge {
+  display: inline-block;
+  font-size: var(--text-caption);
+  font-weight: 600;
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-caps);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--color-amber-100);
+  background-color: var(--color-amber-10);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+}

@@ -128,7 +128,11 @@ describe("ActivityCard", () => {
 
 describe("card sources and CSS contract", () => {
   it("source files avoid raw HTML, Markdown, router link and local dates", () => {
-    for (const file of ["DateTile.tsx", "ActivityMeta.tsx", "ActivityCard.tsx"]) {
+    for (const file of [
+      "DateTile.tsx",
+      "ActivityMeta.tsx",
+      "ActivityCard.tsx",
+    ]) {
       const src = read(file);
       for (const banned of FORBIDDEN_SOURCE) {
         expect(src, `${file} contains ${banned}`).not.toContain(banned);
