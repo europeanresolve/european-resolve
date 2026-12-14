@@ -12,7 +12,7 @@ Decisions: `.planning/notes/work-feed-architecture.md`. Research: `.planning/wor
 
 - [x] **SRC-01**: Staff can publish an activity by adding a row to the activities sheet on Drive (slug, date, title, category, impact line, summary, campaign, published flag, `opsec_checked`); the category is one of four: Street action, Fundraising, Opinion, Event
 - [x] **SRC-02**: `GET /activities` returns only published activities, with only known columns; hidden or internal sheet columns never appear in the response
-- [ ] **SRC-03**: `GET /activities/:slug` returns a published activity with its body as Markdown from `<slug>.docx`, image nodes removed (alt text kept); unpublished or unknown slugs return 404
+- [x] **SRC-03**: `GET /activities/:slug` returns a published activity with its body as Markdown from `<slug>.docx`, image nodes removed (alt text kept); unpublished or unknown slugs return 404
 - [x] **SRC-04**: `GET /campaigns` returns published campaigns with name, slug, status, beneficiary and staff-entered stats (value, unit or currency, label) plus an as-of date
 - [x] **SRC-05**: Rows with a malformed, duplicate or reserved (`404`) slug, or an unknown campaign, are left out and logged with their row number
 - [x] **SRC-06**: An activity or a campaign is not published until its `opsec_checked` column is filled
@@ -96,7 +96,7 @@ Deferred, tracked but not in this roadmap.
 |-------------|-------|--------|
 | SRC-01 | Phase 18 | Complete |
 | SRC-02 | Phase 18 | Complete |
-| SRC-03 | Phase 18 | Pending |
+| SRC-03 | Phase 18 | Complete |
 | SRC-04 | Phase 18 | Complete |
 | SRC-05 | Phase 18 | Complete |
 | SRC-06 | Phase 18 | Complete |
