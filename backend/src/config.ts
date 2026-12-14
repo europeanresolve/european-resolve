@@ -36,6 +36,8 @@ export const config = Object.freeze({
         .map((entry) => entry.trim())
         .filter(Boolean),
     ],
-    previewOriginSuffix: process.env.PREVIEW_ORIGIN_SUFFIX ?? "",
+    previewOriginSuffix: (process.env.PREVIEW_ORIGIN_SUFFIX ?? "")
+      .trim()
+      .toLowerCase(),
   },
 });
