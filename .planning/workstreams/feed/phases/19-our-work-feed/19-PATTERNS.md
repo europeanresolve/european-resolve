@@ -92,7 +92,7 @@ import type { Metadata } from "next";
 import { t } from "@/locales";
 const BASE_URL = "https://european-resolve.org";
 export const metadata: Metadata = {
-  title: t("volunteer.meta.title"), description: t("volunteer.meta.description"),
+  title: t("volunteer.meta.title"), description: t("volunteer.listIntro"),
   alternates: { canonical: `${BASE_URL}/volunteer` },
   openGraph: { title: ..., url: `${BASE_URL}/volunteer`, siteName: "European Resolve", type: "website", locale: "en_BE" },
   twitter: { card: "summary", title: ... },

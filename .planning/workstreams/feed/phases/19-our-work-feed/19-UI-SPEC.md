@@ -213,7 +213,7 @@ Placed under the existing hero in `src/app/page.tsx`. The hero, "More about us" 
 ### `/work` page
 
 - Shell copies `/events`: `max-width: var(--max-width-content)`, centred, `padding: 7rem var(--space-6) var(--space-16)`. Paper background.
-- Header is the `<h1>` "Our work" with the same 56 x 3px amber underline as the home heading, nothing under it (no intro, no filter chips, no year headings, D-07, D-26, D-29). Heading to first row: `--space-8`.
+- Header is the `<h1>` "Our work" with the same 56 x 3px amber underline as the home heading, then one intro paragraph (`work.listIntro`, D-26) at `--space-4` below the underline, styled like the home intro line (`--text-base`, 400, `text-wrap: pretty`, `max-width: var(--max-width-prose)`). No filter chips and no year headings (D-07, D-29). Intro to first row: `--space-8`. The intro is not in Figma (`FIGMA-OPEN`, Open item 12).
 - Body is an `<ol>` of rows, newest first, no cap and no pagination (D-08).
 - Metadata: title "Our work | European Resolve", description below (Copywriting Contract).
 
@@ -246,13 +246,14 @@ All strings go through `t()` with `work.*` keys in `src/locales/types.ts` and `s
 |---------|------|-----------------|
 | Section and page heading | Our work | `work.heading` |
 | Home intro line (verbatim, user copy) | From closed-door advocacy to public campaigns, check out our latest activities: | `work.intro` |
+| `/work` intro paragraph under the heading (verbatim, user copy, D-26) | Roundtables, street actions, op-eds and campaigns for a safe, democratic Europe. Every activity, newest first, with what it achieved. | `work.listIntro` |
 | Primary CTA (home) | All activities → (the arrow is `<span aria-hidden="true">→</span>`, the key holds "All activities") | `work.allActivities` |
 | Previous button, accessible name | Previous activity | `work.previous` |
 | Next button, accessible name | Next activity | `work.next` |
 | Progress counter | {current} / {total}, for example "1 / 5" | `work.progress` |
 | Campaign line on a row | Campaign: {campaign name} | `work.campaign` |
 | `/work` document title | Our work \| European Resolve | n/a (metadata) |
-| `/work` meta description | Street actions, fundraising, opinion pieces and events by European Resolve, newest first. | n/a (metadata) |
+| `/work` meta description | Same string as the intro paragraph, read from `work.listIntro` | `work.listIntro` |
 | Date | "28 September 2026" (`en-GB`, `Europe/Brussels`, D-18). Never clamped | n/a |
 | Category | As stored: Street action, Fundraising, Opinion, Event (drawn in capitals by CSS) | n/a |
 | Empty state heading and body | None ships. The build fails closed on an empty feed (FEED-05); the browser ignores an empty refresh (D-17) | n/a |
@@ -311,3 +312,4 @@ Everything here has a default the executor builds unless the owner decides other
 9. **Breakpoint.** The desktop and mobile switch is `48rem`. Neither Figma nor the decisions name one. The repo's other media queries use rem (22.5rem, 90rem).
 10. **Campaign line label.** D-26 says "the campaign name as plain text". The "Campaign:" prefix is added so the line is understandable out of context. Drop the prefix if the owner wants the bare name.
 11. **Information only.** The existing hero is `min-height: 90vh`, so the carousel starts below the fold on every viewport until phase 23 reworks the hero (D-30).
+12. **`/work` intro style (`FIGMA-OPEN`).** Added 2026-12-14 on the owner's instruction, so Figma has no frame for it. Default: the home intro line's style, at `--space-4` below the heading underline, `--space-8` above the first row. Confirm against Figma when the frame is drawn; a CSS-only change.
