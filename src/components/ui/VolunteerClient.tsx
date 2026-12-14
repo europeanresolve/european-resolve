@@ -4,30 +4,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import { t } from "@/locales";
 import { fetchPositions, formatDeadline, type Position } from "@/lib/volunteer";
+import { VOLUNTEER_ELEMENTS, urlTransform } from "@/lib/markdown";
 import { ObfuscatedEmail } from "@/components/ui/ObfuscatedEmail";
 import { VolunteerForm } from "@/components/ui/VolunteerForm";
 import styles from "./VolunteerClient.module.css";
 
 const CONTACT_EMAIL = "info@european-resolve.org";
 
-const MARKDOWN_ELEMENTS = [
-  "p",
-  "ul",
-  "ol",
-  "li",
-  "strong",
-  "em",
-  "a",
-] as const;
-
-function urlTransform(url: string): string {
-  return /^(https?:|mailto:)/i.test(url) ? url : "";
-}
-
 function PositionDescription({ text }: { text: string }) {
   return (
     <ReactMarkdown
-      allowedElements={[...MARKDOWN_ELEMENTS]}
+      allowedElements={[...VOLUNTEER_ELEMENTS]}
       unwrapDisallowed
       urlTransform={urlTransform}
       components={{
