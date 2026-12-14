@@ -18,6 +18,26 @@ const EXPECTED: Record<string, string> = {
   "work.meta.title": "Our work | European Resolve",
   "work.listIntro":
     "Roundtables, street actions, op-eds and campaigns for a safe, democratic Europe. Every activity, newest first, with what it achieved.",
+  "work.breadcrumbHome": "Home",
+  "work.share.label": "Share",
+  "work.share.whatsapp": "Share on WhatsApp (opens in a new tab)",
+  "work.share.linkedin": "Share on LinkedIn (opens in a new tab)",
+  "work.share.facebook": "Share on Facebook (opens in a new tab)",
+  "work.share.bluesky": "Share on Bluesky (opens in a new tab)",
+  "work.share.email": "Share by email",
+  "work.share.copy": "Copy link",
+  "work.share.copied": "Link copied",
+  "work.share.copyFailed": "Couldn't copy the link",
+  "work.tableLabel": "Table",
+  "work.loading": "Loading activity",
+  "work.notFound.title": "We couldn't find this activity.",
+  "work.notFound.body":
+    "It may have been removed, or the link may be incomplete.",
+  "work.notFound.metaTitle": "Activity not found | European Resolve",
+  "work.seeAll": "See all our work",
+  "work.unavailable.title": "This activity couldn't be loaded right now.",
+  "work.unavailable.body": "Check your connection, then reload the activity.",
+  "work.reload": "Reload activity",
 };
 
 function workEntries(): [string, string][] {
@@ -28,7 +48,7 @@ function workEntries(): [string, string][] {
 }
 
 describe("work copy (D-11)", () => {
-  it("has exactly the nine work.* keys", () => {
+  it("has exactly the expected work.* keys", () => {
     const keys = workEntries()
       .map(([key]) => key)
       .sort();
