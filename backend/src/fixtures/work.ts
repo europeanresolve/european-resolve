@@ -73,3 +73,79 @@ export const STAT_ROWS: SheetRow[] = [
     Order: 1,
   },
 ];
+
+// Drive-shaped Activities rows: every header key on every row, empty cells null.
+// ACTIVITY_SECRET_MARKERS are planted in the checker's initials and in every
+// internal column, so a leak into any response is a plain string match.
+const activity = (over: SheetRow): SheetRow => ({
+  Slug: null,
+  Date: null,
+  Title: null,
+  Category: null,
+  Impact: null,
+  Summary: null,
+  Campaign: null,
+  Published: true,
+  "OPSEC checked": "SO",
+  Place: "SECRET-PLACE",
+  Partners: "SECRET-PARTNERS",
+  Tags: "SECRET-TAGS",
+  "Source link": "SECRET-SOURCE-LINK",
+  "Media links": "SECRET-MEDIA-LINKS",
+  "Our role": "SECRET-OUR-ROLE",
+  "Internal notes": "SECRET-INTERNAL-NOTE",
+  "Unlisted column": "SECRET-UNLISTED-COLUMN",
+  ...over,
+});
+
+export const ACTIVITY_ROWS: SheetRow[] = [
+  activity({
+    Slug: "brussels-roundtable",
+    Date: "2026-11-20",
+    Title: "Roundtable on energy resilience",
+    Category: "Event",
+    Impact: "40 policy makers briefed",
+    Summary: "A closed briefing for 40 policy makers on keeping Ukrainian cities powered.",
+    Campaign: "run-for-ukraine-2026",
+    "OPSEC checked": "SECRET-OPSEC-INITIALS",
+  }),
+  activity({
+    Slug: "kharkiv-stations-handover",
+    Date: "2026-09-12",
+    Title: "Передача зарядних станцій",
+    Category: "Fundraising",
+  }),
+  activity({
+    Slug: "pending-opsec",
+    Date: "2026-10-01",
+    Title: "Waiting for initials",
+    Category: "Opinion",
+    "OPSEC checked": null,
+  }),
+  activity({
+    Slug: "draft-activity",
+    Date: "2026-10-02",
+    Title: "Draft",
+    Category: "Event",
+    Published: false,
+  }),
+  activity({
+    Slug: "winter-appeal-talk",
+    Date: "2026-10-03",
+    Title: "Winter appeal talk",
+    Category: "Event",
+    Campaign: "winter-appeal-draft",
+  }),
+];
+
+export const ACTIVITY_SECRET_MARKERS = [
+  "SECRET-OPSEC-INITIALS",
+  "SECRET-PLACE",
+  "SECRET-PARTNERS",
+  "SECRET-TAGS",
+  "SECRET-SOURCE-LINK",
+  "SECRET-MEDIA-LINKS",
+  "SECRET-OUR-ROLE",
+  "SECRET-INTERNAL-NOTE",
+  "SECRET-UNLISTED-COLUMN",
+];
