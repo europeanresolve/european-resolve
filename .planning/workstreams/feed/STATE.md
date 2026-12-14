@@ -5,16 +5,16 @@ milestone_name: Our work
 current_phase: 20
 current_phase_name: Activity pages and fresh-slug router
 status: executing
-stopped_at: Completed 20-03-PLAN.md
-last_updated: "2026-12-14T20:44:32.480Z"
+stopped_at: Completed 20-04-PLAN.md
+last_updated: "2026-12-14T20:47:49.468Z"
 last_activity: 2026-12-14
 last_activity_desc: Phase 19 execution started
-state_head: 0573dfb4a33f77bd3bd687c3ff223cb03d84f2e0
+state_head: a6aeb6cf0ab6cab00584acc6a19d752405b7076f
 progress:
   total_phases: 6
   completed_phases: 0
   total_plans: 23
-  completed_plans: 15
+  completed_plans: 16
   percent: 0
 ---
 
@@ -69,6 +69,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 19 P08 | 15min | 2 tasks | 1 files |
 | Phase 20 P01 | 12min | 3 tasks | 4 files |
 | Phase 20 P03 | 14min | 3 tasks | 7 files |
+| Phase 20 P04 | 20min | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -99,6 +100,7 @@ Locked decisions: `.planning/notes/work-feed-architecture.md`. Research: `.plann
 - [Phase 19]: 19-08: build smoke script deletes .next/out after every run, binds loopback only, never wired into CI
 - [Phase 20]: 20-01: only HTTP 404 is not_found; every other fetchActivity failure is unavailable
 - [Phase 20]: 20-03: allowlist + urlTransform is the whole Markdown sanitiser; h1 stays allowed so the heading remap (# -> h2) works
+- [Phase 20]: 20-04: ShareLinks is one use client file; Copy link renders only after hydration and writes the canonical url prop, never location
 
 ### Pending Todos
 
@@ -127,8 +129,8 @@ Locked decisions: `.planning/notes/work-feed-architecture.md`. Research: `.plann
 
 ## Session Continuity
 
-Last session: 2026-12-14T20:44:32.385Z
-Stopped at: Completed 20-03-PLAN.md
+Last session: 2026-12-14T20:47:49.371Z
+Stopped at: Completed 20-04-PLAN.md
 Resume file: None
 
 ### Roadmap Evolution
