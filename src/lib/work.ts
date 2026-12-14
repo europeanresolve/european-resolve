@@ -159,6 +159,7 @@ export async function fetchActivity(
   slug: string,
   init: RequestInit = {},
 ): Promise<ActivityResult> {
+  if (!isRoutableSlug(slug)) return { status: "not_found" };
   try {
     const res = await fetchWithTimeout(
       `${BACKEND_URL}/activities/${encodeURIComponent(slug)}`,
@@ -188,11 +189,24 @@ export async function fetchActivity(
   }
 }
 
-// RED stubs: replaced in the GREEN commit.
-export function isRoutableSlug(_s: string): boolean {
-  return true;
+// Same rule as the backend slug check, plus "404": that segment is the
+// fallback route's own page and must never be fetched as an activity.
+const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+export function isRoutableSlug(s: string): boolean {
+  return SLUG_RE.test(s) && s !== "404";
 }
 
-export function slugFromPathname(_pathname: string): string | null {
-  return null;
+// Cloudflare serves the nested 404 page for every unmatched path under /work,
+// so the router must accept exactly one slug segment and nothing else.
+export function slugFromPathname(pathname: string): string | null {
+  const m = /^\/work\/([^/]+)\/?$/.exec(pathname);
+  if (!m) return null;
+  let slug: string;
+  try {
+    slug = decodeURIComponent(m[1]);
+  } catch {
+    return null;
+  }
+  return isRoutableSlug(slug) ? slug : null;
 }
