@@ -1,7 +1,8 @@
 ---
 phase: "20"
 slug: activity-pages-and-fresh-slug-router
-status: draft
+status: approved
+reviewed_at: "2026-12-14"
 shadcn_initialized: false
 preset: none
 created: "2026-12-14"
@@ -220,6 +221,7 @@ Not accent: body links, breadcrumb links and "See all our work" use Amber 100 (`
 - Meta reuses `ActivityMeta` (date `<time dateTime>` "5 December 2026", then the badge) with `justify-content: flex-start` on this page (variant prop or className, planner's choice). The component's own `gap: var(--space-2)` is kept. The badge separates date and category visually; no literal "·" is rendered (see Open item 3).
 - Campaign line: Meta style, `Campaign: {name}` from the existing `work.campaign` key, plain text (phase 21 makes it a link, CAMP-03). Absent when the activity has no campaign.
 - Missing impact: no lead element and no gap (D-01).
+- Long impact: the lead is clamped to 3 lines (`display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden`), ending in an ellipsis. Visual truncation only: the full text stays in the DOM for screen readers and in `og:description` and the RSS item description (UI-probe decision, user, 2026-12-14). The three skeleton lead bars already match the clamped maximum.
 
 ### Body (ACTP-04)
 
@@ -341,7 +343,7 @@ Ukrainian register rules in CLAUDE.md do not apply yet (English only). When thes
 
 ## UI Considerations
 
-Applicable state considerations resolved: 13 covered, 4 backstop, 1 unresolved
+Probe run 2026-12-14 on the approved spec (8 surfaces, 39 applicable categories, 1 unclassified). Resolved: 14 covered (explicit), 4 backstop, 6 dismissed, 0 unresolved. Date tile L was unclassified; the user confirmed it is a display-only surface whose overflow and loading cases are the tile rows below.
 
 | Category | Element(s) | Status | Resolution / Reason |
 |----------|------------|--------|---------------------|
@@ -359,10 +361,15 @@ Applicable state considerations resolved: 13 covered, 4 backstop, 1 unresolved
 | overflow | date tile L below 30rem | ✅ covered | Tile goes full width with 96px day and 24px padding so its content fits the 3/2 box at 320px, and the H1's first line stays above the fold at 320 x 568 |
 | long-text | H1 title, breadcrumb current item | ✅ covered | Both wrap (no clamp); the title uses `text-wrap: balance` and `overflow-wrap: break-word` |
 | long-text | body URLs and unbroken words | 🧪 backstop | `overflow-wrap: break-word` on the body; visual test with a 200-character URL at 320px |
-| long-text | impact lead | ⚠ unresolved | No clamp; the lead wraps freely and the content guide is assumed to keep impact lines short |
+| long-text | impact lead | ✅ covered | Clamped to 3 lines with an ellipsis (Header block); the full text stays in the DOM, `og:description` and RSS. A 300-character impact line at 320px and 1280px shows exactly 3 lines and no overflow |
 | zero-one-many | Copy link availability | 🧪 backstop | Without JS or `navigator.clipboard` the Copy link button is absent and the other five targets keep their order and spacing |
 | zero-one-many | body content | 🧪 backstop | XSS fixtures (raw HTML, `javascript:` and `data:` links, `<img>`) render as inert text, and the same body gives identical markup at build and in the browser |
 | long-text | category badge | 🧪 backstop | Badge never wraps (`nowrap`); with a long category the meta row wraps (phase 19 rule, re-checked at 320px) |
+| loading, error | Share row | ➖ dismissed | Static links built from the canonical URL; nothing is fetched, so there is no loading or error state |
+| empty | Share row | ➖ dismissed | Always at least the five link targets; Copy link absence is the backstop row above |
+| loading | Copy link | ➖ dismissed | The clipboard write settles immediately; no pending state is shown |
+| long-text | Copy link status | ➖ dismissed | Fixed short strings ("Link copied", "Couldn't copy the link"), no user content |
+| loading | body | ➖ dismissed | Renders synchronously with the article; never loads on its own (the article loading row covers it) |
 
 <!-- Rows replaced, not appended, on a probe re-run. -->
 
@@ -383,7 +390,7 @@ New npm dependency this phase: `remark-gfm` (CONTEXT carried-forward decision, r
 
 None blocks planning. Each has a default the executor builds.
 
-1. **`FIGMA-OPEN` values.** Tile L outer size (25rem, 3/2), padding (`--space-8`), the 30rem step; spacing between breadcrumbs, tile, H1 and lead; the left-aligned 48rem article column; H1 at 44/28px; lead and body h2 at 22/18px; skeleton look. Confirm against the Figma "Components" page (D-02a) before the checker approves; every change is CSS-only.
+1. **`FIGMA-OPEN` values.** Tile L outer size (25rem, 3/2), padding (`--space-8`), the 30rem step; spacing between breadcrumbs, tile, H1 and lead; the left-aligned 48rem article column; H1 at 44/28px; lead and body h2 at 22/18px; skeleton look. Confirm against the Figma "Components" page (D-02a) before execution; every change is CSS-only.
 2. **Share icon files.** D-09 names `linkedin.png`, `facebook.png`, `bluesky.png` and a new `whatsapp.png`. Those 1024px files are framed squares, while email and link exist only as unframed 56px `-sig` glyphs. Default: use the `-sig` family for all six and add `whatsapp-sig.png`, so the row has one style (the 56px source renders sharp at 24px on 2x screens). If the owner wants the framed style, email and link icons in that style must be drawn too.
 3. **"Date · Category".** D-02 writes the meta line with a middle dot. Phase 19's meta shows the date and a badge, which already separates them. Default: no literal dot. Add one only if the owner asks.
 4. **External links in the body** open in the same tab (Claude's Discretion). Switch to new tab only on request; it then needs `rel="noopener noreferrer"` and a "(opens in a new tab)" cue.
@@ -396,12 +403,12 @@ None blocks planning. Each has a default the executor builds.
 
 ## Checker Sign-Off
 
-- [ ] Dimension 1 Copywriting: PASS
-- [ ] Dimension 2 Visuals: PASS
-- [ ] Dimension 3 Color: PASS
-- [ ] Dimension 4 Typography: PASS
-- [ ] Dimension 5 Spacing: PASS
-- [ ] Dimension 6 Registry Safety: PASS
-- [ ] Dimension 7 Inventory Provenance: PASS (not applicable, `Tool: none`)
+- [x] Dimension 1 Copywriting: PASS
+- [x] Dimension 2 Visuals: PASS
+- [x] Dimension 3 Color: PASS
+- [x] Dimension 4 Typography: FLAG (phase-owned roles meet the limit per viewport: 3 sizes, 2 weights; 28/18 are responsive steps of Display/Heading; inherited styles exempt under D-21, which also covers their reuse for the campaign line, Share label and copy status)
+- [x] Dimension 5 Spacing: PASS
+- [x] Dimension 6 Registry Safety: PASS
+- [x] Dimension 7 Inventory Provenance: PASS (not applicable, `Tool: none`)
 
-**Approval:** pending
+**Approval:** approved 2026-12-14 (gsd-ui-checker, revision 1). `FIGMA-OPEN` values (Open item 1) were not checked against Figma; approval does not cover them.
