@@ -37,7 +37,7 @@ Not in this phase: `/work/<slug>` pages, RSS (phase 20); campaign pages and camp
 - **D-19:** The "today or earlier" filter (FEED-03) runs at build and again on every refresh, using today's date in Europe/Brussels. A future-dated activity then appears on the day it becomes current, before the nightly rebuild. The backend may filter too; the site doesn't rely on it.
 
 ### Superseded (kept for traceability)
-- **D-01, D-02, D-03, D-04, D-05, D-06, D-09, D-13, D-14, D-15, D-16** from 2026-12-07 are replaced by D-20 to D-31 below. D-16's refresh behaviour carries over to the carousel as D-22.
+Decisions D-01 to D-06, D-09, and D-13 to D-16 from 2026-12-07 are replaced by D-20 to D-32 below (informational, not tracked). The refresh behaviour of the old teaser decision carries over to the carousel as D-22.
 
 ### Card model (design A)
 - **D-20:** The carousel card shows exactly four fields and links as a whole to `/work/<slug>`: tile or photo slot, date, category badge, title. No impact line (the carousel is a teaser; results show on the `/work` row and the activity page), no campaign tag, no place, partners, tags or links. Cards are top-aligned.
@@ -62,7 +62,7 @@ Not in this phase: `/work/<slug>` pages, RSS (phase 20); campaign pages and camp
 
 ### Backend and data consequences (for phase 18 and later)
 - **D-31:** `GET /activities` and `GET /activities/:slug` expose only the fields the site shows: title, slug, date, category, impact, summary, campaign, and the body (slug route only). Place, partners, tags, source link, media links and "our role" stay in the sheet for internal tracking and never reach the browser. Phase 18 therefore drops `tags`, `media_links`, `legacy_thumbnail` and its alt and credit columns, `place` and `partners` from the API, adds `summary`, and swaps the type list for the four categories. SRC-09 (source link validation) and the `LEGACY_THUMBNAIL_CUTOFF` env var go away with them.
-- **D-32:** The OPSEC gate no longer keys off a `delivery` category (there is none). Every activity needs `opsec_checked` filled before it publishes, as campaigns already do. This amends SRC-06 to "an activity or a campaign is not published until its `opsec_checked` column is filled", and the content guide's OPSEC section applies to every row.
+- **D-32 [informational]:** Implemented in phase 18, not here. The OPSEC gate no longer keys off a `delivery` category (there is none). Every activity needs `opsec_checked` filled before it publishes, as campaigns already do. This amends SRC-06 to "an activity or a campaign is not published until its `opsec_checked` column is filled", and the content guide's OPSEC section applies to every row.
 
 ### Claude's Discretion
 - Component split and file names (for example `ActivityCarousel`, `ActivityCard`, `ActivityRow`, `DateTile`), and how `src/lib/work.ts` and `work-build.ts` divide shared versus build-only code.

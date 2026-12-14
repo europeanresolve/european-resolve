@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 milestone: v1.3
 milestone_name: Our work
-current_phase: 18
-current_phase_name: Activities and campaigns API
-status: verifying
+current_phase: 19
+current_phase_name: Our work feed
+status: executing
 stopped_at: Phase 20 context updated (design A feedback)
-last_updated: "2026-12-14T05:17:33.800Z"
+last_updated: "2026-12-14T05:22:55.034Z"
 last_activity: 2026-12-14
 last_activity_desc: Phase 18 execution started
-state_head: 6102580ad9fcff93374e7026e76ed50cb41028e6
+state_head: 1b58b2cbb2a192ebcf824cbf7d46beadd677d360
 progress:
   total_phases: 6
   completed_phases: 0
-  total_plans: 12
+  total_plans: 13
   completed_plans: 5
   percent: 0
 ---
@@ -29,9 +29,9 @@ See: .planning/PROJECT.md (updated 2026-11-30). Workstream `feed`: requirements 
 
 ## Current Position
 
-Phase: 18 (Activities and campaigns API) — EXECUTING
+Phase: 19 (Our work feed) — READY TO EXECUTE
 Plan: 5 of 5
-Status: Phase complete — ready for verification
+Status: Ready to execute
 Last activity: 2026-12-14 - Completed quick task 261214-30g: point work content guide and env example at website/work/
 
 Progress: [░░░░░░░░░░] 0%
