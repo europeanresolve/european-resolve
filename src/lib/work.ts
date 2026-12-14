@@ -153,10 +153,37 @@ export function activityHref(slug: string): string {
   return `/work/${encodeURIComponent(slug)}`;
 }
 
-// RED stub: replaced in the GREEN commit.
+// Never throws. Only an HTTP 404 means "no such activity"; every other
+// failure is "unavailable" so a backend outage never reads as a missing page.
 export async function fetchActivity(
-  _slug: string,
-  _init: RequestInit = {},
+  slug: string,
+  init: RequestInit = {},
 ): Promise<ActivityResult> {
-  return { status: "unavailable" };
+  try {
+    const res = await fetchWithTimeout(
+      `${BACKEND_URL}/activities/${encodeURIComponent(slug)}`,
+      init,
+      API_TIMEOUT_MS,
+    );
+    if (res.status === 404) return { status: "not_found" };
+    if (!res.ok) return { status: "unavailable" };
+    const body = (await res.json()) as { activity: Record<string, unknown> };
+    const a = body.activity;
+    // Named keys, never a spread: unlisted backend fields must not leak.
+    return {
+      status: "ok",
+      activity: {
+        slug: a.slug as string,
+        title: a.title as string,
+        date: a.date as string,
+        category: a.category as string,
+        impact: a.impact as string | null,
+        summary: a.summary as string | null,
+        campaign: a.campaign as string | null,
+        body: a.body as string | null,
+      },
+    };
+  } catch {
+    return { status: "unavailable" };
+  }
 }

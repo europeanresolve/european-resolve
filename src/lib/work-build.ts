@@ -3,6 +3,7 @@ import { cache } from "react";
 import {
   brusselsToday,
   fetchActivities,
+  fetchActivity,
   fetchCampaigns,
   visibleActivities,
   type Activity,
@@ -43,7 +44,15 @@ export async function loadCampaignsOrThrow(): Promise<Campaign[]> {
   return list;
 }
 
-// RED stub: replaced in the GREEN commit.
+// cache(): generateMetadata and the page share one fetch per build.
 export const loadActivityOrThrow = cache(
-  async (_slug: string): Promise<ActivityDetail> => ({}) as ActivityDetail,
+  async (slug: string): Promise<ActivityDetail> => {
+    const result = await fetchActivity(slug);
+    if (result.status !== "ok") {
+      throw new Error(
+        `work: GET /activities/${slug} ${result.status}. Refusing to build.`,
+      );
+    }
+    return result.activity;
+  },
 );
