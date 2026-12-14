@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createRecord, readSheet } from "./storage.js";
+import { createRecord, readDocument, readSheet } from "./storage.js";
 
 const storage = {
   url: "http://drive.internal:8080",
@@ -146,5 +146,50 @@ describe("readSheet", () => {
     await expect(readSheet(storage, "/p")).rejects.toThrow("sheet read returned no items");
     vi.stubGlobal("fetch", reply(200, { items: [], nextCursor: "abc" }));
     await expect(readSheet(storage, "/p")).rejects.toThrow("sheet read is paginated");
+  });
+});
+
+describe("readDocument (SRC-03)", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const stub = (status: number, body: unknown = {}) => {
+    const fetchMock = vi.fn(async () =>
+      new Response(JSON.stringify(body), {
+        status,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    return fetchMock;
+  };
+
+  it("SRC-03 returns the markdown with a bearer key and a timeout", async () => {
+    const fetchMock = stub(200, { name: "a.docx", markdown: "Text" });
+    await expect(readDocument(storage, "/v1/c/a.docx")).resolves.toBe("Text");
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("http://drive.internal:8080/v1/c/a.docx");
+    expect((init.headers as Record<string, string>).authorization).toBe("Bearer test-key");
+    expect(init.signal).toBeInstanceOf(AbortSignal);
+  });
+
+  it("SRC-03 returns null for a missing document (D-07)", async () => {
+    stub(404);
+    await expect(readDocument(storage, "/v1/c/a.docx")).resolves.toBeNull();
+  });
+
+  it.each([500, 502, 503, 401, 403])("SRC-03 throws on status %i (D-08)", async (status) => {
+    stub(status);
+    await expect(readDocument(storage, "/v1/c/a.docx")).rejects.toThrow(
+      `document read returned ${status}`,
+    );
+  });
+
+  it("SRC-03 throws when a 200 carries no markdown string (D-08)", async () => {
+    stub(200, { name: "a.docx" });
+    await expect(readDocument(storage, "/v1/c/a.docx")).rejects.toThrow(
+      "document read returned no markdown",
+    );
   });
 });
