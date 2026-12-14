@@ -5,6 +5,8 @@ import {
   buildHeaderMap,
   isBlankRow,
   isPlainObject,
+  isPublished,
+  isValidSlug,
   readCalendarDate,
   readOptionalString,
   readRequiredString,
@@ -51,6 +53,7 @@ export const parseCampaigns = (
   assertColumns(headerMap, CAMPAIGN_REQUIRED, "campaigns");
 
   const campaigns: Omit<Campaign, "stats">[] = [];
+  const seen = new Set<string>();
   rows.forEach((row, index) => {
     const rowNum = index + 2;
     if (!isPlainObject(row)) {
@@ -59,15 +62,37 @@ export const parseCampaigns = (
     if (isBlankRow(row)) {
       return;
     }
+    // D-04: a draft is not an error, so it is skipped before any validation.
+    if (!isPublished(row[headerMap.get("published")!])) {
+      return;
+    }
+    // Warnings carry the row number and reason only, never cell text.
     const skip = (reason: string) =>
       log.warn(`campaigns row ${rowNum} skipped: ${reason}`);
 
-    const slug = readRequiredString(row, headerMap.get("slug")!);
-    const name = readRequiredString(row, headerMap.get("name")!);
-    if (!slug.ok || !name.ok) {
-      return skip("missing slug or name");
+    // SRC-06 as amended: a published campaign needs the checker's initials.
+    const opsec = row[headerMap.get("opsec checked")!];
+    if (typeof opsec !== "string" || opsec.trim() === "") {
+      return skip("not OPSEC-checked");
     }
-    const status = String(row[headerMap.get("status")!]).trim().toLowerCase();
+
+    const slug = readRequiredString(row, headerMap.get("slug")!);
+    if (!slug.ok) {
+      return skip(slug.reason === "missing" ? "missing slug" : "invalid slug");
+    }
+    if (slug.value === "404") {
+      return skip("reserved slug");
+    }
+    if (!isValidSlug(slug.value)) {
+      return skip("invalid slug");
+    }
+    const name = readRequiredString(row, headerMap.get("name")!);
+    if (!name.ok) {
+      return skip(name.reason === "missing" ? "missing name" : "invalid name type");
+    }
+    const rawStatus = row[headerMap.get("status")!];
+    const status =
+      typeof rawStatus === "string" ? rawStatus.trim().toLowerCase() : "";
     if (!(CAMPAIGN_STATUSES as readonly string[]).includes(status)) {
       return skip("unknown status");
     }
@@ -75,12 +100,16 @@ export const parseCampaigns = (
     if (!beneficiary.ok) {
       return skip("invalid beneficiary type");
     }
-    const asOf = readCalendarDate(
-      headerMap.has("as of") ? row[headerMap.get("as of")!] : null,
-    );
+    const asOfKey = headerMap.get("as of");
+    const asOf = readCalendarDate(asOfKey === undefined ? null : row[asOfKey]);
     if (!asOf.ok) {
       return skip("invalid as of date");
     }
+    if (seen.has(slug.value)) {
+      return skip("duplicate slug");
+    }
+    seen.add(slug.value);
+
     campaigns.push({
       slug: slug.value,
       name: name.value,
@@ -94,31 +123,75 @@ export const parseCampaigns = (
 
 export const parseCampaignStats = (
   rows: unknown[],
-  _publishedSlugs: ReadonlySet<string>,
-  _log: Log,
+  publishedSlugs: ReadonlySet<string>,
+  log: Log,
 ): Map<string, CampaignStat[]> => {
-  const stats = new Map<string, CampaignStat[]>();
+  const result = new Map<string, CampaignStat[]>();
   if (rows.length === 0) {
-    return stats;
+    return result;
   }
   const headerMap = buildHeaderMap(rows, "campaign stats");
   assertColumns(headerMap, ["campaign", "value", "label"], "campaign stats");
 
-  for (const row of rows) {
-    if (!isPlainObject(row) || isBlankRow(row)) {
-      continue;
+  const ordered = new Map<string, { stat: CampaignStat; order: number | null }[]>();
+  rows.forEach((row, index) => {
+    const rowNum = index + 2;
+    if (!isPlainObject(row)) {
+      throw new Error("campaign stats sheet invalid row");
     }
-    const campaign = String(row[headerMap.get("campaign")!]).trim();
+    if (isBlankRow(row)) {
+      return;
+    }
+    const skip = (reason: string) =>
+      log.warn(`campaign stats row ${rowNum} skipped: ${reason}`);
+
+    // One reason for unknown, draft and OPSEC-pending: the log never reveals held-back campaigns.
+    const campaign = readRequiredString(row, headerMap.get("campaign")!);
+    if (!campaign.ok || !publishedSlugs.has(campaign.value)) {
+      return skip("unknown or unpublished campaign");
+    }
+    const value = row[headerMap.get("value")!];
+    if (typeof value !== "number" || !Number.isFinite(value)) {
+      return skip("value is not a number");
+    }
+    const label = readRequiredString(row, headerMap.get("label")!);
+    if (!label.ok) {
+      return skip("missing label");
+    }
     const unit = readOptionalString(row, headerMap.get("unit"));
-    const list = stats.get(campaign) ?? [];
-    list.push({
-      value: row[headerMap.get("value")!] as number,
-      unit: unit.ok ? unit.value : null,
-      label: String(row[headerMap.get("label")!]).trim(),
-    });
-    stats.set(campaign, list);
+    if (!unit.ok) {
+      return skip("invalid unit type");
+    }
+    const orderKey = headerMap.get("order");
+    const rawOrder = orderKey === undefined ? null : row[orderKey];
+    let order: number | null = null;
+    if (typeof rawOrder === "number" && Number.isFinite(rawOrder)) {
+      order = rawOrder;
+    } else if (
+      rawOrder !== null &&
+      !(typeof rawOrder === "string" && rawOrder.trim() === "")
+    ) {
+      return skip("invalid order");
+    }
+
+    const list = ordered.get(campaign.value) ?? [];
+    list.push({ stat: { value, unit: unit.value, label: label.value }, order });
+    ordered.set(campaign.value, list);
+  });
+
+  for (const [slug, list] of ordered) {
+    // Array.prototype.sort is stable, so ties keep sheet order.
+    list.sort(
+      (a, b) =>
+        (a.order ?? Number.POSITIVE_INFINITY) -
+          (b.order ?? Number.POSITIVE_INFINITY) || 0,
+    );
+    result.set(
+      slug,
+      list.map((e) => e.stat),
+    );
   }
-  return stats;
+  return result;
 };
 
 export const registerCampaigns = (
