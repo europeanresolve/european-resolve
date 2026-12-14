@@ -6,6 +6,8 @@ export type OriginCheck = (origin: string) => boolean;
 /** GET routes (positions, campaigns, activities): missing Origin is allowed; echo ACAO only for allowed origins. */
 export type AllowedOriginCorsMode = "reflect-if-allowed" | "require-allowed";
 
+// Three or more labels keeps a value such as pages.dev from opening CORS to every Pages site.
+const PREVIEW_SUFFIX = /^[a-z0-9-]+(\.[a-z0-9-]+){2,}$/;
 const PREVIEW_LABEL = /^[a-z0-9-]{1,63}$/;
 
 /** Exact origins, plus `https://<one DNS label>.<previewSuffix>` when the suffix is non-empty. */
@@ -13,6 +15,11 @@ export const makeOriginCheck = (
   exact: readonly string[],
   previewSuffix: string,
 ): OriginCheck => {
+  if (previewSuffix && !PREVIEW_SUFFIX.test(previewSuffix)) {
+    throw new Error(
+      "PREVIEW_ORIGIN_SUFFIX must be a hostname with at least three labels, such as european-resolve.pages.dev",
+    );
+  }
   const set = new Set(exact);
   const tail = previewSuffix ? `.${previewSuffix}` : "";
   const head = "https://";
