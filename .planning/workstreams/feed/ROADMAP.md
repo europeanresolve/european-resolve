@@ -88,13 +88,13 @@ Plans:
   3. On the Cloudflare preview, `/work/<slug>` for an activity published after the build shows that activity, an unknown slug shows a not-found message, the fallback page carries `noindex`, and pre-built pages are still served as their own HTML.
   4. A body renders headings, lists, links and tables. XSS fixtures (raw HTML, `javascript:` and `data:` links) render inert, and the same body produces the same output on a pre-built page and on the fresh-slug page.
   5. A feed reader subscribed to `/work/feed.xml` lists the activities, and each item opens its `/work/<slug>` page.
-**Plans**: 3/10 plans executed
+**Plans**: 4/10 plans executed
 **Wave 1**
 - [x] 20-01-PLAN.md - Data layer: by-slug fetch with ok, not_found and unavailable, slug rules, one date rule, fail-closed per-slug loader
 - [ ] 20-02-PLAN.md - Wave 0: nested 404 route and one slug page spike, fixture backend, Cloudflare preview check (human gate)
 - [x] 20-03-PLAN.md - Safe Markdown body renderer, one shared policy, remark-gfm, XSS fixtures
 - [x] 20-04-PLAN.md - The 19 new work.* strings and the Share row with Copy link and the WhatsApp icon
-- [ ] 20-05-PLAN.md - RSS feed at /work/feed.xml and the async sitemap with every activity page
+- [x] 20-05-PLAN.md - RSS feed at /work/feed.xml and the async sitemap with every activity page
 
 **Wave 2** *(blocked on Wave 1 completion)*
 - [ ] 20-06-PLAN.md - Activity article, date tile L and the left-aligned meta line
