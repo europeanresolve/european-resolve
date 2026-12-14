@@ -8,6 +8,9 @@ import {
   act,
 } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import sharp from "sharp";
 import { ShareLinks, type ShareLabels } from "@/components/ui/ShareLinks";
 import { t } from "@/locales";
 
@@ -237,5 +240,44 @@ describe("ShareLinks Copy link", () => {
     );
     expect(html).not.toContain("<button");
     expect(html).not.toContain('role="status"');
+  });
+});
+
+describe("ShareLinks styles and icon", () => {
+  const css = readFileSync(
+    path.join(process.cwd(), "src/components/ui/ShareLinks.module.css"),
+    "utf8",
+  );
+
+  it.each([
+    "2.75rem",
+    "1.5rem",
+    "gap: 0",
+    "1px solid var(--color-border-subtle)",
+    "margin-top: var(--space-12)",
+    "padding-top: var(--space-6)",
+    "var(--color-black-05)",
+    "var(--color-black-10)",
+    "outline: var(--focus-ring)",
+    "outline-offset: var(--focus-offset)",
+    "prefers-reduced-motion",
+  ])("module css contains %s", (needle) => {
+    expect(css).toContain(needle);
+  });
+
+  it("does not use mix-blend-mode", () => {
+    expect(css).not.toContain("mix-blend-mode");
+  });
+
+  it("whatsapp-sig.png is 56x56, opaque, on Paper", async () => {
+    const file = path.join(process.cwd(), "public/icons/whatsapp-sig.png");
+    const meta = await sharp(file).metadata();
+    expect(meta.width).toBe(56);
+    expect(meta.height).toBe(56);
+    expect(meta.hasAlpha).toBe(false);
+    const raw = await sharp(file).raw().toBuffer();
+    [245, 242, 235].forEach((v, i) =>
+      expect(Math.abs(raw[i] - v)).toBeLessThanOrEqual(3),
+    );
   });
 });
