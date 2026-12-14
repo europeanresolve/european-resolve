@@ -65,8 +65,6 @@ Header matching ignores capital letters and extra spaces. "Required" means the r
 | Published | Yes | Tick the checkbox (TRUE). The text `yes` or `true` also counts. | Draft: the row is never published, never checked and never logged |
 | OPSEC checked | Yes | The checker's initials as text. A ticked checkbox does not count. | Row not published and logged with its row number |
 
-The category list is to be confirmed by the maintainer. Do not rely on the four values above until this note is gone.
-
 ### Campaigns tab
 
 | Column | Required | What to type | If empty |
