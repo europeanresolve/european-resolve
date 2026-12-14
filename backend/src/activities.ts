@@ -211,23 +211,36 @@ export const registerActivities = (
       },
     },
     async (request, reply) => {
-      const [activityRows, campaignRows] = await Promise.all([
-        deps.readWorkSheet("Activities"),
-        deps.readWorkSheet("Campaigns"),
-      ]);
-      const published = new Set(
-        parseCampaigns(campaignRows, request.log).map((c) => c.slug),
-      );
-      const activity = parseActivities(activityRows, published, request.log).find(
-        (a) => a.slug === request.params.slug,
-      );
-      if (!activity) {
-        return reply.callNotFound();
+      try {
+        const [activityRows, campaignRows] = await Promise.all([
+          deps.readWorkSheet("Activities"),
+          deps.readWorkSheet("Campaigns"),
+        ]);
+        const published = new Set(
+          parseCampaigns(campaignRows, request.log).map((c) => c.slug),
+        );
+        const activity = parseActivities(activityRows, published, request.log).find(
+          (a) => a.slug === request.params.slug,
+        );
+        if (!activity) {
+          return reply.callNotFound();
+        }
+        const markdown = await deps.readActivityBody(activity.slug);
+        if (markdown === null) {
+          request.log.info({ slug: activity.slug }, "activity has no body document");
+        }
+        const body = stripImages(markdown ?? "");
+        return reply
+          .header("cache-control", "public, max-age=60")
+          .send({ activity: { ...activity, body: body.trim() === "" ? null : body } });
+      } catch (err) {
+        // D-08: never a response that looks like an empty body.
+        request.log.error({ err }, "activity read failed");
+        return reply
+          .header("cache-control", "no-store")
+          .code(503)
+          .send({ error: "activities_unavailable" });
       }
-      const markdown = await deps.readActivityBody(activity.slug);
-      return reply
-        .header("cache-control", "public, max-age=60")
-        .send({ activity: { ...activity, body: stripImages(markdown ?? "") } });
     },
   );
 };
