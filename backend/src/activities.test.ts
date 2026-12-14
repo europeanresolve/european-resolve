@@ -5,6 +5,7 @@ import {
   ACTIVITY_ROWS,
   ACTIVITY_SECRET_MARKERS,
   CAMPAIGN_ROWS,
+  STAT_ROWS,
   type SheetRow,
 } from "./fixtures/work.js";
 
@@ -517,5 +518,159 @@ describe("GET /activities/:slug missing and failing documents (SRC-03)", () => {
     expect(res.statusCode).toBe(503);
     expect(res.json()).toEqual({ error: "activities_unavailable" });
     expect(res.headers["cache-control"]).toBe("no-store");
+  });
+});
+
+describe("GET /activities/:slug not found and headers (SRC-03, SRC-06)", () => {
+  const ORIGIN = "https://european-resolve.org";
+  const sheets = (activities: unknown[] = ACTIVITY_ROWS) =>
+    vi.fn(async (tab: string) => (tab === "Activities" ? activities : CAMPAIGN_ROWS));
+  const make = (
+    readActivityBody = vi.fn(async (_slug: string): Promise<string | null> => "Body text"),
+    readWorkSheet: (tab: string) => Promise<unknown[]> = sheets(),
+  ) => ({
+    readActivityBody,
+    app: buildApp({ readWorkSheet, readActivityBody, allowedOrigins: [ORIGIN] }),
+  });
+  const get = (app: ReturnType<typeof buildApp>, url: string, headers = {}) =>
+    app.inject({ method: "GET", url, headers });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it.each([
+    "/activities/draft-activity",
+    "/activities/pending-opsec",
+    "/activities/no-such-slug",
+    "/activities/Bad%20Slug",
+    "/activities/404",
+    "/activities/..%2F..%2Fsecret",
+    "/activities/BRUSSELS-ROUNDTABLE",
+    "/activities/",
+  ])("SRC-03 answers one not_found for %s and reads no document", async (url) => {
+    const { app, readActivityBody } = make();
+    const res = await get(app, url);
+    expect(res.statusCode).toBe(404);
+    expect(res.json()).toEqual({ error: "not_found" });
+    expect(res.headers["cache-control"]).toBe("no-store");
+    expect(readActivityBody).not.toHaveBeenCalled();
+  });
+
+  it("SRC-03 answers a held-back slug exactly like an unknown slug (prohibition)", async () => {
+    const { app } = make();
+    const seen = [];
+    for (const slug of ["draft-activity", "pending-opsec", "no-such-slug"]) {
+      const res = await get(app, `/activities/${slug}`, { origin: ORIGIN });
+      seen.push([res.statusCode, res.body, res.headers["cache-control"], res.headers.vary]);
+    }
+    expect(seen[1]).toEqual(seen[0]);
+    expect(seen[2]).toEqual(seen[0]);
+  });
+
+  it.each(ACTIVITY_CATEGORIES)(
+    "SRC-06 a %s activity needs the checker's initials (D-25)",
+    async (category) => {
+      const pending = row({ Slug: "x-activity", Category: category, "OPSEC checked": null });
+      const held = make(undefined, sheets([pending]));
+      const res = await get(held.app, "/activities/x-activity");
+      expect(res.statusCode).toBe(404);
+      expect(res.json()).toEqual({ error: "not_found" });
+      expect(held.readActivityBody).not.toHaveBeenCalled();
+
+      const checked = make(undefined, sheets([{ ...pending, "OPSEC checked": "SO" }]));
+      expect((await get(checked.app, "/activities/x-activity")).statusCode).toBe(200);
+    },
+  );
+
+  it("SRC-03 reads the document once, with the matched row's slug", async () => {
+    const { app, readActivityBody } = make();
+    await get(app, "/activities/brussels-roundtable");
+    expect(readActivityBody).toHaveBeenCalledTimes(1);
+    expect(readActivityBody).toHaveBeenCalledWith("brussels-roundtable");
+  });
+
+  it("SRC-03 answers 503 no-store when a tab is unreadable", async () => {
+    const { app } = make(undefined, async () => {
+      throw new Error("sheet read returned 500");
+    });
+    const res = await get(app, "/activities/brussels-roundtable");
+    expect(res.statusCode).toBe(503);
+    expect(res.json()).toEqual({ error: "activities_unavailable" });
+    expect(res.headers["cache-control"]).toBe("no-store");
+  });
+
+  it("SRC-03 caches a 200 for 60 s; 200, 404 and 503 reflect an allowed origin and vary on Origin", async () => {
+    const ok = await get(make().app, "/activities/brussels-roundtable", { origin: ORIGIN });
+    expect(ok.statusCode).toBe(200);
+    expect(ok.headers["cache-control"]).toBe("public, max-age=60");
+    const missing = await get(make().app, "/activities/nope", { origin: ORIGIN });
+    const failing = await get(
+      make(vi.fn(async () => { throw new Error("document read returned 500"); })).app,
+      "/activities/brussels-roundtable",
+      { origin: ORIGIN },
+    );
+    for (const res of [ok, missing, failing]) {
+      expect(res.headers["access-control-allow-origin"]).toBe(ORIGIN);
+      expect(String(res.headers.vary)).toMatch(/origin/i);
+    }
+    expect(missing.statusCode).toBe(404);
+    expect(failing.statusCode).toBe(503);
+  });
+
+  it("SRC-03 unset WORK_ACTIVITY_DOCS_PATH answers 503 without fetching a document", async () => {
+    vi.stubEnv("STORAGE_API_URL", "http://drive.internal:8080");
+    vi.stubEnv("STORAGE_API_KEY", "test-key");
+    vi.stubEnv("WORK_WORKBOOK_PATH", WORKBOOK);
+    vi.stubEnv("WORK_ACTIVITY_DOCS_PATH", "");
+    vi.resetModules();
+    const sheet = (name: string, items: unknown[]) =>
+      new Response(
+        JSON.stringify({ name, rowCount: items.length + 1, items, nextCursor: null }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      );
+    const fetchMock = vi.fn(async (url: string) =>
+      url.endsWith("/Activities")
+        ? sheet("Activities", ACTIVITY_ROWS)
+        : url.endsWith("/Campaigns")
+          ? sheet("Campaigns", CAMPAIGN_ROWS)
+          : new Response("{}", { status: 404 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    const { buildApp: freshBuildApp } = await import("./app.js");
+    const app = freshBuildApp();
+
+    expect((await get(app, "/activities/brussels-roundtable")).statusCode).toBe(503);
+    expect(fetchMock.mock.calls.some((c) => String(c[0]).endsWith(".docx"))).toBe(false);
+    expect((await get(app, "/activities")).statusCode).toBe(200);
+  });
+});
+
+describe("GET /activities, GET /activities/:slug and GET /campaigns never leak internal columns (SRC-02)", () => {
+  it("SRC-02 no internal column or marker reaches any of the three responses", async () => {
+    const app = buildApp({
+      readWorkSheet: async (tab) =>
+        tab === "Activities" ? ACTIVITY_ROWS : tab === "Campaigns" ? CAMPAIGN_ROWS : STAT_ROWS,
+      readActivityBody: async () => "Body text",
+    });
+    const list = await app.inject({ method: "GET", url: "/activities" });
+    const detail = await app.inject({ method: "GET", url: "/activities/brussels-roundtable" });
+    const campaigns = await app.inject({ method: "GET", url: "/campaigns" });
+    for (const res of [list, detail, campaigns]) {
+      expect(res.statusCode).toBe(200);
+      const json = res.body;
+      for (const marker of [...ACTIVITY_SECRET_MARKERS, "SECRET-INTERNAL-NOTE"]) {
+        expect(json).not.toContain(marker);
+      }
+      expect(json.toLowerCase()).not.toContain("published");
+      expect(json.toLowerCase()).not.toContain("opsec");
+    }
+    expect(Object.keys(detail.json().activity).sort()).toEqual(SEVEN_PLUS_BODY);
+    for (const c of campaigns.json().campaigns) {
+      expect(Object.keys(c).sort()).toEqual([
+        "asOf", "beneficiary", "name", "slug", "stats", "status",
+      ]);
+    }
   });
 });
