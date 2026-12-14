@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { FastifyInstance, FastifyReply, FastifyRequest } from "fastify";
-import { applyAllowedOriginCors } from "./allowedOriginCors.js";
+import { applyAllowedOriginCors, type OriginCheck } from "./allowedOriginCors.js";
 import { parsePositions, type ReadPositions } from "./positions.js";
 
 export type StoreVolunteer = (
@@ -8,9 +8,11 @@ export type StoreVolunteer = (
 ) => Promise<string>;
 
 const originGuard =
-  (allowed: ReadonlySet<string>) =>
+  (isAllowedOrigin: OriginCheck) =>
   async (request: FastifyRequest, reply: FastifyReply): Promise<void> => {
-    if (!applyAllowedOriginCors(request, reply, allowed, "require-allowed")) {
+    if (
+      !applyAllowedOriginCors(request, reply, isAllowedOrigin, "require-allowed")
+    ) {
       return reply.code(403).send({ error: "origin_not_allowed" });
     }
   };
@@ -120,10 +122,10 @@ export const registerVolunteer = (
   app: FastifyInstance,
   store: StoreVolunteer,
   readPositions: ReadPositions,
-  allowed: ReadonlySet<string>,
+  isAllowedOrigin: OriginCheck,
 ): void => {
   const limit = rateLimiter(10, 60 * 60 * 1000);
-  const guard = originGuard(allowed);
+  const guard = originGuard(isAllowedOrigin);
 
   app.options(
     "/volunteer-applications",

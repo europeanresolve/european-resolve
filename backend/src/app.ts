@@ -1,4 +1,5 @@
 import Fastify, { type FastifyError } from "fastify";
+import { makeOriginCheck } from "./allowedOriginCors.js";
 import { config } from "./config.js";
 import { registerPositions, type ReadPositions } from "./positions.js";
 import { createRecord, readSheet } from "./services/storage.js";
@@ -16,6 +17,7 @@ export const buildApp = (opts: {
   storeVolunteer?: StoreVolunteer;
   readPositions?: ReadPositions;
   allowedOrigins?: readonly string[];
+  previewOriginSuffix?: string;
   trustProxy?: string | false;
 } = {}) => {
   const app = Fastify({
@@ -58,8 +60,11 @@ export const buildApp = (opts: {
   const readPositions =
     opts.readPositions ??
     (() => readSheet(config.storage, config.storage.positionsPath));
-  const allowed = new Set(opts.allowedOrigins ?? config.http.allowedOrigins);
-  registerPositions(app, readPositions, allowed);
+  const isAllowedOrigin = makeOriginCheck(
+    opts.allowedOrigins ?? config.http.allowedOrigins,
+    opts.previewOriginSuffix ?? config.http.previewOriginSuffix,
+  );
+  registerPositions(app, readPositions, isAllowedOrigin);
 
   registerVolunteer(
     app,
@@ -67,7 +72,7 @@ export const buildApp = (opts: {
       ((record) =>
         createRecord(config.storage, "volunteer-applications", record)),
     readPositions,
-    allowed,
+    isAllowedOrigin,
   );
   return app;
 };
