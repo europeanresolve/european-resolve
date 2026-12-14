@@ -63,10 +63,10 @@ Plans:
 **Depends on**: Phase 18
 **Requirements**: FEED-01, FEED-02, FEED-03, FEED-04, FEED-05, FEED-06
 **Success Criteria** (what must be TRUE):
-  1. On the preview, a visitor follows the "Our work" nav item to `/work` and sees activities newest first. Each card shows date, title, impact line (when present), type, place and campaign, and the date matches the calendar date typed in the sheet. Activities dated after today are not listed.
+  1. On the preview, a visitor follows the "Our work" nav item to `/work` and sees activities newest first. Each row shows a date tile, date, category, title, and the impact line, summary and campaign name when present, and the date matches the calendar date typed in the sheet. Activities dated after today are not listed.
   2. A row published after the preview was built appears on `/work` when the page loads, with no rebuild. If that refresh fails, the pre-built list stays on screen.
   3. A build run with the backend stopped, or with activities or campaigns coming back empty, fails, so the previous deployment stays live.
-  4. The homepage shows the three newest activities with a link to `/work`, and `/work` is listed in the sitemap.
+  4. The homepage shows an "Our work" carousel of the five latest activities (date tile, date, category, title) with an "All activities" link to `/work`, and `/work` is listed in the sitemap.
 **Plans**: TBD
 **UI hint**: yes
 
