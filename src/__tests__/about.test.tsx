@@ -1,4 +1,6 @@
-import { describe, it, expect, vi, afterEach } from "vitest";
+vi.mock("server-only", () => ({}));
+
+import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 import { render, screen, cleanup } from "@testing-library/react";
 import AboutPage, { metadata } from "@/app/about/page";
 import Home, { metadata as homeMeta } from "@/app/page";
@@ -20,8 +22,46 @@ vi.mock("next/link", () => ({
   ),
 }));
 
+const stubWork = () =>
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(() =>
+      Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          activities: [
+            {
+              slug: "carols",
+              title: "Carols at Schuman",
+              date: "2025-03-01",
+              category: "Street action",
+              impact: null,
+              summary: null,
+              campaign: null,
+            },
+            {
+              slug: "op-ed",
+              title: "Op-ed in La Libre",
+              date: "2025-02-01",
+              category: "Media",
+              impact: null,
+              summary: null,
+              campaign: null,
+            },
+          ],
+        }),
+      }),
+    ),
+  );
+
+beforeEach(() => {
+  stubWork();
+});
+
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
 });
 
 const EM_DASH = "\u2014";
@@ -95,8 +135,8 @@ describe("/about page", () => {
 });
 
 describe("homepage", () => {
-  it("renders the Mission lead teaser and More about us link, no #about or #team", () => {
-    const { container } = render(<Home />);
+  it("renders the Mission lead teaser and More about us link, no #about or #team", async () => {
+    const { container } = render(await Home());
     expect(screen.getByText(LEAD)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "More about us" })).toHaveAttribute(
       "href",
@@ -109,18 +149,18 @@ describe("homepage", () => {
     ).toBeNull();
   });
 
-  it("teaser matches the /about Mission lead (drift guard)", () => {
+  it("teaser matches the /about Mission lead (drift guard)", async () => {
     const { container: about } = render(<AboutPage />);
     const lead = about.querySelector("#mission p")?.textContent;
     cleanup();
-    const { container: home } = render(<Home />);
+    const { container: home } = render(await Home());
     const teaser = home.querySelector("h1 + p")?.textContent;
     expect(lead).toBe(LEAD);
     expect(teaser).toBe(LEAD);
   });
 
-  it("contains no em dash and keeps its metadata", () => {
-    const { container } = render(<Home />);
+  it("contains no em dash and keeps its metadata", async () => {
+    const { container } = render(await Home());
     expect(container.textContent).not.toContain(EM_DASH);
     expect(homeMeta.title).toBe("European Resolve");
     expect(homeMeta.description).toBe(
@@ -152,16 +192,16 @@ describe("LegacyHashRedirect hop (LINK-03)", () => {
   it.each([
     ["#team", "/about#team"],
     ["#about", "/about#mission"],
-  ])("homepage at %s replaces history with %s", (hash, target) => {
+  ])("homepage at %s replaces history with %s", async (hash, target) => {
     const replace = stubLocation(hash);
-    render(<Home />);
+    render(await Home());
     expect(replace).toHaveBeenCalledTimes(1);
     expect(replace).toHaveBeenCalledWith(target);
   });
 
-  it.each(["", "#mission"])("homepage at %j does not redirect", (hash) => {
+  it.each(["", "#mission"])("homepage at %j does not redirect", async (hash) => {
     const replace = stubLocation(hash);
-    render(<Home />);
+    render(await Home());
     expect(replace).not.toHaveBeenCalled();
   });
 });

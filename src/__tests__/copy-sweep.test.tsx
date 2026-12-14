@@ -1,6 +1,8 @@
+vi.mock("server-only", () => ({}));
+
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { describe, it, expect, vi, afterEach } from "vitest";
+import { describe, it, expect, vi, afterEach, beforeEach } from "vitest";
 import { render, cleanup } from "@testing-library/react";
 import type { Metadata } from "next";
 import Home, { metadata as homeMeta } from "@/app/page";
@@ -26,8 +28,34 @@ vi.mock("next/link", () => ({
   ),
 }));
 
+beforeEach(() => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(() =>
+      Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async () => ({
+          activities: [
+            {
+              slug: "carols",
+              title: "Carols at Schuman",
+              date: "2025-03-01",
+              category: "Street action",
+              impact: null,
+              summary: null,
+              campaign: null,
+            },
+          ],
+        }),
+      }),
+    ),
+  );
+});
+
 afterEach(() => {
   cleanup();
+  vi.unstubAllGlobals();
 });
 
 // Draft or interim copy a visitor could read. Word-bounded so "drafted" passes.
@@ -71,7 +99,7 @@ describe("marker pattern self-test", () => {
 
 describe("rendered org pages contain no draft copy", () => {
   const renderers: [string, () => Promise<React.ReactElement>][] = [
-    ["Home", async () => <Home />],
+    ["Home", async () => await Home()],
     ["AboutPage", async () => <AboutPage />],
     ["PrivacyPage", async () => <PrivacyPage />],
     ["Nav", async () => <Nav />],
