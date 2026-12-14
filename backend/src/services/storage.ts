@@ -52,7 +52,8 @@ export const readSheet = async (
   }
   return body.items;
 };
-// Markdown of one .docx through the drive API.
+// Markdown of one .docx through the drive API. null only when the document does not
+// exist; a wrong folder or mount also looks like 404.
 export const readDocument = async (
   storage: { url: string; apiKey: string },
   path: string,
@@ -64,10 +65,16 @@ export const readDocument = async (
     signal: AbortSignal.timeout(5000),
   });
 
+  if (res.status === 404) {
+    return null;
+  }
   if (res.status !== 200) {
     throw new Error(`document read returned ${res.status}`);
   }
 
-  const body = (await res.json()) as { markdown: string };
+  const body = (await res.json()) as { markdown?: unknown };
+  if (typeof body.markdown !== "string") {
+    throw new Error("document read returned no markdown");
+  }
   return body.markdown;
 };
