@@ -112,7 +112,11 @@ describe("visibleActivities", () => {
   });
 
   it("does not mutate input and returns identical row objects", () => {
-    const cyr = makeActivity({ slug: "u", title: "Допомога \u{1F499}", date: "2026-01-01" });
+    const cyr = makeActivity({
+      slug: "u",
+      title: "Допомога \u{1F499}",
+      date: "2026-01-01",
+    });
     const later = makeActivity({ slug: "l", date: "2026-02-01" });
     const input = [cyr, later];
     const out = visibleActivities(input, "2026-12-14");
@@ -178,7 +182,10 @@ describe.each([
   it.each([
     ["a network error", { reject: new TypeError("down") }],
     ["a 503", { ok: false, status: 503 }],
-    ["unparseable JSON", { json: async () => Promise.reject(new SyntaxError()) }],
+    [
+      "unparseable JSON",
+      { json: async () => Promise.reject(new SyntaxError()) },
+    ],
     ["a null body", { json: async () => null }],
     ["a missing key", { json: async () => ({}) }],
     ["a non-array value", { json: async () => ({ [key]: "x" }) }],

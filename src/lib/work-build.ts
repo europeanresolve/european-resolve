@@ -27,5 +27,16 @@ export async function loadActivitiesOrThrow(): Promise<Activity[]> {
 }
 
 export async function loadCampaignsOrThrow(): Promise<Campaign[]> {
-  return [];
+  const list = await fetchCampaigns();
+  if (list === null) {
+    throw new Error(
+      "work: GET /campaigns failed (unreachable, non-2xx or malformed). Refusing to build.",
+    );
+  }
+  if (list.length === 0) {
+    throw new Error(
+      "work: GET /campaigns returned no campaigns. Refusing to build.",
+    );
+  }
+  return list;
 }

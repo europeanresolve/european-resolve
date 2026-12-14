@@ -105,7 +105,9 @@ describe("loadCampaignsOrThrow", () => {
     const list = [{ slug: "r4u", name: "Run for Ukraine 2026" }];
     const fn = respond({ campaigns: list });
     await expect(loadCampaignsOrThrow()).resolves.toEqual(list);
-    expect(fn.mock.calls[0][0]).toBe("https://api.european-resolve.org/campaigns");
+    expect(fn.mock.calls[0][0]).toBe(
+      "https://api.european-resolve.org/campaigns",
+    );
   });
 
   it("throws on a network error", async () => {

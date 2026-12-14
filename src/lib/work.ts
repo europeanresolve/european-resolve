@@ -70,10 +70,7 @@ export function brusselsToday(now: Date = new Date()): string {
 
 // ISO dates compare correctly as strings; Array.sort is stable, so equal
 // dates keep backend order.
-export function visibleActivities(
-  list: Activity[],
-  today: string,
-): Activity[] {
+export function visibleActivities(list: Activity[], today: string): Activity[] {
   return list
     .filter((a) => typeof a.date === "string" && a.date <= today)
     .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
@@ -112,29 +109,39 @@ export function dateParts(
 }
 
 export function fetchCampaigns(
-  _init: RequestInit = {},
+  init: RequestInit = {},
 ): Promise<Campaign[] | null> {
-  return Promise.resolve(null);
+  return fetchList<Campaign>("/campaigns", "campaigns", init);
 }
 
-export function campaignNames(_list: Campaign[]): Record<string, string> {
-  return {};
+export function campaignNames(list: Campaign[]): Record<string, string> {
+  return Object.fromEntries(list.map((c) => [c.slug, c.name]));
 }
 
+// hasOwn: a plain lookup would return Object.prototype members for slugs
+// like "constructor", and a campaign line must never show a function.
 export function campaignName(
-  _names: Record<string, string>,
-  _slug: string | null,
+  names: Record<string, string>,
+  slug: string | null,
 ): string | undefined {
-  return undefined;
+  return slug !== null && Object.hasOwn(names, slug) ? names[slug] : undefined;
 }
 
+// Function replacer: a string replacement would interpret "$&" and "$1" in a
+// campaign name.
 export function fillTemplate(
   template: string,
-  _values: Record<string, string | number>,
+  values: Record<string, string | number>,
 ): string {
-  return template;
+  let out = template;
+  for (const [key, value] of Object.entries(values)) {
+    out = out.replaceAll(`{${key}}`, () => String(value));
+  }
+  return out;
 }
 
-export function activityHref(_slug: string): string {
-  return "";
+// The single place a link to an activity is built; a slug can never change
+// the scheme, host or path.
+export function activityHref(slug: string): string {
+  return `/work/${encodeURIComponent(slug)}`;
 }
