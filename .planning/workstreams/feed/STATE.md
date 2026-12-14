@@ -4,17 +4,17 @@ milestone: v1.3
 milestone_name: Our work
 current_phase: 19
 current_phase_name: Our work feed
-status: executing
-stopped_at: Completed 19-07-PLAN.md
-last_updated: "2026-12-14T09:10:49.806Z"
+status: verifying
+stopped_at: Completed 19-08-PLAN.md
+last_updated: "2026-12-14T09:13:43.104Z"
 last_activity: 2026-12-14
 last_activity_desc: Phase 19 execution started
-state_head: 1b53f1818d113781f0e264053d02cc9dcec9dc99
+state_head: b652711e831700eb46b0c3c4e072f186789095df
 progress:
   total_phases: 6
   completed_phases: 0
   total_plans: 13
-  completed_plans: 12
+  completed_plans: 13
   percent: 0
 ---
 
@@ -31,7 +31,7 @@ See: .planning/PROJECT.md (updated 2026-11-30). Workstream `feed`: requirements 
 
 Phase: 19 (Our work feed) — EXECUTING
 Plan: 8 of 8
-Status: Ready to execute
+Status: Phase complete — ready for verification
 Last activity: 2026-12-14 — Phase 19 execution started
 
 Progress: [░░░░░░░░░░] 0%
@@ -66,6 +66,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 19 P05 | 15min | 2 tasks | 6 files |
 | Phase 19 P06 | 25min | 3 tasks | 5 files |
 | Phase 19 P07 | 15min | 1 tasks | 4 files |
+| Phase 19 P08 | 15min | 2 tasks | 1 files |
 
 ## Accumulated Context
 
@@ -93,6 +94,7 @@ Locked decisions: `.planning/notes/work-feed-architecture.md`. Research: `.plann
 - [Phase 19]: 19-05: /work page wrapper paints --color-background itself because #main paints --color-surface; ActivityList takes the campaign template as a prop to keep @/locales out of the client bundle
 - [Phase 19]: 19-06: carousel bars use bar plus barCurrent classes; scrollTo called with { left } only so CSS scroll-behavior decides smooth vs instant
 - [Phase 19]: 19-07: Home slices loader result to five itself; carousel needs no campaign data
+- [Phase 19]: 19-08: build smoke script deletes .next/out after every run, binds loopback only, never wired into CI
 
 ### Pending Todos
 
@@ -121,8 +123,8 @@ Locked decisions: `.planning/notes/work-feed-architecture.md`. Research: `.plann
 
 ## Session Continuity
 
-Last session: 2026-12-14T09:10:49.727Z
-Stopped at: Completed 19-07-PLAN.md
+Last session: 2026-12-14T09:13:43.036Z
+Stopped at: Completed 19-08-PLAN.md
 Resume file: None
 
 ### Roadmap Evolution
