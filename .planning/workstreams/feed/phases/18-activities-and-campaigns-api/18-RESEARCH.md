@@ -1,6 +1,7 @@
 # Phase 18: Activities and campaigns API - Research
 
 **Researched:** 2026-12-07
+**Updated 2026-12-14:** the drive API and origin-matching findings below still hold. The activity column list, the type list, partners, source link, tags, media links and legacy thumbnail sections were superseded by the homepage design A feedback: see `18-CONTEXT.md` D-22 to D-27, which wins wherever this file disagrees (wire shape: slug, title, date, category, impact, summary, campaign, plus body on the detail route; SRC-09 removed).
 **Domain:** Fastify backend routes over drive API sheet JSON and docx Markdown; CORS origin matching; editor content guide
 **Confidence:** HIGH (drive API behaviour read from source this session; backend patterns read from source; baseline suite run)
 
@@ -595,14 +596,16 @@ Storage tests use the positions approach: `vi.stubGlobal("fetch", vi.fn(async ()
 | A10 | The mailbox.org Drive spreadsheet editor saves checkboxes / TRUE as boolean cells | Pitfall 4 | Nothing publishes (fails safe); found in verification |
 | A11 | Reserved slugs: only `404` (per SRC-05) | Pattern 2 | `index` as a slug would give `/work/index`; harmless with the current routing |
 
-## Open Questions
+## Open Questions (RESOLVED)
 
 1. **Deploy order for the new required env vars.**
    - What we know: the P15 pattern refuses to start without the storage paths.
    - Unclear: whether the operator deploys the image before setting the vars.
    - Recommendation: keep the guard and document the order in `.env.example` (Pitfall 5).
+   - RESOLVED 2026-12-14: plan 18-02 documents a numbered deploy order in `backend/.env.example` (Drive workbook and folder with a read grant first, then the variables, then the image). No new start-up guard is added to `server.ts`, so a missing `WORK_*` variable only makes the three work routes return 503 and cannot take down the volunteer form.
 2. **Same mount or a new `work` mount?**
    - Recommendation: put `work/` under the existing positions mount so the existing `<mount>:read` grant covers it. Otherwise add the mount with `policy: apiKey` plus a new grant (manual step, like P15 D-02).
+   - RESOLVED 2026-12-14: plan 18-02 gives the user a manual step with both routes (place `work/` under the positions mount, or grant `<mount>:read` on a new apiKey mount); the choice is made at deploy time, not in code.
 
 ## Environment Availability
 

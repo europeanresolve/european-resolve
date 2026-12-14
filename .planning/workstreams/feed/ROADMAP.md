@@ -35,14 +35,28 @@ v1.0 Run for Ukraine and v1.1 About Us have shipped. v1.2 Volunteer Forms (Phase
 ### Phase 18: Activities and campaigns API
 **Goal**: Staff publish an activity or a campaign by editing a Drive sheet, and the backend serves only published, validated, known-column data that the site can render without re-checking.
 **Depends on**: Phase 13 (backend service); reuses the `positions.ts` pattern from Phase 15
-**Requirements**: SRC-01, SRC-02, SRC-03, SRC-04, SRC-05, SRC-06, SRC-07, SRC-08, SRC-09, SRC-10
+**Requirements**: SRC-01, SRC-02, SRC-03, SRC-04, SRC-05, SRC-06, SRC-07, SRC-08, SRC-10
 **Success Criteria** (what must be TRUE):
   1. A staff member adds a published row to the activities sheet plus a `<slug>.docx` body, and with no deploy `GET /activities` lists it and `GET /activities/<slug>` returns it with the body as Markdown, image nodes removed and alt text kept. An unpublished or unknown slug returns 404 and never appears in the list.
-  2. Fixture tests show that a hidden or internal sheet column never appears in any of the three responses, and that a row with a malformed, duplicate or reserved (`404`) slug, an unknown campaign, or a delivery type with an empty `opsec_checked` is left out and logged with its row number. A source link that is not a plain `http(s)` URL (including a hyperlink cell returned as display text) is dropped and logged.
+  2. Fixture tests show that a hidden or internal sheet column never appears in any of the three responses (only slug, title, date, category, impact, summary, campaign and, on the detail route, body are exposed), and that a row with a malformed, duplicate or reserved (`404`) slug, a category outside Street action, Fundraising, Opinion and Event, an unknown campaign, or an empty `opsec_checked` is left out and logged with its row number.
   3. `GET /campaigns` returns each published campaign with name, slug, status, beneficiary and its stats (value, unit or currency, label) plus an as-of date, exactly as typed. Every sheet date, including a datetime cell, comes back as the same calendar date with no day shift in Europe/Brussels.
   4. A browser request from a preview origin of this site's Cloudflare Pages project gets the same CORS allowance as production, while any other origin, including other `*.pages.dev` sites, gets none.
   5. An editor opening the sheet finds a content guide next to it with a reference for every column, the impact-line writing rules and the OPSEC rules (generic unit names, oblast or direction at most, publish after handover).
-**Plans**: TBD
+**Plans**: 5 plans
+
+Plans:
+**Wave 1**
+- [ ] 18-01-PLAN.md — Shared preview-aware origin check for GET CORS and the volunteer guard (SRC-10), wave 1
+- [ ] 18-02-PLAN.md — Editor content guide, four-category list and approval checkpoint, .env.example deploy order (SRC-08), wave 1
+
+**Wave 2** *(blocked on Wave 1 completion)*
+- [ ] 18-03-PLAN.md — GET /campaigns with staff-typed stats; shared sheetRows helpers (SRC-02, 04, 05, 06, 07), wave 2
+
+**Wave 3** *(blocked on Wave 2 completion)*
+- [ ] 18-04-PLAN.md — GET /activities list: category, summary, OPSEC gate on every activity, only the seven shown fields (SRC-01, 02, 05, 06, 07), wave 3
+
+**Wave 4** *(blocked on Wave 3 completion)*
+- [ ] 18-05-PLAN.md — GET /activities/:slug with docx body, images stripped, three-response leak test (SRC-02, 03, 06), wave 4
 
 ### Phase 19: Our work feed
 **Goal**: Visitors can browse what European Resolve has done at `/work`, newest first, reached from the nav and the homepage. Items published after the build show up on load, and a backend outage can never deploy an empty feed.

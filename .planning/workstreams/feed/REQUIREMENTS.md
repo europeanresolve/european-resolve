@@ -10,15 +10,14 @@ Decisions: `.planning/notes/work-feed-architecture.md`. Research: `.planning/wor
 
 ### Content source (backend)
 
-- [ ] **SRC-01**: Staff can publish an activity by adding a row to the activities sheet on Drive (date, slug, title, type, place, impact line, campaign, partners, source link, published flag)
+- [ ] **SRC-01**: Staff can publish an activity by adding a row to the activities sheet on Drive (slug, date, title, category, impact line, summary, campaign, published flag, `opsec_checked`); the category is one of four: Street action, Fundraising, Opinion, Event
 - [ ] **SRC-02**: `GET /activities` returns only published activities, with only known columns; hidden or internal sheet columns never appear in the response
 - [ ] **SRC-03**: `GET /activities/:slug` returns a published activity with its body as Markdown from `<slug>.docx`, image nodes removed (alt text kept); unpublished or unknown slugs return 404
 - [ ] **SRC-04**: `GET /campaigns` returns published campaigns with name, slug, status, beneficiary and staff-entered stats (value, unit or currency, label) plus an as-of date
 - [ ] **SRC-05**: Rows with a malformed, duplicate or reserved (`404`) slug, or an unknown campaign, are left out and logged with their row number
-- [ ] **SRC-06**: A delivery-type activity is not published until its `opsec_checked` column is filled
+- [ ] **SRC-06**: An activity or a campaign is not published until its `opsec_checked` column is filled
 - [ ] **SRC-07**: Sheet dates are read as calendar dates and shown in Europe/Brussels time without shifting a day
-- [ ] **SRC-08**: Editors have a content guide next to the sheet: column reference, impact-line writing rules and OPSEC rules (generic unit names, oblast or direction at most, publish after handover)
-- [ ] **SRC-09**: The source link column holds a plain `http(s)` URL; other values (including hyperlink cells that come back as display text) are dropped and logged
+- [ ] **SRC-08**: Editors have a content guide next to the sheet: column reference, impact-line writing rules and OPSEC rules (generic unit names, oblast or direction at most, publish after handover; a unit may be named when the beneficiary has already published that name, at the reviewer's judgement)
 - [ ] **SRC-10**: The backend accepts browser requests from Cloudflare Pages preview origins as well as production, so refresh on load works on previews
 
 ### Feed (`/work`)
@@ -87,7 +86,8 @@ Deferred, tracked but not in this roadmap.
 | Translating posts into all five locales | Pre-rendered pages and link previews are English; a post in Ukrainian is written in Ukrainian |
 | Social embeds, maps, donor walls, animated counters, comments | Tracking cookies with no banner, OPSEC risk, or no value at this volume |
 | Filters and search on `/work` | Not needed at current volume |
-| Images in v1.3 | Location metadata and OPSEC risk; deferred to v1.4 behind a clearance gate |
+| Images in v1.3 | Location metadata and OPSEC risk; deferred to v1.4 behind a clearance gate. Includes the photo and photo credit columns and the legacy event thumbnails (19 D-25) |
+| SRC-09: validating a source link column | Dropped 2026-12-14: the source link, place, partners, tags and media links no longer reach the browser (19 D-31), so there is nothing to validate. Staff may keep them in the sheet for internal tracking |
 | Handling or showing live donation balances | The site never touches money |
 
 ## Traceability
@@ -102,7 +102,6 @@ Deferred, tracked but not in this roadmap.
 | SRC-06 | Phase 18 | Pending |
 | SRC-07 | Phase 18 | Pending |
 | SRC-08 | Phase 18 | Pending |
-| SRC-09 | Phase 18 | Pending |
 | SRC-10 | Phase 18 | Pending |
 | FEED-01 | Phase 19 | Pending |
 | FEED-02 | Phase 19 | Pending |
@@ -131,10 +130,10 @@ Deferred, tracked but not in this roadmap.
 | CUT-06 | Phase 22 | Pending |
 
 **Coverage:**
-- v1.3 requirements: 35 total
-- Mapped to phases: 35 ✓
+- v1.3 requirements: 34 total
+- Mapped to phases: 34 ✓
 - Unmapped: 0
 
 ---
 *Requirements defined: 2026-12-07*
-*Last updated: 2026-12-07 after roadmap creation (phases 18-22)*
+*Last updated: 2026-12-14 after homepage design A feedback (SRC-01, SRC-06 amended; SRC-09 dropped)*
