@@ -18,7 +18,7 @@ Decisions: `.planning/notes/work-feed-architecture.md`. Research: `.planning/wor
 - [ ] **SRC-06**: An activity or a campaign is not published until its `opsec_checked` column is filled
 - [ ] **SRC-07**: Sheet dates are read as calendar dates and shown in Europe/Brussels time without shifting a day
 - [ ] **SRC-08**: Editors have a content guide next to the sheet: column reference, impact-line writing rules and OPSEC rules (generic unit names, oblast or direction at most, publish after handover; a unit may be named when the beneficiary has already published that name, at the reviewer's judgement)
-- [ ] **SRC-10**: The backend accepts browser requests from Cloudflare Pages preview origins as well as production, so refresh on load works on previews
+- [x] **SRC-10**: The backend accepts browser requests from Cloudflare Pages preview origins as well as production, so refresh on load works on previews
 
 ### Feed (`/work`)
 
@@ -102,7 +102,7 @@ Deferred, tracked but not in this roadmap.
 | SRC-06 | Phase 18 | Pending |
 | SRC-07 | Phase 18 | Pending |
 | SRC-08 | Phase 18 | Pending |
-| SRC-10 | Phase 18 | Pending |
+| SRC-10 | Phase 18 | Complete |
 | FEED-01 | Phase 19 | Pending |
 | FEED-02 | Phase 19 | Pending |
 | FEED-03 | Phase 19 | Pending |

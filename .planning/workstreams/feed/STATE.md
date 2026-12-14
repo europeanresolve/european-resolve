@@ -5,16 +5,16 @@ milestone_name: Our work
 current_phase: 18
 current_phase_name: Activities and campaigns API
 status: executing
-stopped_at: Phase 19 context updated from design A feedback
-last_updated: "2026-12-14T00:03:40.062Z"
-last_activity: 2026-12-07
-last_activity_desc: Roadmap created (5 phases, 35/35 requirements mapped)
-state_head: 6a33565fd828a556ec07b1038d6e44460fed362f
+stopped_at: Completed 18-01-PLAN.md
+last_updated: "2026-12-14T00:09:32.097Z"
+last_activity: 2026-12-14
+last_activity_desc: Phase 18 execution started
+state_head: c35a238718551a3fa82b6a779822d0fecc87bef7
 progress:
   total_phases: 6
   completed_phases: 0
   total_plans: 5
-  completed_plans: 0
+  completed_plans: 1
   percent: 0
 ---
 
@@ -25,14 +25,14 @@ progress:
 See: .planning/PROJECT.md (updated 2026-11-30). Workstream `feed`: requirements in `.planning/workstreams/feed/REQUIREMENTS.md`, roadmap in `.planning/workstreams/feed/ROADMAP.md`.
 
 **Core value:** european-resolve.org is a credible, transparent public face for the organisation: mission, people and work in one place. Links to team pages and assets keep working.
-**Current focus:** Phase 18, Activities and campaigns API
+**Current focus:** Phase 18 — Activities and campaigns API
 
 ## Current Position
 
-Phase: 18 (Activities and campaigns API) — READY TO EXECUTE
-Plan: Not planned yet
+Phase: 18 (Activities and campaigns API) — EXECUTING
+Plan: 2 of 5
 Status: Ready to execute
-Last activity: 2026-12-07 — Roadmap created (5 phases, 35/35 requirements mapped)
+Last activity: 2026-12-14 — Phase 18 execution started
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -50,6 +50,11 @@ Progress: [░░░░░░░░░░] 0%
 | - | - | - | - |
 
 *Updated after each plan completion*
+**Per-Plan Metrics:**
+
+| Plan | Duration | Tasks | Files |
+|------|----------|-------|-------|
+| Phase 18 P01 | 10min | 2 tasks | 7 files |
 
 ## Accumulated Context
 
@@ -66,6 +71,7 @@ Locked decisions: `.planning/notes/work-feed-architecture.md`. Research: `.plann
 - [Requirements]: Delivery-type rows need `opsec_checked` before they publish (SRC-06).
 - [Requirements]: Campaign stats are staff-entered and shown verbatim, never summed from activities (CAMP-02).
 - [Research]: Build fetches fail closed, browser fetches degrade. Markdown renders through `react-markdown` + `remark-gfm` with one shared allowlist; never `rehype-raw` or `dangerouslySetInnerHTML`.
+- [Phase 18]: Preview CORS: one OriginCheck predicate (exact list + https://<one label>.<PREVIEW_ORIGIN_SUFFIX>) shared by GET and volunteer POST; suffix needs >=3 labels or buildApp throws
 
 ### Pending Todos
 
@@ -88,9 +94,9 @@ Locked decisions: `.planning/notes/work-feed-architecture.md`. Research: `.plann
 
 ## Session Continuity
 
-Last session: 2026-12-13T23:37:47.945Z
-Stopped at: Phase 19 context updated from design A feedback
-Resume file: .planning/workstreams/feed/phases/19-our-work-feed/19-CONTEXT.md
+Last session: 2026-12-14T00:09:32.075Z
+Stopped at: Completed 18-01-PLAN.md
+Resume file: None
 
 ### Roadmap Evolution
 

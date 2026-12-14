@@ -42,11 +42,11 @@ v1.0 Run for Ukraine and v1.1 About Us have shipped. v1.2 Volunteer Forms (Phase
   3. `GET /campaigns` returns each published campaign with name, slug, status, beneficiary and its stats (value, unit or currency, label) plus an as-of date, exactly as typed. Every sheet date, including a datetime cell, comes back as the same calendar date with no day shift in Europe/Brussels.
   4. A browser request from a preview origin of this site's Cloudflare Pages project gets the same CORS allowance as production, while any other origin, including other `*.pages.dev` sites, gets none.
   5. An editor opening the sheet finds a content guide next to it with a reference for every column, the impact-line writing rules and the OPSEC rules (generic unit names, oblast or direction at most, publish after handover).
-**Plans**: 5 plans
+**Plans**: 1/5 plans executed
 
 Plans:
 **Wave 1**
-- [ ] 18-01-PLAN.md — Shared preview-aware origin check for GET CORS and the volunteer guard (SRC-10), wave 1
+- [x] 18-01-PLAN.md — Shared preview-aware origin check for GET CORS and the volunteer guard (SRC-10), wave 1
 - [ ] 18-02-PLAN.md — Editor content guide, four-category list and approval checkpoint, .env.example deploy order (SRC-08), wave 1
 
 **Wave 2** *(blocked on Wave 1 completion)*
@@ -115,7 +115,7 @@ Plans:
 
 | Phase | Milestone | Plans | Status | Completed |
 |-------|-----------|-------|--------|-----------|
-| 18. Activities and campaigns API | v1.3 | 0/TBD | Not started | - |
+| 18. Activities and campaigns API | v1.3 | 0/TBD | In Progress | - |
 | 19. Our work feed | v1.3 | 0/TBD | Not started | - |
 | 20. Activity pages and fresh-slug router | v1.3 | 0/TBD | Not started | - |
 | 21. Campaign pages | v1.3 | 0/TBD | Not started | - |
