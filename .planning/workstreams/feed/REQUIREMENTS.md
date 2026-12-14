@@ -32,9 +32,9 @@ Decisions: `.planning/notes/work-feed-architecture.md`. Research: `.planning/wor
 
 ### Activity pages (`/work/<slug>`)
 
-- [ ] **ACTP-01**: Visitor can open `/work/<slug>` showing title, date, category, impact line, body (or the summary when there is no document) and breadcrumbs Home > Our work > title
+- [x] **ACTP-01**: Visitor can open `/work/<slug>` showing title, date, category, impact line, body (or the summary when there is no document) and breadcrumbs Home > Our work > title
 - [ ] **ACTP-02**: A shared `/work/<slug>` link previews with the activity title, the impact line as description and the site default image (absolute URLs, canonical set)
-- [ ] **ACTP-03**: Visitor opening `/work/<slug>` for an activity published after the last build sees that activity; an unknown slug shows a not-found message; this fallback page is not indexed
+- [x] **ACTP-03**: Visitor opening `/work/<slug>` for an activity published after the last build sees that activity; an unknown slug shows a not-found message; this fallback page is not indexed
 - [ ] **ACTP-04**: The body renders headings, lists, links and tables; raw HTML and links other than `http(s)` and `mailto` are never rendered, with the same rules at build and in the browser
 - [ ] **ACTP-05**: Visitor can share an activity through plain share links, with no third-party scripts or cookies
 - [ ] **ACTP-06**: Activity and campaign pages carry JSON-LD structured data
@@ -110,9 +110,9 @@ Deferred, tracked but not in this roadmap.
 | FEED-05 | Phase 19 | Complete |
 | FEED-06 | Phase 19 | Complete |
 | FEED-07 | Phase 20 | Pending |
-| ACTP-01 | Phase 20 | Pending |
+| ACTP-01 | Phase 20 | Complete |
 | ACTP-02 | Phase 20 | Pending |
-| ACTP-03 | Phase 20 | Pending |
+| ACTP-03 | Phase 20 | Complete |
 | ACTP-04 | Phase 20 | Pending |
 | ACTP-05 | Phase 20 | Pending |
 | ACTP-06 | Phase 21 | Pending |

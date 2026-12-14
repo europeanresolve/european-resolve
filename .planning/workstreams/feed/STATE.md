@@ -5,16 +5,16 @@ milestone_name: Our work
 current_phase: 20
 current_phase_name: Activity pages and fresh-slug router
 status: executing
-stopped_at: Phase 20 UI-SPEC approved
-last_updated: "2026-12-14T18:05:57.518Z"
+stopped_at: Completed 20-01-PLAN.md
+last_updated: "2026-12-14T20:33:45.002Z"
 last_activity: 2026-12-14
 last_activity_desc: Phase 19 execution started
-state_head: d63c243302eb4b8b700e9b8a526b5866a8edbc1e
+state_head: 9f3608e57dfbe995a638a93effa7f20ea472eaca
 progress:
   total_phases: 6
   completed_phases: 0
   total_plans: 23
-  completed_plans: 13
+  completed_plans: 14
   percent: 0
 ---
 
@@ -67,6 +67,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 19 P06 | 25min | 3 tasks | 5 files |
 | Phase 19 P07 | 15min | 1 tasks | 4 files |
 | Phase 19 P08 | 15min | 2 tasks | 1 files |
+| Phase 20 P01 | 12min | 3 tasks | 4 files |
 
 ## Accumulated Context
 
@@ -95,6 +96,7 @@ Locked decisions: `.planning/notes/work-feed-architecture.md`. Research: `.plann
 - [Phase 19]: 19-06: carousel bars use bar plus barCurrent classes; scrollTo called with { left } only so CSS scroll-behavior decides smooth vs instant
 - [Phase 19]: 19-07: Home slices loader result to five itself; carousel needs no campaign data
 - [Phase 19]: 19-08: build smoke script deletes .next/out after every run, binds loopback only, never wired into CI
+- [Phase 20]: 20-01: only HTTP 404 is not_found; every other fetchActivity failure is unavailable
 
 ### Pending Todos
 
@@ -123,9 +125,9 @@ Locked decisions: `.planning/notes/work-feed-architecture.md`. Research: `.plann
 
 ## Session Continuity
 
-Last session: 2026-12-14T17:20:30.368Z
-Stopped at: Phase 20 UI-SPEC approved
-Resume file: .planning/workstreams/feed/phases/20-activity-pages-and-fresh-slug-router/20-UI-SPEC.md
+Last session: 2026-12-14T20:33:44.906Z
+Stopped at: Completed 20-01-PLAN.md
+Resume file: None
 
 ### Roadmap Evolution
 
