@@ -52,3 +52,22 @@ export const readSheet = async (
   }
   return body.items;
 };
+// Markdown of one .docx through the drive API.
+export const readDocument = async (
+  storage: { url: string; apiKey: string },
+  path: string,
+): Promise<string | null> => {
+  const res = await fetch(`${storage.url}${path}`, {
+    headers: {
+      authorization: `Bearer ${storage.apiKey}`,
+    },
+    signal: AbortSignal.timeout(5000),
+  });
+
+  if (res.status !== 200) {
+    throw new Error(`document read returned ${res.status}`);
+  }
+
+  const body = (await res.json()) as { markdown: string };
+  return body.markdown;
+};

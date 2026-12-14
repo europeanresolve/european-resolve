@@ -1,10 +1,10 @@
 import Fastify, { type FastifyError } from "fastify";
 import { makeOriginCheck } from "./allowedOriginCors.js";
-import { registerActivities } from "./activities.js";
+import { registerActivities, type ReadActivityBody } from "./activities.js";
 import { registerCampaigns, type ReadWorkSheet } from "./campaigns.js";
 import { config } from "./config.js";
 import { registerPositions, type ReadPositions } from "./positions.js";
-import { createRecord, readSheet } from "./services/storage.js";
+import { createRecord, readDocument, readSheet } from "./services/storage.js";
 import { registerVolunteer, type StoreVolunteer } from "./volunteer.js";
 
 const CTP_ERROR_CODES: Record<string, string> = {
@@ -19,6 +19,7 @@ export const buildApp = (opts: {
   storeVolunteer?: StoreVolunteer;
   readPositions?: ReadPositions;
   readWorkSheet?: ReadWorkSheet;
+  readActivityBody?: ReadActivityBody;
   allowedOrigins?: readonly string[];
   previewOriginSuffix?: string;
   trustProxy?: string | false;
@@ -82,7 +83,19 @@ export const buildApp = (opts: {
       );
     });
   registerCampaigns(app, readWorkSheet, isAllowedOrigin);
-  registerActivities(app, { readWorkSheet }, isAllowedOrigin);
+  // D-06: the path comes from the env folder and the matched row's validated slug only.
+  const readActivityBody: ReadActivityBody =
+    opts.readActivityBody ??
+    (async (slug) => {
+      if (!config.storage.workActivityDocsPath) {
+        throw new Error("WORK_ACTIVITY_DOCS_PATH is not set");
+      }
+      return readDocument(
+        config.storage,
+        `${config.storage.workActivityDocsPath}/${slug}.docx`,
+      );
+    });
+  registerActivities(app, { readWorkSheet, readActivityBody }, isAllowedOrigin);
 
   registerVolunteer(
     app,

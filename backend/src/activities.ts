@@ -33,6 +33,18 @@ export type Activity = {
   campaign: string | null;
 };
 
+export type ActivityDetail = Activity & { body: string | null };
+export type ReadActivityBody = (slug: string) => Promise<string | null>;
+
+// The drive API emits images only as ![alt](/v1/...) and escapes literal "[" and "(" in
+// text, so an unescaped "![" with a /v1/ src is an image; the guard keeps "!" before an
+// ordinary link from swallowing text up to a later image. Alt text is kept, whitespace collapsed (D-09).
+export const stripImages = (md: string): string =>
+  md.replace(
+    /!\[((?:(?!\]\()[\s\S])*)\]\(\/v1\/[^\s)]*\)/g,
+    (_, alt: string) => alt.replace(/\s+/g, " ").trim(),
+  );
+
 type Log = Pick<FastifyBaseLogger, "warn">;
 
 const CATEGORY_BY_KEY = new Map<string, ActivityCategory>(
@@ -150,7 +162,7 @@ export const parseActivities = (
 
 export const registerActivities = (
   app: FastifyInstance,
-  deps: { readWorkSheet: ReadWorkSheet },
+  deps: { readWorkSheet: ReadWorkSheet; readActivityBody: ReadActivityBody },
   isAllowedOrigin: OriginCheck,
 ): void => {
   app.get(
@@ -187,6 +199,35 @@ export const registerActivities = (
           .code(503)
           .send({ error: "activities_unavailable" });
       }
+    },
+  );
+
+  // No params schema: a slug that does not match must be a plain 404, never a 400.
+  app.get<{ Params: { slug: string } }>(
+    "/activities/:slug",
+    {
+      onRequest: async (request, reply) => {
+        applyAllowedOriginCors(request, reply, isAllowedOrigin, "reflect-if-allowed");
+      },
+    },
+    async (request, reply) => {
+      const [activityRows, campaignRows] = await Promise.all([
+        deps.readWorkSheet("Activities"),
+        deps.readWorkSheet("Campaigns"),
+      ]);
+      const published = new Set(
+        parseCampaigns(campaignRows, request.log).map((c) => c.slug),
+      );
+      const activity = parseActivities(activityRows, published, request.log).find(
+        (a) => a.slug === request.params.slug,
+      );
+      if (!activity) {
+        return reply.callNotFound();
+      }
+      const markdown = await deps.readActivityBody(activity.slug);
+      return reply
+        .header("cache-control", "public, max-age=60")
+        .send({ activity: { ...activity, body: stripImages(markdown ?? "") } });
     },
   );
 };
