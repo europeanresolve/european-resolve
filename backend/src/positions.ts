@@ -4,7 +4,7 @@ import type {
   FastifyReply,
   FastifyRequest,
 } from "fastify";
-import { applyAllowedOriginCors } from "./allowedOriginCors.js";
+import { applyAllowedOriginCors, type OriginCheck } from "./allowedOriginCors.js";
 
 export type Position = {
   title: string;
@@ -214,13 +214,18 @@ export const parsePositions = (
 export const registerPositions = (
   app: FastifyInstance,
   readPositions: ReadPositions,
-  allowed: ReadonlySet<string>,
+  isAllowedOrigin: OriginCheck,
 ): void => {
   app.get(
     "/positions",
     {
       onRequest: async (request, reply) => {
-        applyAllowedOriginCors(request, reply, allowed, "reflect-if-allowed");
+        applyAllowedOriginCors(
+          request,
+          reply,
+          isAllowedOrigin,
+          "reflect-if-allowed",
+        );
       },
     },
     async (request, reply) => {
