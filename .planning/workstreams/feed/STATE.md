@@ -2,18 +2,18 @@
 gsd_state_version: "1.0"
 milestone: v1.3
 milestone_name: Our work
-current_phase: 19
-current_phase_name: Our work feed
-status: verifying
-stopped_at: Completed 19-08-PLAN.md
-last_updated: "2026-12-14T09:13:43.104Z"
+current_phase: 20
+current_phase_name: Activity pages and fresh-slug router
+status: executing
+stopped_at: Phase 20 UI-SPEC approved
+last_updated: "2026-12-14T18:05:57.518Z"
 last_activity: 2026-12-14
 last_activity_desc: Phase 19 execution started
-state_head: b652711e831700eb46b0c3c4e072f186789095df
+state_head: d63c243302eb4b8b700e9b8a526b5866a8edbc1e
 progress:
   total_phases: 6
   completed_phases: 0
-  total_plans: 13
+  total_plans: 23
   completed_plans: 13
   percent: 0
 ---
@@ -29,9 +29,9 @@ See: .planning/PROJECT.md (updated 2026-11-30). Workstream `feed`: requirements 
 
 ## Current Position
 
-Phase: 19 (Our work feed) — EXECUTING
+Phase: 20 (Activity pages and fresh-slug router) — READY TO EXECUTE
 Plan: 8 of 8
-Status: Phase complete — ready for verification
+Status: Ready to execute
 Last activity: 2026-12-14 — Phase 19 execution started
 
 Progress: [░░░░░░░░░░] 0%
@@ -123,9 +123,9 @@ Locked decisions: `.planning/notes/work-feed-architecture.md`. Research: `.plann
 
 ## Session Continuity
 
-Last session: 2026-12-14T09:13:43.036Z
-Stopped at: Completed 19-08-PLAN.md
-Resume file: None
+Last session: 2026-12-14T17:20:30.368Z
+Stopped at: Phase 20 UI-SPEC approved
+Resume file: .planning/workstreams/feed/phases/20-activity-pages-and-fresh-slug-router/20-UI-SPEC.md
 
 ### Roadmap Evolution
 
