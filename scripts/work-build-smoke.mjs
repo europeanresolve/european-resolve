@@ -15,7 +15,12 @@ const activities = [
     date: `2026-0${i + 1}-15`,
     category: CATEGORIES[i % 4],
     impact: i === 6 ? "Fixture impact" : null,
-    summary: i === 6 ? "Fixture summary" : null,
+    summary:
+      i === 6
+        ? "Fixture summary"
+        : i === 1
+          ? "First paragraph.\n\nSecond paragraph."
+          : null,
     campaign: i === 6 ? "r4u" : null,
   })),
   {
@@ -31,12 +36,35 @@ const activities = [
 const campaigns = [
   { slug: "r4u", name: "Run for Ukraine 2026", status: "active" },
 ];
+// Markdown bodies per slug; every other slug has none.
+const bodies = {
+  "fixture-1": [
+    "## Fixture heading",
+    "",
+    "| a | b |",
+    "| - | - |",
+    "| 1 | 2 |",
+    "",
+    "[safe](https://example.org/safe)",
+    "",
+    "[unsafe](javascript:alert(1))",
+    "",
+    "<script>alert(1)</script>",
+  ].join("\n"),
+};
 
 function startFixtureServer(port = 0) {
-  const bodies = { "/activities": { activities }, "/campaigns": { campaigns } };
+  const lists = { "/activities": { activities }, "/campaigns": { campaigns } };
   const server = createServer((req, res) => {
+    const path = req.url?.split("?")[0] ?? "";
+    // The real backend does not date-filter, so fixture-future answers 200 too.
+    const row = activities.find((a) => path === `/activities/${a.slug}`);
     const body =
-      req.method === "GET" ? bodies[req.url?.split("?")[0]] : undefined;
+      req.method !== "GET"
+        ? undefined
+        : row
+          ? { activity: { ...row, body: bodies[row.slug] ?? null } }
+          : lists[path];
     res.writeHead(body ? 200 : 404, {
       "Content-Type": "application/json",
       "Cache-Control": "no-store",
@@ -118,6 +146,16 @@ async function passMode() {
     "sitemap.xml lists /work": read("out/sitemap.xml").includes(
       "https://european-resolve.org/work",
     ),
+    "out/work/fixture-1.html exists with its title": read(
+      "out/work/fixture-1.html",
+    ).includes("Fixture activity 1"),
+    "out/work/fixture-future.html is not exported": !existsSync(
+      "out/work/fixture-future.html",
+    ),
+    "out/work/404.html is noindex with the router marker": (() => {
+      const f = read("out/work/404.html");
+      return f.includes("noindex") && f.includes("data-work-router");
+    })(),
   };
   for (const [name, ok] of Object.entries(checks))
     console.log(ok ? `ok ${name}` : `FAIL ${name}`);
