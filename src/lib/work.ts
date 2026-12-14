@@ -79,7 +79,7 @@ export function brusselsToday(now: Date = new Date()): string {
 // dates keep backend order.
 export function visibleActivities(list: Activity[], today: string): Activity[] {
   return list
-    .filter((a) => typeof a.date === "string" && a.date <= today)
+    .filter((a) => isVisible(a, today))
     .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
 }
 
@@ -153,6 +153,41 @@ export function activityHref(slug: string): string {
   return `/work/${encodeURIComponent(slug)}`;
 }
 
+const isStr = (v: unknown): v is string => typeof v === "string";
+const isStrOrNull = (v: unknown): v is string | null =>
+  v === null || typeof v === "string";
+
+// Named keys, never a spread: unlisted backend fields must not leak. A
+// different slug or a wrong-typed field is rejected, not coerced.
+function toActivityDetail(raw: unknown, slug: string): ActivityDetail | null {
+  if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
+    return null;
+  }
+  const a = raw as Record<string, unknown>;
+  if (
+    a.slug !== slug ||
+    !isStr(a.title) ||
+    !isStr(a.date) ||
+    !isStr(a.category) ||
+    !isStrOrNull(a.impact) ||
+    !isStrOrNull(a.summary) ||
+    !isStrOrNull(a.campaign) ||
+    !isStrOrNull(a.body)
+  ) {
+    return null;
+  }
+  return {
+    slug: a.slug,
+    title: a.title,
+    date: a.date,
+    category: a.category,
+    impact: a.impact,
+    summary: a.summary,
+    campaign: a.campaign,
+    body: a.body,
+  };
+}
+
 // Never throws. Only an HTTP 404 means "no such activity"; every other
 // failure is "unavailable" so a backend outage never reads as a missing page.
 export async function fetchActivity(
@@ -168,22 +203,14 @@ export async function fetchActivity(
     );
     if (res.status === 404) return { status: "not_found" };
     if (!res.ok) return { status: "unavailable" };
-    const body = (await res.json()) as { activity: Record<string, unknown> };
-    const a = body.activity;
-    // Named keys, never a spread: unlisted backend fields must not leak.
-    return {
-      status: "ok",
-      activity: {
-        slug: a.slug as string,
-        title: a.title as string,
-        date: a.date as string,
-        category: a.category as string,
-        impact: a.impact as string | null,
-        summary: a.summary as string | null,
-        campaign: a.campaign as string | null,
-        body: a.body as string | null,
-      },
-    };
+    const body: unknown = await res.json();
+    const activity = toActivityDetail(
+      typeof body === "object" && body !== null
+        ? (body as Record<string, unknown>).activity
+        : null,
+      slug,
+    );
+    return activity ? { status: "ok", activity } : { status: "unavailable" };
   } catch {
     return { status: "unavailable" };
   }
@@ -211,7 +238,8 @@ export function slugFromPathname(pathname: string): string | null {
   return isRoutableSlug(slug) ? slug : null;
 }
 
-// RED stub: replaced in the GREEN commit.
-export function isVisible(_a: { date: unknown }, _today: string): boolean {
-  return false;
+// The one date rule: the feed, sitemap, RSS, fallback page and a refreshed
+// pre-built page all show an activity only when it is dated today or earlier.
+export function isVisible(a: { date: unknown }, today: string): boolean {
+  return typeof a.date === "string" && a.date <= today;
 }
