@@ -8,6 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: BASE_URL, lastModified: new Date(), priority: 1.0 },
     { url: `${BASE_URL}/about`, priority: 0.8 },
+    { url: `${BASE_URL}/work`, lastModified: new Date(), priority: 0.9 },
     {
       url: `${BASE_URL}/events/2026-run-for-ukraine`,
       lastModified: new Date(),
