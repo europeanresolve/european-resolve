@@ -2,7 +2,11 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-import { loadActivitiesOrThrow, loadCampaignsOrThrow } from "@/lib/work-build";
+import {
+  loadActivitiesOrThrow,
+  loadActivityOrThrow,
+  loadCampaignsOrThrow,
+} from "@/lib/work-build";
 import type { Activity } from "@/lib/work";
 
 function makeActivity(overrides: Partial<Activity> = {}): Activity {
@@ -139,5 +143,105 @@ describe("loadCampaignsOrThrow", () => {
   it("throws on an empty campaigns list", async () => {
     respond({ campaigns: [] });
     await expect(loadCampaignsOrThrow()).rejects.toThrow(/Refusing to build/);
+  });
+});
+
+function detail(overrides: Record<string, unknown> = {}) {
+  return {
+    slug: "a",
+    title: "T",
+    date: "2026-12-05",
+    category: "Event",
+    impact: "I",
+    summary: "S",
+    campaign: "r4u",
+    body: "## Hi",
+    ...overrides,
+  };
+}
+
+describe("loadActivityOrThrow", () => {
+  it("resolves exactly the eight public fields", async () => {
+    respond({ activity: detail() });
+    const got = await loadActivityOrThrow("a");
+    expect(Object.keys(got).sort()).toEqual(
+      [
+        "body",
+        "campaign",
+        "category",
+        "date",
+        "impact",
+        "slug",
+        "summary",
+        "title",
+      ].sort(),
+    );
+    expect(got).toEqual(detail());
+  });
+
+  it("never copies keys the backend does not list as public", async () => {
+    respond({
+      activity: detail({
+        place: "Brussels",
+        partners: ["x"],
+        sourceUrl: "https://example.com",
+        tags: ["t"],
+        ourRole: "host",
+      }),
+    });
+    const got = await loadActivityOrThrow("a");
+    for (const k of ["place", "partners", "sourceUrl", "tags", "ourRole"]) {
+      expect(got).not.toHaveProperty(k);
+    }
+  });
+
+  it("keeps a null body", async () => {
+    respond({ activity: detail({ body: null }) });
+    await expect(loadActivityOrThrow("a")).resolves.toMatchObject({
+      body: null,
+    });
+  });
+
+  it("requests the by-slug URL and encodes the slug", async () => {
+    const fn = respond({ activity: detail() });
+    await loadActivityOrThrow("a");
+    expect(fn.mock.calls[0][0]).toBe(
+      "https://api.european-resolve.org/activities/a",
+    );
+  });
+
+  it("throws naming the slug on a 404", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({ ok: false, status: 404, json: async () => ({}) })),
+    );
+    const err = await loadActivityOrThrow("a").catch((e: Error) => e);
+    expect(err).toBeInstanceOf(Error);
+    expect((err as Error).message).toMatch(/Refusing to build/);
+    expect((err as Error).message).toContain("/activities/a");
+  });
+
+  it("throws on a 503", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => ({ ok: false, status: 503, json: async () => ({}) })),
+    );
+    await expect(loadActivityOrThrow("a")).rejects.toThrow(/Refusing to build/);
+  });
+
+  it("throws on a network error", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new TypeError("fetch failed");
+      }),
+    );
+    await expect(loadActivityOrThrow("a")).rejects.toThrow(/Refusing to build/);
+  });
+
+  it("passes nothing to fetch except the abort signal", async () => {
+    const fn = respond({ activity: detail() });
+    await loadActivityOrThrow("a");
+    expect(Object.keys(fn.mock.calls[0][1] ?? {})).toEqual(["signal"]);
   });
 });

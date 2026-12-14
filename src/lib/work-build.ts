@@ -1,10 +1,12 @@
 import "server-only";
+import { cache } from "react";
 import {
   brusselsToday,
   fetchActivities,
   fetchCampaigns,
   visibleActivities,
   type Activity,
+  type ActivityDetail,
   type Campaign,
 } from "@/lib/work";
 
@@ -40,3 +42,8 @@ export async function loadCampaignsOrThrow(): Promise<Campaign[]> {
   }
   return list;
 }
+
+// RED stub: replaced in the GREEN commit.
+export const loadActivityOrThrow = cache(
+  async (_slug: string): Promise<ActivityDetail> => ({}) as ActivityDetail,
+);

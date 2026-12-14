@@ -14,6 +14,13 @@ export type Activity = {
 
 export type Campaign = { slug: string; name: string };
 
+export type ActivityDetail = Activity & { body: string | null };
+
+export type ActivityResult =
+  | { status: "ok"; activity: ActivityDetail }
+  | { status: "not_found" }
+  | { status: "unavailable" };
+
 function fetchWithTimeout(
   url: string,
   init: RequestInit,
@@ -144,4 +151,12 @@ export function fillTemplate(
 // the scheme, host or path.
 export function activityHref(slug: string): string {
   return `/work/${encodeURIComponent(slug)}`;
+}
+
+// RED stub: replaced in the GREEN commit.
+export async function fetchActivity(
+  _slug: string,
+  _init: RequestInit = {},
+): Promise<ActivityResult> {
+  return { status: "unavailable" };
 }
