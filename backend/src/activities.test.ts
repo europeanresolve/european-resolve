@@ -486,3 +486,36 @@ describe("stripImages (SRC-03, D-09)", () => {
     expect(stripImages(input)).toBe(expected);
   });
 });
+
+describe("GET /activities/:slug missing and failing documents (SRC-03)", () => {
+  const ORIGIN = "https://european-resolve.org";
+  const get = (readActivityBody: (slug: string) => Promise<string | null>) =>
+    buildApp({
+      readWorkSheet: async (tab) => (tab === "Activities" ? ACTIVITY_ROWS : CAMPAIGN_ROWS),
+      readActivityBody,
+      allowedOrigins: [ORIGIN],
+    }).inject({ method: "GET", url: "/activities/brussels-roundtable" });
+
+  it.each([
+    ["no document", null],
+    ["a whitespace document", "  \n "],
+    ["a document of only an image", "![](/v1/c/a.docx/images/1.png)"],
+  ])("SRC-03 gives body null for %s", async (_name, markdown) => {
+    const res = await get(async () => markdown);
+    expect(res.statusCode).toBe(200);
+    expect(res.json().activity.body).toBeNull();
+    expect(Object.keys(res.json().activity).sort()).toEqual(SEVEN_PLUS_BODY);
+  });
+
+  it.each([
+    ["a failed read", () => new Error("document read returned 500")],
+    ["a timeout", () => new DOMException("timed out", "AbortError")],
+  ])("SRC-03 answers 503 no-store for %s", async (_name, make) => {
+    const res = await get(async () => {
+      throw make();
+    });
+    expect(res.statusCode).toBe(503);
+    expect(res.json()).toEqual({ error: "activities_unavailable" });
+    expect(res.headers["cache-control"]).toBe("no-store");
+  });
+});
