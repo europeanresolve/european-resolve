@@ -5,16 +5,16 @@ milestone_name: Our work
 current_phase: 18
 current_phase_name: Activities and campaigns API
 status: executing
-stopped_at: Phase 19 UI-SPEC approved
-last_updated: "2026-12-14T00:10:36.961Z"
+stopped_at: Completed 18-02-PLAN.md
+last_updated: "2026-12-14T00:27:29.294Z"
 last_activity: 2026-12-14
 last_activity_desc: Phase 18 execution started
-state_head: df67bcb46f78d43bf10d49cd4315d331c9804c4f
+state_head: 208f448d2fe40cd11a751be78a98a3e85315c5b3
 progress:
   total_phases: 6
   completed_phases: 0
   total_plans: 5
-  completed_plans: 1
+  completed_plans: 2
   percent: 0
 ---
 
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-11-30). Workstream `feed`: requirements 
 ## Current Position
 
 Phase: 18 (Activities and campaigns API) — EXECUTING
-Plan: 2 of 5
+Plan: 3 of 5
 Status: Ready to execute
 Last activity: 2026-12-14 — Phase 18 execution started
 
@@ -55,6 +55,7 @@ Progress: [░░░░░░░░░░] 0%
 | Plan | Duration | Tasks | Files |
 |------|----------|-------|-------|
 | Phase 18 P01 | 10min | 2 tasks | 7 files |
+| Phase 18 P02 | 25min | 3 tasks | 2 files |
 
 ## Accumulated Context
 
@@ -72,6 +73,7 @@ Locked decisions: `.planning/notes/work-feed-architecture.md`. Research: `.plann
 - [Requirements]: Campaign stats are staff-entered and shown verbatim, never summed from activities (CAMP-02).
 - [Research]: Build fetches fail closed, browser fetches degrade. Markdown renders through `react-markdown` + `remark-gfm` with one shared allowlist; never `rehype-raw` or `dangerouslySetInnerHTML`.
 - [Phase 18]: Preview CORS: one OriginCheck predicate (exact list + https://<one label>.<PREVIEW_ORIGIN_SUFFIX>) shared by GET and volunteer POST; suffix needs >=3 labels or buildApp throws
+- [Phase 18]: Category list (Street action, Fundraising, Opinion, Event) and status list (active, completed) approved by maintainer; guide is the column contract
 
 ### Pending Todos
 
@@ -94,9 +96,9 @@ Locked decisions: `.planning/notes/work-feed-architecture.md`. Research: `.plann
 
 ## Session Continuity
 
-Last session: 2026-12-14T00:10:36.922Z
-Stopped at: Phase 19 UI-SPEC approved
-Resume file: .planning/workstreams/feed/phases/19-our-work-feed/19-UI-SPEC.md
+Last session: 2026-12-14T00:27:29.276Z
+Stopped at: Completed 18-02-PLAN.md
+Resume file: None
 
 ### Roadmap Evolution
 
