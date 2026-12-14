@@ -1,5 +1,5 @@
 import type { FastifyBaseLogger, FastifyInstance } from "fastify";
-import type { OriginCheck } from "./allowedOriginCors.js";
+import { applyAllowedOriginCors, type OriginCheck } from "./allowedOriginCors.js";
 import { parseCampaigns, type ReadWorkSheet } from "./campaigns.js";
 import {
   assertColumns,
@@ -151,18 +151,42 @@ export const parseActivities = (
 export const registerActivities = (
   app: FastifyInstance,
   deps: { readWorkSheet: ReadWorkSheet },
-  _isAllowedOrigin: OriginCheck,
+  isAllowedOrigin: OriginCheck,
 ): void => {
-  app.get("/activities", async (request, reply) => {
-    const [activityRows, campaignRows] = await Promise.all([
-      deps.readWorkSheet("Activities"),
-      deps.readWorkSheet("Campaigns"),
-    ]);
-    const published = new Set(
-      parseCampaigns(campaignRows, request.log).map((c) => c.slug),
-    );
-    return reply.send({
-      activities: parseActivities(activityRows, published, request.log),
-    });
-  });
+  app.get(
+    "/activities",
+    {
+      // GET never 403s on origin (P15 D-17): a disallowed origin just gets no ACAO.
+      onRequest: async (request, reply) => {
+        applyAllowedOriginCors(request, reply, isAllowedOrigin, "reflect-if-allowed");
+      },
+    },
+    async (request, reply) => {
+      try {
+        const [activityRows, campaignRows] = await Promise.all([
+          deps.readWorkSheet("Activities"),
+          deps.readWorkSheet("Campaigns"),
+        ]);
+        // A Campaigns failure is a 503 too: without the published set an
+        // unpublished campaign slug could leak.
+        const published = new Set(
+          parseCampaigns(campaignRows, request.log).map((c) => c.slug),
+        );
+        // Array.prototype.sort is stable, so equal dates keep sheet order.
+        const activities = parseActivities(activityRows, published, request.log).sort(
+          (a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0),
+        );
+        return reply
+          .header("cache-control", "public, max-age=60")
+          .send({ activities });
+      } catch (err) {
+        // P14 D-11: the body carries no storage detail; the error goes to the log only.
+        request.log.error({ err }, "activities read failed");
+        return reply
+          .header("cache-control", "no-store")
+          .code(503)
+          .send({ error: "activities_unavailable" });
+      }
+    },
+  );
 };
