@@ -67,10 +67,10 @@ Plans:
   2. A row published after the preview was built appears on `/work` when the page loads, with no rebuild. If that refresh fails, the pre-built list stays on screen.
   3. A build run with the backend stopped, or with activities or campaigns coming back empty, fails, so the previous deployment stays live.
   4. The homepage shows an "Our work" carousel of the five latest activities (date tile, date, category, title) with an "All activities" link to `/work`, and `/work` is listed in the sitemap.
-**Plans**: 2/8 plans executed
+**Plans**: 3/8 plans executed
 - [x] 19-01-PLAN.md
 - [x] 19-02-PLAN.md
-- [ ] 19-03-PLAN.md
+- [x] 19-03-PLAN.md
 - [ ] 19-04-PLAN.md
 - [ ] 19-05-PLAN.md
 - [ ] 19-06-PLAN.md
