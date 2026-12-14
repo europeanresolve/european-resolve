@@ -6,10 +6,10 @@ current_phase: 18
 current_phase_name: Activities and campaigns API
 status: verifying
 stopped_at: Completed 18-05-PLAN.md
-last_updated: "2026-12-14T00:36:48.440Z"
+last_updated: "2026-12-14T02:18:22.137Z"
 last_activity: 2026-12-14
 last_activity_desc: Phase 18 execution started
-state_head: bead584f4ca3bc57c70e805d2b8555058548e931
+state_head: 470c0c8efebc4574c28c24fd547d0c0777d40724
 progress:
   total_phases: 6
   completed_phases: 0
@@ -32,7 +32,7 @@ See: .planning/PROJECT.md (updated 2026-11-30). Workstream `feed`: requirements 
 Phase: 18 (Activities and campaigns API) — EXECUTING
 Plan: 5 of 5
 Status: Phase complete — ready for verification
-Last activity: 2026-12-14 — Phase 18 execution started
+Last activity: 2026-12-14 - Completed quick task 261214-30g: point work content guide and env example at website/work/
 
 Progress: [░░░░░░░░░░] 0%
 
@@ -92,6 +92,12 @@ Locked decisions: `.planning/notes/work-feed-architecture.md`. Research: `.plann
 - OPSEC/GDPR rules in the content guide need review by the European Resolve privacy owner before the first real post (Phase 18).
 - Takedown latency: drive API cache TTL / `stale-if-error` can delay unpublishing; the maximum delay goes into the runbook (Phase 22).
 - Owner input needed: Run for Ukraine 2026 stats and currency (Phase 21); which event rows migrate and their impact lines (Phase 22).
+
+### Quick Tasks Completed
+
+| # | Description | Date | Commit | Directory |
+|---|-------------|------|--------|-----------|
+| 261214-30g | Point work content guide and env example at website/work/ folder instead of work/ | 2026-12-14 | 470c0c8 | [261214-30g-point-work-content-guide-and-env-example](./quick/261214-30g-point-work-content-guide-and-env-example/) |
 
 ## Deferred Items
 
