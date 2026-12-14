@@ -5,11 +5,11 @@ milestone_name: Our work
 current_phase: 18
 current_phase_name: Activities and campaigns API
 status: executing
-stopped_at: Completed 18-01-PLAN.md
-last_updated: "2026-12-14T00:09:32.097Z"
+stopped_at: Phase 19 UI-SPEC approved
+last_updated: "2026-12-14T00:10:36.961Z"
 last_activity: 2026-12-14
 last_activity_desc: Phase 18 execution started
-state_head: c35a238718551a3fa82b6a779822d0fecc87bef7
+state_head: df67bcb46f78d43bf10d49cd4315d331c9804c4f
 progress:
   total_phases: 6
   completed_phases: 0
@@ -94,9 +94,9 @@ Locked decisions: `.planning/notes/work-feed-architecture.md`. Research: `.plann
 
 ## Session Continuity
 
-Last session: 2026-12-14T00:09:32.075Z
-Stopped at: Completed 18-01-PLAN.md
-Resume file: None
+Last session: 2026-12-14T00:10:36.922Z
+Stopped at: Phase 19 UI-SPEC approved
+Resume file: .planning/workstreams/feed/phases/19-our-work-feed/19-UI-SPEC.md
 
 ### Roadmap Evolution
 
