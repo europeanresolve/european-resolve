@@ -154,3 +154,59 @@ Follow-up (after reading phase 19 and 22 contexts):
 - Telegram share target (declined for now)
 - Per-activity link-preview images (v1.4, IMG-03)
 - Full body in RSS items (not chosen)
+
+---
+
+# Update 2026-12-14: homepage design A feedback
+
+**Areas discussed:** Written feedback vs Figma frames, activity page contents, no-body fallback, date tile on the activity page, description fallback (source: `19-FEEDBACK-homepage-design-a.md` and three Figma screenshots)
+
+## Written feedback vs Figma frames
+
+The Figma frames (homepage A, `/work`, campaign page) disagreed with the written feedback on photos, the `/work` header, filter chips, categories and row fields. Per row, the user chose:
+
+| Item | Chosen |
+|------|--------|
+| Photos | Date tile only in v1.3 |
+| Row fields (role, address, partners, tags, links) | Written feedback wins: none of them shown |
+| Filter chips | None in v1.3 |
+| Categories | Street action, Fundraising, Opinion, Event |
+| `/work` header intro, campaign banner | Phase 19 and phase 21 items, not phase 20 (banner: newest active campaign, built in phase 21) |
+
+**Notes:** The frames still show the older, richer row; the written feedback is the reference where they differ.
+
+## Activity page contents
+
+| Option | Description | Selected |
+|--------|-------------|----------|
+| Written feedback: tile, title, impact, category, campaign, body | No place, partners, tags, links, source, photo | ✓ |
+| Frames: also role, address, partners, tags, links, photo credit | Would reopen phases 18, 19, 22 | |
+
+**Effect:** D-02, D-03 amended, D-04 (source link) superseded, Phase 22 legacy-photo input dropped.
+
+## Page with no body
+
+| Option | Description | Selected |
+|--------|-------------|----------|
+| Show `summary` as the body when there is no `.docx` | Migrated rows still have text | ✓ |
+| No body section, no placeholder | Page would be tile, title, date, category only | |
+
+**User's choice:** Claude's recommendation, accepted with "go".
+
+## Date tile on the activity page
+
+| Option | Description | Selected |
+|--------|-------------|----------|
+| Size L (160 px day), stacked above the title | Simple, works on mobile; no Figma activity-page frame exists | ✓ |
+| Beside the info block | Needs a frame | |
+
+**User's choice:** Claude's recommendation, accepted with "go". Exact dimensions stay `FIGMA-OPEN`.
+
+## Description fallback
+
+Link previews and RSS: impact line, else `summary`, else title. Set by Claude as a default; accepted with "go".
+
+## Deferred Ideas
+
+- Photos and photo credit on activity pages (v1.4)
+- Site search (the feedback relies on it in place of tags; no v1.3 phase builds it)
