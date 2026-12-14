@@ -413,8 +413,10 @@ describe("ActivityCarousel CSS contract", () => {
     expect(button).toContain("width: 2.75rem");
     expect(button).toContain("height: 2.75rem");
     expect(button).toContain("border: 1px solid var(--color-black-20)");
-    expect(blockAfter(css, ".buttons {")).toContain("display: none");
-    expect(css).toMatch(/@media \(min-width: 48rem\)[^{]*\{[^]*\.buttons/);
+    const buttons = blockAfter(css, ".buttons {");
+    expect(buttons).toContain("display: none");
+    expect(buttons).toContain("@media (min-width: 48rem)");
+    expect(buttons).toContain("display: flex");
     const disabled = blockAfter(css, '.button[aria-disabled="true"]');
     expect(disabled).toContain("var(--color-black-40)");
     expect(disabled).toContain("var(--color-black-10)");

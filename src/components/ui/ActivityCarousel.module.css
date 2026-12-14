@@ -1,19 +1,186 @@
 .section {
+  container-type: inline-size;
   background-color: var(--color-background);
+  padding-block: var(--space-16);
+
+  @media (min-width: 48rem) {
+    padding-block: var(--space-20);
+  }
+}
+
+/* --inset aligns the left edge with the 72rem content column and never drops
+   below the 16px mobile gutter. cqw resolves against .section; no viewport
+   width unit (scrollbar width drifts). */
+.header,
+.track,
+.progress {
+  --inset: max(var(--space-4), calc((100cqw - var(--max-width-content)) / 2));
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-inline: var(--inset);
+
+  @media (min-width: 48rem) {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+  }
+}
+
+.heading {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--text-display-m);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+}
+
+.heading::after {
+  content: "";
+  display: block;
+  width: 3.5rem;
+  height: 3px;
+  margin-top: var(--space-3);
+  background-color: var(--color-amber);
+}
+
+.intro {
+  margin: var(--space-4) 0 0;
+  max-width: var(--max-width-prose);
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.allLink {
+  font-weight: 600;
+  color: var(--color-link);
+  text-decoration: none;
+}
+
+/* Amber 60 on Paper is below 2:1, so the hover keeps --color-link. */
+.allLink:hover {
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.arrow {
+  margin-inline-start: var(--space-2);
+}
+
+.buttons {
+  display: none;
+  gap: var(--space-2);
+
+  @media (min-width: 48rem) {
+    display: flex;
+  }
+}
+
+/* 2.75rem is the UI-SPEC exception: a 44px touch target. */
+.button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 1px solid var(--color-black-20);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--color-text-primary);
+  cursor: pointer;
+
+  @media (prefers-reduced-motion: no-preference) {
+    transition:
+      background-color var(--duration-fast) var(--easing-default),
+      border-color var(--duration-fast) var(--easing-default);
+  }
+
+  &:hover {
+    background-color: var(--color-black-05);
+    border-color: var(--color-black-40);
+  }
+
+  &:active {
+    background-color: var(--color-black-10);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+}
+
+.button[aria-disabled="true"] {
+  color: var(--color-black-40);
+  border-color: var(--color-black-10);
+  background: transparent;
+  cursor: default;
 }
 
 .track {
+  --card: min(22rem, 80cqw);
   position: relative;
   display: flex;
+  align-items: flex-start;
+  gap: var(--space-6);
+  margin: var(--space-8) 0 0;
+  padding: 0;
+  padding-inline-start: var(--inset);
+  /* Lets the last card reach the start edge. */
+  padding-inline-end: max(0px, calc(100cqw - var(--card) - var(--inset)));
+  scroll-padding-inline-start: var(--inset);
+  list-style: none;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  list-style: none;
-  margin: 0;
-  padding: 0;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    scroll-behavior: smooth;
+  }
 }
 
 .item {
-  flex: 0 0 22rem;
-  scroll-snap-align: start;
+  flex: 0 0 var(--card);
   margin: 0;
+  padding: 0;
+  scroll-snap-align: start;
+}
+
+.progress {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+  padding-inline: var(--inset);
+}
+
+.bar {
+  width: var(--space-10);
+  height: 3px;
+  background-color: var(--color-black-20);
+}
+
+.barCurrent {
+  background-color: var(--color-amber);
+}
+
+.counter {
+  margin-inline-start: var(--space-2);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--color-black-80);
 }

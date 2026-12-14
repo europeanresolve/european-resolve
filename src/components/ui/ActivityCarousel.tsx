@@ -135,7 +135,11 @@ export const ActivityCarousel = ({
           {activities.map((activity, i) => (
             <span
               key={activity.slug}
-              className={i === current ? styles.barCurrent : styles.bar}
+              className={
+                i === current
+                  ? `${styles.bar} ${styles.barCurrent}`
+                  : styles.bar
+              }
             />
           ))}
           <span className={styles.counter}>
