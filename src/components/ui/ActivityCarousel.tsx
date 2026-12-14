@@ -62,6 +62,7 @@ export const ActivityCarousel = ({
   };
 
   const step = (dir: 1 | -1) => {
+    if (current + dir < 0 || current + dir > activities.length - 1) return;
     // No behavior key: CSS scroll-behavior decides, so reduced motion is honoured.
     trackRef.current?.scrollTo({ left: stepTarget(current, dir, snaps()) });
   };
@@ -78,7 +79,9 @@ export const ActivityCarousel = ({
         <div className={styles.actions}>
           <a href="/work" className={styles.allLink}>
             {labels.allActivities}
-            <span aria-hidden="true"> →</span>
+            <span aria-hidden="true" className={styles.arrow}>
+              →
+            </span>
           </a>
           {many && (
             <div className={styles.buttons}>
@@ -111,6 +114,12 @@ export const ActivityCarousel = ({
         role="list"
         ref={trackRef}
         className={styles.track}
+        // React maps onFocus to focusin, which bubbles from the card link.
+        onFocus={(e) =>
+          (e.target as HTMLElement)
+            .closest("li")
+            ?.scrollIntoView({ inline: "start", block: "nearest" })
+        }
         onScroll={(e) =>
           setIndex(nearestIndex(e.currentTarget.scrollLeft, snaps()))
         }
