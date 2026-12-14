@@ -1,10 +1,55 @@
 // Build smoke for the "Our work" feed (19-VALIDATION "Build smokes").
 // Usage (repository root): node scripts/work-build-smoke.mjs fail|pass|serve [port]
 import { spawn } from "node:child_process";
-import { existsSync, rmSync } from "node:fs";
+import { existsSync, readFileSync, rmSync } from "node:fs";
+import { createServer } from "node:http";
 
 const WARNING =
   "WARNING: a build made against a fixture or loopback URL has that URL inlined into the client bundle (NEXT_PUBLIC_BACKEND_URL). Never deploy it.";
+
+const CATEGORIES = ["Street action", "Fundraising", "Opinion", "Event"];
+const activities = [
+  ...Array.from({ length: 7 }, (_, i) => ({
+    slug: `fixture-${i + 1}`,
+    title: `Fixture activity ${i + 1}`,
+    date: `2026-0${i + 1}-15`,
+    category: CATEGORIES[i % 4],
+    impact: i === 6 ? "Fixture impact" : null,
+    summary: i === 6 ? "Fixture summary" : null,
+    campaign: i === 6 ? "r4u" : null,
+  })),
+  {
+    slug: "fixture-future",
+    title: "Future fixture activity",
+    date: "2999-01-01",
+    category: "Event",
+    impact: null,
+    summary: null,
+    campaign: null,
+  },
+];
+const campaigns = [
+  { slug: "r4u", name: "Run for Ukraine 2026", status: "active" },
+];
+
+function startFixtureServer(port = 0) {
+  const bodies = { "/activities": { activities }, "/campaigns": { campaigns } };
+  const server = createServer((req, res) => {
+    const body =
+      req.method === "GET" ? bodies[req.url?.split("?")[0]] : undefined;
+    res.writeHead(body ? 200 : 404, {
+      "Content-Type": "application/json",
+      "Cache-Control": "no-store",
+    });
+    res.end(JSON.stringify(body ?? { error: "not_found" }));
+  });
+  return new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(port, "127.0.0.1", () =>
+      resolve({ server, url: `http://127.0.0.1:${server.address().port}` }),
+    );
+  });
+}
 
 function runBuild(backendUrl) {
   return new Promise((resolve) => {
@@ -42,6 +87,52 @@ async function failMode() {
   return 1;
 }
 
+async function passMode() {
+  const { server, url } = await startFixtureServer();
+  let build;
+  try {
+    build = await runBuild(url);
+  } finally {
+    server.close();
+  }
+  const read = (f) => (existsSync(f) ? readFileSync(f, "utf8") : "");
+  const work = read("out/work.html");
+  const home = read("out/index.html");
+  const pos = [7, 6, 5, 4, 3, 2, 1].map((n) =>
+    work.indexOf(`Fixture activity ${n}`),
+  );
+  const checks = {
+    "build exits 0": build.code === 0,
+    "work.html lists seven titles newest first":
+      pos[0] >= 0 && pos.every((p, i) => i === 0 || p > pos[i - 1]),
+    "work.html shows the campaign line": work.includes(
+      "Campaign: Run for Ukraine 2026",
+    ),
+    "work.html omits the future activity":
+      !!work && !work.includes("Future fixture"),
+    "index.html has five card links":
+      (home.match(/<a[^>]*href="\/work\/fixture-/g) ?? []).length === 5,
+    "index.html links to /work": /<a[^>]*href="\/work"/.test(home),
+    "index.html omits the future activity":
+      !!home && !home.includes("Future fixture"),
+    "sitemap.xml lists /work": read("out/sitemap.xml").includes(
+      "https://european-resolve.org/work",
+    ),
+  };
+  for (const [name, ok] of Object.entries(checks))
+    console.log(ok ? `ok ${name}` : `FAIL ${name}`);
+  const pass = Object.values(checks).every(Boolean);
+  if (!pass) console.log(tail(build.output));
+  else console.log("PASS fixture build");
+  return pass ? 0 : 1;
+}
+
+async function serveMode(port) {
+  const { url } = await startFixtureServer(port);
+  console.log(`Fixture backend on ${url}`);
+  console.log(`NEXT_PUBLIC_BACKEND_URL=${url} npm run dev`);
+}
+
 async function main() {
   const mode = process.argv[2];
   if (!["fail", "pass", "serve"].includes(mode)) {
@@ -54,13 +145,13 @@ async function main() {
     console.error("run from the repository root (package.json not found)");
     process.exit(2);
   }
-  if (mode !== "fail") {
-    console.error("not implemented in this task");
-    process.exit(2);
+  if (mode === "serve") {
+    await serveMode(Number(process.argv[3] ?? 4010));
+    return;
   }
   let status = 1;
   try {
-    status = await failMode();
+    status = await (mode === "fail" ? failMode() : passMode());
   } finally {
     cleanup();
     console.log(WARNING);
