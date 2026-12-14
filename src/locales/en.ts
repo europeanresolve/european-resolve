@@ -1,4 +1,4 @@
-import type { Locale, VolunteerLocale } from "./types";
+import type { Locale, VolunteerLocale, WorkLocale } from "./types";
 
 export const en = {
   // hero
@@ -437,4 +437,17 @@ export const en = {
   "volunteer.success.heading": "Application sent",
   "volunteer.success.body":
     "Thanks, we received your application for {position}. We will contact you by email.",
-} satisfies Locale & VolunteerLocale;
+
+  // work
+  "work.heading": "Our work",
+  "work.intro":
+    "From closed-door advocacy to public campaigns, check out our latest activities:",
+  "work.allActivities": "All activities",
+  "work.previous": "Previous activity",
+  "work.next": "Next activity",
+  "work.progress": "{current} / {total}",
+  "work.campaign": "Campaign: {name}",
+  "work.meta.title": "Our work | European Resolve",
+  "work.listIntro":
+    "Roundtables, street actions, op-eds and campaigns for a safe, democratic Europe. Every activity, newest first, with what it achieved.",
+} satisfies Locale & VolunteerLocale & WorkLocale;

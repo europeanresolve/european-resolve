@@ -72,7 +72,19 @@ export interface VolunteerLocale {
   "volunteer.success.body": string;
 }
 
-export interface Locale extends Partial<VolunteerLocale> {
+export interface WorkLocale {
+  "work.heading": string;
+  "work.intro": string;
+  "work.allActivities": string;
+  "work.previous": string;
+  "work.next": string;
+  "work.progress": string;
+  "work.campaign": string;
+  "work.meta.title": string;
+  "work.listIntro": string;
+}
+
+export interface Locale extends Partial<VolunteerLocale>, Partial<WorkLocale> {
   // hero.* — EventHero
   "hero.overline": string;
   "hero.title": string;

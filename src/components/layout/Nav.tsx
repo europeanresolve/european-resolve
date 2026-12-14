@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { t } from "@/locales";
 import styles from "./Nav.module.css";
 
 export function Nav() {
@@ -10,7 +11,7 @@ export function Nav() {
         </Link>
         <div className={styles.links}>
           <Link href="/about">About us</Link>
-          <Link href="/events">Events</Link>
+          <Link href="/work">{t("work.heading")}</Link>
         </div>
       </nav>
     </header>
