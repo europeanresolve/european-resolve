@@ -5,16 +5,16 @@ milestone_name: Our work
 current_phase: 19
 current_phase_name: Our work feed
 status: executing
-stopped_at: Completed 19-04-PLAN.md
-last_updated: "2026-12-14T09:00:55.610Z"
+stopped_at: Completed 19-05-PLAN.md
+last_updated: "2026-12-14T09:04:30.158Z"
 last_activity: 2026-12-14
 last_activity_desc: Phase 19 execution started
-state_head: 97785bf019675252945eadcdee5816419c832209
+state_head: 9b5015cf14e8342f6b1a6898c615a761f809adc1
 progress:
   total_phases: 6
   completed_phases: 0
   total_plans: 13
-  completed_plans: 9
+  completed_plans: 10
   percent: 0
 ---
 
@@ -30,7 +30,7 @@ See: .planning/PROJECT.md (updated 2026-11-30). Workstream `feed`: requirements 
 ## Current Position
 
 Phase: 19 (Our work feed) — EXECUTING
-Plan: 5 of 8
+Plan: 6 of 8
 Status: Ready to execute
 Last activity: 2026-12-14 — Phase 19 execution started
 
@@ -63,6 +63,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 19 P02 | 6min | 3 tasks | 9 files |
 | Phase 19 P03 | 6min | 2 tasks | 9 files |
 | Phase 19 P04 | 20min | 3 tasks | 2 files |
+| Phase 19 P05 | 15min | 2 tasks | 6 files |
 
 ## Accumulated Context
 
@@ -87,6 +88,7 @@ Locked decisions: `.planning/notes/work-feed-architecture.md`. Research: `.plann
 - [Phase 19]: 19-02: nav label reuses work.heading; Events swapped for Our work per D-30; other locales fall back to English
 - [Phase 19]: Plan 19-03: activity card and row are hook-free, locale-free presentational components; empty row fields render no element (hasText guard)
 - [Phase 19]: 19-04: both refresh hooks in one plain module; empty-deps effect, no eslint-disable (no react-hooks plugin); non-empty-only setState so no path clears the list
+- [Phase 19]: 19-05: /work page wrapper paints --color-background itself because #main paints --color-surface; ActivityList takes the campaign template as a prop to keep @/locales out of the client bundle
 
 ### Pending Todos
 
@@ -115,8 +117,8 @@ Locked decisions: `.planning/notes/work-feed-architecture.md`. Research: `.plann
 
 ## Session Continuity
 
-Last session: 2026-12-14T09:00:55.544Z
-Stopped at: Completed 19-04-PLAN.md
+Last session: 2026-12-14T09:04:30.093Z
+Stopped at: Completed 19-05-PLAN.md
 Resume file: None
 
 ### Roadmap Evolution
