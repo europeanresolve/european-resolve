@@ -91,3 +91,7 @@ Locked decisions: `.planning/notes/work-feed-architecture.md`. Research: `.plann
 Last session: 2026-12-13T23:37:47.945Z
 Stopped at: Phase 19 context updated from design A feedback
 Resume file: .planning/workstreams/feed/phases/19-our-work-feed/19-CONTEXT.md
+
+### Roadmap Evolution
+
+- Phase 23 added: Homepage rework (design A), split out of Phase 19 (carousel only) on 2026-12-14

@@ -28,6 +28,7 @@ v1.0 Run for Ukraine and v1.1 About Us have shipped. v1.2 Volunteer Forms (Phase
 - [ ] **Phase 20: Activity pages and fresh-slug router** - `/work/<slug>` pages with safe Markdown bodies, link previews and share links, a client router for slugs published after the build, and the RSS feed; preview only
 - [ ] **Phase 21: Campaign pages** - `/campaigns` and `/campaigns/<slug>` with staff-entered stats, the never-held-the-money statement and the campaign's activities, Run for Ukraine 2026 first; preview only
 - [ ] **Phase 22: Cutover, rebuilds and release** - Event rows migrated, `/events` 301s to `/work`, nightly rebuilds and a runbook, then the single merge to `main`
+- [ ] **Phase 23: Homepage rework (design A)**
 
 ## Phase Details
 
@@ -105,3 +106,13 @@ v1.0 Run for Ukraine and v1.1 About Us have shipped. v1.2 Volunteer Forms (Phase
 | 20. Activity pages and fresh-slug router | v1.3 | 0/TBD | Not started | - |
 | 21. Campaign pages | v1.3 | 0/TBD | Not started | - |
 | 22. Cutover, rebuilds and release | v1.3 | 0/TBD | Not started | - |
+
+### Phase 23: Homepage rework (design A)
+
+**Goal:** The homepage matches Figma "Homepage - A" around the Our work carousel from Phase 19: dark hero with the chevron mark and mission line, slim nav restyle, content for the "Next section" placeholder, and footer changes. Split out of Phase 19 on 2026-12-14. Source: `.planning/workstreams/feed/phases/19-our-work-feed/19-FEEDBACK-homepage-design-a.md` (open questions 5 and 6).
+**Requirements**: TBD
+**Depends on:** Phase 19
+**Plans:** 0 plans
+
+Plans:
+- [ ] TBD (run /gsd-plan-phase 23 to break down)
