@@ -100,8 +100,14 @@ describe("sitemap", () => {
     expect(urls.filter((u) => u.includes("/team"))).toEqual([]);
   });
 
-  it("has 7 unique URLs", () => {
-    expect(urls).toHaveLength(7);
+  it("lists /work exactly once", () => {
+    expect(
+      urls.filter((u) => u === "https://european-resolve.org/work"),
+    ).toHaveLength(1);
+  });
+
+  it("has 8 unique URLs", () => {
+    expect(urls).toHaveLength(8);
     expect(new Set(urls).size).toBe(urls.length);
   });
 });
