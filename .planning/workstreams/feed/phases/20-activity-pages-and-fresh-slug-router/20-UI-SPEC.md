@@ -135,7 +135,7 @@ Hierarchy inside the body comes from size first (h2 at 22px over 16px text), the
 
 ### Inherited styles (reused unchanged, not decided here)
 
-These render on the page because phase 20 reuses approved phase 19 components and an existing site component. Their sizes and weights come from the Figma styles locked in `19-UI-SPEC.md` (Typography: "eight sizes and four weights are declared because the Figma styles lock them"). This phase does not change them and adds no size or weight beyond them. Keeping them is Open item 8.
+These render on the page because phase 20 reuses approved phase 19 components and an existing site component. Their sizes and weights come from the Figma styles locked in `19-UI-SPEC.md` (Typography: "eight sizes and four weights are declared because the Figma styles lock them"). This phase does not change them and adds no size or weight beyond them. They carry over as documented exceptions per D-21 (`20-CONTEXT.md`, user decision 2026-12-14).
 
 | Style | Size | Weight | Where on this page | Source |
 |-------|------|--------|--------------------|--------|
@@ -390,7 +390,7 @@ None blocks planning. Each has a default the executor builds.
 5. **Body line height** is 1.6 (`--leading-relaxed`) for long-form text, while phase 19 rows use 1.5.
 6. **Share URL on the preview.** Shares always use the production canonical URL, which returns 404 in production until the phase 22 merge. Expected while on the feature branch.
 7. **Added copy.** The not-found and unavailable body sentences are not in CONTEXT (only headings and actions are). Drop either if the owner prefers the bare heading.
-8. **Inherited type styles (needs a recorded decision).** The page also renders the phase 19 Meta (13px/500), badge (12px/600), tile month (15px/600) and `.allLink` (600) styles, and the site Breadcrumbs (14px). They are Figma-locked by the approved 19-UI-SPEC and are not changed here. The checker asks for that to be recorded as a decision in `20-CONTEXT.md` before it re-judges Typography. Default: keep them unchanged.
+8. **Inherited type styles (resolved, D-21).** The page also renders the phase 19 Meta (13px/500), badge (12px/600), tile month (15px/600) and `.allLink` (600) styles, and the site Breadcrumbs (14px). They are Figma-locked by the approved 19-UI-SPEC and are not changed here. Recorded as D-21 in `20-CONTEXT.md` (user, 2026-12-14): they carry over unchanged as documented exceptions; only the roles phase 20 owns are held to the size and weight limits.
 
 ---
 
