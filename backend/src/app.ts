@@ -1,5 +1,6 @@
 import Fastify, { type FastifyError } from "fastify";
 import { makeOriginCheck } from "./allowedOriginCors.js";
+import { registerCampaigns, type ReadWorkSheet } from "./campaigns.js";
 import { config } from "./config.js";
 import { registerPositions, type ReadPositions } from "./positions.js";
 import { createRecord, readSheet } from "./services/storage.js";
@@ -16,6 +17,7 @@ export const buildApp = (opts: {
   logger?: boolean;
   storeVolunteer?: StoreVolunteer;
   readPositions?: ReadPositions;
+  readWorkSheet?: ReadWorkSheet;
   allowedOrigins?: readonly string[];
   previewOriginSuffix?: string;
   trustProxy?: string | false;
@@ -65,6 +67,20 @@ export const buildApp = (opts: {
     opts.previewOriginSuffix ?? config.http.previewOriginSuffix,
   );
   registerPositions(app, readPositions, isAllowedOrigin);
+
+  // D-01: one workbook, one env var; the tab name is the last path segment.
+  const readWorkSheet: ReadWorkSheet =
+    opts.readWorkSheet ??
+    (async (tab) => {
+      if (!config.storage.workWorkbookPath) {
+        throw new Error("WORK_WORKBOOK_PATH is not set");
+      }
+      return readSheet(
+        config.storage,
+        `${config.storage.workWorkbookPath}/${encodeURIComponent(tab)}`,
+      );
+    });
+  registerCampaigns(app, readWorkSheet, isAllowedOrigin);
 
   registerVolunteer(
     app,
