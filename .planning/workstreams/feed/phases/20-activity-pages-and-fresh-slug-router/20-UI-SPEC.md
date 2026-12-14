@@ -5,6 +5,7 @@ status: draft
 shadcn_initialized: false
 preset: none
 created: "2026-12-14"
+revised: "2026-12-14"
 ---
 
 # Phase 20 - UI Design Contract
@@ -17,6 +18,8 @@ created: "2026-12-14"
 
 **Scope.** In: `/work/<slug>` article (both render paths, one component, D-11), date tile L, body renderer styles, Share row with Copy link, skeleton, not-found and error states, document titles, RSS and link-preview copy. Out: campaign link on the page (CAMP-03) and JSON-LD (phase 21); photos and photo credit (v1.4); `public/og/default.png` artwork (handover brief); nav and footer (phase 23).
 
+**Revision 1 (2026-12-14), checker dimensions 4 and 5.** Spacing: no 12px or 40px value remains; nav clearance is recorded as a nav-height measurement, not spacing. Typography: the text roles this phase decides collapse to three sizes (Display, Heading, Body, each with one responsive step) plus the reused phase 19 Meta style, at weights 400 and 700 only; table text moves 14 to 16px, body headings collapse onto those roles, the table header moves 600 to 700. Styles inherited unchanged from phase 19 and from existing site components are listed separately (Typography, Inherited); keeping them is Open item 8. "Try again" is now "Reload activity". The page's focal point is named under Page Layout.
+
 ---
 
 ## Design System
@@ -27,7 +30,7 @@ created: "2026-12-14"
 | Preset | not applicable |
 | Component library | none (project components) |
 | Icon library | none. Share icons are the existing PNGs in `public/icons/` (D-09), see Share row |
-| Font | Inter (`--font-sans`) and Source Serif 4 (`--font-serif`), variable fonts via `next/font/google`; weights 400, 500, 600, 700 available |
+| Font | Inter (`--font-sans`) and Source Serif 4 (`--font-serif`), variable fonts via `next/font/google` |
 | Dark mode | Not in scope. `<html data-theme="light">` is hard-coded; light tokens only |
 
 Component Inventory section omitted: `Tool: none`.
@@ -37,11 +40,11 @@ Component Inventory section omitted: `Tool: none`.
 | Piece | File | Use in this phase |
 |-------|------|-------------------|
 | `DateTile` (`size` "s" \| "m") | `src/components/ui/DateTile.tsx` | Add `size="l"` (see Date tile L). Stays `aria-hidden` |
-| `ActivityMeta` | `src/components/ui/ActivityMeta.tsx` | Date `<time>` and category badge. Needs a left-aligned variant on the page (it is `space-between` today) |
+| `ActivityMeta` | `src/components/ui/ActivityMeta.tsx` | Date `<time>` and category badge. Needs a left-aligned variant on the page (it is `space-between` today); its own `gap: var(--space-2)` stays |
 | `Breadcrumbs` | `src/components/ui/Breadcrumbs.tsx` | Home > Our work > title. Used unchanged |
 | `PositionDescription` (react-markdown, allowlist, `urlTransform`) | `src/components/ui/VolunteerClient.tsx` | Moves to a shared module (D-28 carried forward); the activity body gets the wider allowlist below |
 | `.allLink` style | `src/components/ui/ActivityCarousel.module.css` | Style for "See all our work" |
-| `.submit` style | `src/components/ui/VolunteerForm.module.css` | Look of the "Try again" button |
+| `.submit` style | `src/components/ui/VolunteerForm.module.css` | Fill, radius and weight of the "Reload activity" button (padding set below) |
 | `/work` page wrapper (`.page` paints Paper) | `src/app/work/page.module.css` | Same wrapper on `/work/<slug>` and the fallback |
 | `linkedin-sig.png`, `facebook-sig.png`, `bluesky-sig.png`, `email-sig.png`, `link-sig.png` | `public/icons/` | Share icons. New: `whatsapp-sig.png` |
 
@@ -54,10 +57,10 @@ New components (names are the planner's choice, e.g. `ActivityArticle`, `Activit
 One article component renders both the pre-built page and the fresh-slug fallback once data is known (D-11). Top to bottom (D-03):
 
 ```
-[fixed nav, 4.0625rem]
+[fixed nav: 64px bar + 1px border = 4.0625rem, cleared by the wrapper]
 Breadcrumbs: Home › Our work › {title}
   space-8
-Date tile L                      (aria-hidden)
+Date tile L                      (aria-hidden, focal point)
   space-8
 H1 {title}
   space-4
@@ -66,7 +69,7 @@ Lead {impact}                    (only when filled, D-01)
 Meta: {date} [CATEGORY]          (<time> carries the date)
   space-2
 Campaign: {name}                 (only when part of a campaign, D-02)
-  space-10
+  space-12
 Body                             (docx Markdown, else summary paragraphs, else nothing, D-05)
   space-12
 ─────────────────────────────── 1px border-subtle
@@ -76,7 +79,8 @@ Share  [WA][in][f][bsky][mail][link]  Link copied
 [footer]
 ```
 
-- **Page wrapper:** Paper background across the width (copy `/work`'s `.page`, because `#main` paints white). `padding-top: 4.0625rem` clears the fixed nav, the same literal the team profile page uses. `Breadcrumbs` sits directly inside it, unchanged (its own `max-width: var(--max-width-content)` and `padding-inline: var(--space-6)`).
+- **Focal point: date tile L.** It is the largest, darkest shape on the page and the first thing seen; the H1 sits 32px under it and is the first thing read. Nothing else on the page competes in weight (no image, no card, no filled button on the found state). At a 320 x 568px viewport the tile is 272 x 181px and the first H1 line still ends above the fold (about 65 nav + 40 breadcrumbs + 32 + 181 + 32 + 31 = 381px), so tile and title are seen together on the smallest screen.
+- **Page wrapper:** Paper background across the width (copy `/work`'s `.page`, because `#main` paints white). `padding-top: 4.0625rem` is the **nav height**, not a spacing step: the fixed nav is a 64px bar plus its 1px bottom border, and `Nav.module.css` already pins that height with a comment ("Header must stay at most 65px tall so the 4.0625rem clearance of profile and event pages holds"). The literal carries a code comment pointing at that line, as on the team profile page. All spacing after the nav starts on the 4px grid. `Breadcrumbs` sits directly inside the wrapper, unchanged (its own `max-width: var(--max-width-content)`, `padding-block: var(--space-2)`, `padding-inline: var(--space-6)`).
 - **Article column:** `max-width: var(--max-width-content)`, centred, `padding: var(--space-8) var(--space-6) var(--space-16)`, so its left edge matches the breadcrumbs. Inside it, every child is capped at `max-width: var(--max-width-narrow)` (48rem) and left-aligned, not centred (`FIGMA-OPEN`). Paragraphs keep the base `max-width: var(--max-width-prose)`. Tables may use the full 48rem.
 - **Semantics:** `<article>` containing a `<header>` (tile, H1, lead, meta, campaign), the body `<div>`, and the Share row. Exactly one `<h1>` on the page.
 - No photo, photo credit, place, partners, tags, media links or source link (D-03, D-04 superseded).
@@ -85,60 +89,67 @@ Share  [WA][in][f][bsky][mail][link]  Link copied
 
 ## Spacing Scale
 
-All spacing uses existing `--space-*` tokens (4px base).
+All spacing uses existing `--space-*` tokens, and only these seven, all from the set {4, 8, 16, 24, 32, 48, 64}. `--space-3` (12px) and `--space-10` (40px) are not used by this phase.
 
 | Token | Value | Usage |
 |-------|-------|-------|
 | `--space-1` | 4px | Badge vertical padding (inherited from `ActivityMeta`) |
-| `--space-2` | 8px | Meta to campaign line, gap between skeleton bars, badge horizontal padding |
-| `--space-3` | 12px | Date to badge gap, body heading to the block after it, table cell horizontal padding |
-| `--space-4` | 16px | H1 to lead, H1 to meta when there is no lead, body block gap, "Share" label to icons, Copy link status gap, blockquote inner padding |
-| `--space-6` | 24px | Lead to meta, article and tile horizontal padding (tile below 30rem), table and blockquote vertical margin, rule to Share row |
-| `--space-8` | 32px | Breadcrumbs to tile, tile to H1, tile L inner padding, body heading top margin, article top padding |
-| `--space-10` | 40px | Header block to body, skeleton title bar height |
-| `--space-12` | 48px | Body to Share row rule |
+| `--space-2` | 8px | Meta to campaign line, date to badge gap (`ActivityMeta`'s existing gap), list item gap, table cell vertical padding, gap between skeleton bars, badge horizontal padding, "Reload activity" vertical padding, Share row vertical gap |
+| `--space-4` | 16px | H1 to lead, H1 to meta when there is no lead, body block gap (also after a body heading), table cell horizontal padding, "Share" label to icons, blockquote inner padding, not-found paragraph gap |
+| `--space-6` | 24px | Lead to meta, article and tile horizontal padding (tile below 30rem), list indent, table and blockquote vertical margin, rule to Share row, action gap, "Reload activity" horizontal padding |
+| `--space-8` | 32px | Breadcrumbs to tile, tile to H1, tile L inner padding, body heading top margin, article top padding, not-found actions top margin |
+| `--space-12` | 48px | Header block to body, body to Share row rule (and header to Share row when there is no body) |
 | `--space-16` | 64px | Article bottom padding |
 
-**Exceptions (no token exists; each is a literal with a code comment citing this spec):**
+**Measurements that are not spacing** (sizes of things; each is a literal with a code comment citing its source):
 
-| Value | Where | Source |
-|-------|-------|--------|
-| 4.0625rem (65px) | Page top padding, clears the fixed nav | `src/app/about/team/[slug]/page.module.css` precedent |
+| Value | What it measures | Source |
+|-------|------------------|--------|
+| 4.0625rem (65px) | Nav height (64px bar + 1px border), used as the wrapper's top padding to clear the fixed nav | `src/components/layout/Nav.module.css` line 57; `src/app/about/team/[slug]/page.module.css` precedent |
 | 25rem (400px) | Date tile L width (`max-width: 100%`), and the skeleton tile placeholder | This spec, `FIGMA-OPEN` |
-| 10rem (160px) | Tile L day numeral size | Figma "Tile/Day L" (D-02a) |
-| 2.75rem (44px) | Share and Copy link target size (touch-target minimum) | 19-UI-SPEC button precedent |
+| 2.75rem (44px) | Share, Copy link and "Reload activity" target size (touch-target minimum) | 19-UI-SPEC button precedent |
 | 1.5rem (24px) | Share icon image size, rendered from the 56px `-sig` PNGs | This spec |
 | 3px | Blockquote left rule (same thickness as the tile rule) | 19-UI-SPEC exception family |
+| 40 x 3px | Tile rule (inside `DateTile`, unchanged) | 19-UI-SPEC |
 | 1.5s | Skeleton pulse period | This spec |
 
-Share targets sit with **no gap** between them (`gap: 0`): the 44px targets already put 20px between the 24px icons, and six targets (264px) then fit the 272px column at a 320px viewport.
+Share targets sit with **no gap** between them (`gap: 0`): the 44px targets already put 20px between the 24px icons (a by-product of the icon and target sizes, not a declared spacing value), and six targets (264px) then fit the 272px column at a 320px viewport.
+
+The `em`-based list spacing in `base.css` (0.5em item gap, 1.25em indent) is overridden in the body module with the tokens above, so list spacing stays on the grid at both the 16px and 18px base size.
 
 ---
 
 ## Typography
 
-Phase 19 locked eight sizes and four weights from the Figma styles. This phase adds one size (tile day L, 160px) and reuses token sizes for everything else. No new weight.
+### Page text roles (decided by this phase)
 
-| Role | Font | Size | Weight | Line height | Token / note |
-|------|------|------|--------|-------------|--------------|
-| H1 activity title | Source Serif 4 | 44px from 40rem up; 28px below 40rem | 700 | 1.1 | `--text-display-m` / `--text-h2`, `--leading-tight`. `text-wrap: balance`, `overflow-wrap: break-word`. No amber underline (the tile carries the rule) |
-| Lead (impact line, D-01) | Source Serif 4 | 22px from 40rem up; 18px below 40rem | 400 | 1.5 | `--text-h3` / `--text-lg`, `--leading-normal`. `text-wrap: pretty` |
-| Body paragraph, list item | Inter | `--text-base` (16px, 18px at 90rem and up) | 400 | 1.6 | `--leading-relaxed` (long-form reading) |
-| Body h2 (Markdown `#`) | Source Serif 4 | 28px; 22px below 40rem | 700 | 1.25 | `--text-h2` / `--text-h3`, `--leading-snug` |
-| Body h3 (Markdown `##`) | Source Serif 4 | 22px; 18px below 40rem | 700 | 1.25 | `--text-h3` / `--text-lg` |
-| Body h4 (Markdown `###` and deeper) | Inter | 18px; 16px below 40rem | 700 | 1.5 | `--text-h4` / `--text-base` |
-| Table text | Inter | 14px | 400; header cells 600 | 1.5 | `--text-sm` |
-| Meta (date, campaign line, "Share" label, Copy link status) | Inter | 13px | 500 | 1.5 | Phase 19 Meta style (`ActivityMeta .date`) |
-| Category badge | Inter | 12px, capitals, 0.1em | 600 | 1.25 | Phase 19, unchanged |
-| Tile month and year | Inter | 15px, capitals, 0.1em | 600 | 1.2 | Phase 19, unchanged |
-| Tile day, size L | Source Serif 4 | 160px (10rem); 96px (6rem) below 30rem | 700 | 1 | Figma "Tile/Day L". The mobile step reuses size S metrics, see Date tile L |
-| Breadcrumbs | Inter | 14px | 400 | 1.5 | Existing component, unchanged |
-| "See all our work" link, "Try again" button | Inter | `--text-base` | 600 link; 700 button | 1.5 | Phase 19 `.allLink`; VolunteerForm `.submit` |
+Three sizes, each with one step below 40rem, and weights **400 and 700** only. Every size is an existing token. At any one viewport the article's own text uses three sizes (44, 22, 16 from 40rem up; 28, 18, 16 below).
+
+| Role | Size | Elements | Font, weight | Line height |
+|------|------|----------|--------------|-------------|
+| Display | 44px `--text-display-m` from 40rem up; 28px `--text-h2` below | H1 activity title; H1 of the not-found and unavailable states | Source Serif 4, 700 | 1.1 `--leading-tight`. `text-wrap: balance`, `overflow-wrap: break-word`. No amber underline (the tile carries the rule) |
+| Heading | 22px `--text-h3` from 40rem up; 18px `--text-lg` below | Lead (impact line, D-01); body h2 (Markdown `#`) | Source Serif 4. Lead 400; h2 700 | Lead 1.5 `--leading-normal`, `text-wrap: pretty`; h2 1.25 `--leading-snug` |
+| Body | `--text-base` (16px; 18px at 90rem and up, set by the token) | Body paragraphs and list items; table text; body h3 (Markdown `##`); body h4 (Markdown `###` and deeper); not-found and unavailable paragraph; "Reload activity" button | p, li, table: Inter 400, table header cells 700. h3: Source Serif 4, 700. h4: Inter 700. Button: Inter 700 | p, li 1.6 `--leading-relaxed` (long-form reading); table, h4, button 1.5; h3 1.25 |
+
+Hierarchy inside the body comes from size first (h2 at 22px over 16px text), then family and weight (h3 serif bold, h4 sans bold, both at 16px). Docx bodies rarely go below two heading levels; when they do, h3 and h4 read as run-in headings over the body text, which is the intended flat look.
+
+### Inherited styles (reused unchanged, not decided here)
+
+These render on the page because phase 20 reuses approved phase 19 components and an existing site component. Their sizes and weights come from the Figma styles locked in `19-UI-SPEC.md` (Typography: "eight sizes and four weights are declared because the Figma styles lock them"). This phase does not change them and adds no size or weight beyond them. Keeping them is Open item 8.
+
+| Style | Size | Weight | Where on this page | Source |
+|-------|------|--------|--------------------|--------|
+| Meta | 13px (0.8125rem), line height 1.5 | 500 | Date (`ActivityMeta`), campaign line, "Share" label, Copy link status | Phase 19 Meta (Figma "Label/Date"). The three phase 20 meta-line elements adopt it instead of adding a size |
+| Category badge | 12px `--text-caption`, capitals, 0.1em, line height 1.25 | 600 | Inside `ActivityMeta` | Phase 19 (Figma "Label/Caps") |
+| Tile month and year | 15px (0.9375rem), capitals, 0.1em, line height 1.2 | 600 | Inside tile L (`aria-hidden` graphic) | Phase 19, D-25a |
+| Tile day, size L | 160px (10rem); 96px (6rem) below 30rem; line height 1 | 700 | Inside tile L (`aria-hidden` graphic) | Figma "Tile/Day L" (D-02a). A graphic numeral, not a text role. The mobile step reuses size S metrics |
+| "See all our work" link | `--text-base` | 600 | Not-found and unavailable actions | Phase 19 `.allLink` |
+| Breadcrumbs | 14px `--text-sm`, line height 1.5 | 400 | Above the article | Existing site component (also on team and event pages), unchanged |
 
 Rules:
 - Body headings are remapped down one level so the page keeps one H1: `#` renders `h2`, `##` renders `h3`, `###` to `######` render `h4`. The remap is the same at build and in the browser (one shared renderer).
 - Every page-level size is set by a class in the component's CSS Module, including the below-40rem steps, so the `base.css` responsive heading sizes never decide this page.
-- Weight 600 is written as the literal `600`, as the phase 19 modules do: `--font-semibold` is still undefined in `tokens.css` (19-UI-REVIEW fix 3, not this phase's).
+- Weight 700 is `var(--font-bold)`, 400 is `var(--font-book)`. The inherited 600 stays as the phase 19 modules write it (the literal `600`; `--font-semibold` is still undefined in `tokens.css`, 19-UI-REVIEW fix 3, not this phase's).
 - Capitals come from `text-transform: uppercase`, never from stored text.
 - Activity text (title, impact, summary, category, campaign name) is shown as written. Only `body` is Markdown. `summary` as the no-body fallback is plain text split into `<p>` on blank lines (D-05).
 
@@ -151,7 +162,7 @@ No new colours. Everything maps to existing tokens. Light theme only.
 | Role | Value | Usage |
 |------|-------|-------|
 | Dominant (60%) | Paper `--color-background` #f5f2eb | Page background, article, Share row. No card surfaces |
-| Secondary (30%) | Resolve Black `--color-black` #0a1628, `--color-black-80` #3b4558 for secondary text | Tile surface, H1, lead, body text (`--color-text-primary`), meta and campaign line (`--color-black-80`), "Try again" fill |
+| Secondary (30%) | Resolve Black `--color-black` #0a1628, `--color-black-80` #3b4558 for secondary text | Tile surface, H1, lead, body text (`--color-text-primary`), meta and campaign line (`--color-black-80`), "Reload activity" fill |
 | Accent (10%) | Amber `--color-amber` #d4a012 | See reserved list |
 | Destructive | none | No destructive action. The error state is informational and uses no red |
 
@@ -174,7 +185,7 @@ Not accent: body links, breadcrumb links and "See all our work" use Amber 100 (`
 | Share row top rule | 1px `--color-border-subtle` |
 | Share target | Transparent. Hover: fill `--color-black-05`. Active: fill `--color-black-10` |
 | Skeleton tile and bars | `--color-black-10` |
-| "Try again" button | Fill `--color-text-primary`, text `--color-background`. Hover: fill `--color-black-80` |
+| "Reload activity" button | Fill `--color-text-primary`, text `--color-background`. Hover: fill `--color-black-80` |
 | Copy link status | `--color-black-80` |
 
 **Contrast checks**
@@ -185,7 +196,7 @@ Not accent: body links, breadcrumb links and "See all our work" use Amber 100 (`
 | Black 80 on Paper (meta, campaign, status) | 8.6:1 | Pass (19-UI-SPEC) |
 | Amber 100 on Paper (links) | 4.62:1 | Pass (19-UI-SPEC) |
 | Amber on Black (tile month) | 7.6:1 | Pass (19-UI-SPEC) |
-| Paper on Black ("Try again", tile day) | above 15:1 | Pass |
+| Paper on Black ("Reload activity", tile day) | above 15:1 | Pass |
 | Black 10 skeleton on Paper | decorative | Not text, `aria-hidden` |
 
 **Share icons on Paper.** The `-sig` PNGs are opaque, not transparent; their backgrounds sample at #f5f1e8 to #f7f4ea (LinkedIn, Facebook, Bluesky, Link) and #f3f3f3 (Email), all within a few steps of Paper #f5f2eb, so no box shows at 24px. Do not add `mix-blend-mode: multiply` (it darkens those backgrounds about 5% against Paper). `whatsapp-sig.png` must use a Paper (#f5f2eb) background.
@@ -200,12 +211,13 @@ Not accent: body links, breadcrumb links and "See all our work" use Amber 100 (`
 - From 30rem up: `width: 25rem; max-width: 100%`, `aspect-ratio: 3 / 2` (400 x 267px), `padding: var(--space-8)`, day 10rem. Content height is 3 + 8 + 160 + 8 + 18 = 197px against 203px available, so it fits without stretching the ratio (`FIGMA-OPEN`: outer size, padding, alignment).
 - Below 30rem: `width: 100%`, `padding: var(--space-6)`, day 6rem (size S metrics). At a 320px viewport the tile is 272 x 181px and the content needs 181px, so the 3/2 ratio holds. This applies 19-UI-REVIEW finding 2 (tile outgrowing its slot) to size L.
 - Left-aligned in the article column; it does not stretch to 48rem.
+- The page's focal point (see Page Layout). Nothing else on the page uses a filled dark surface on the found state.
 - On the fresh-slug page the tile appears with the rest of the content once the date is known; until then the skeleton tile holds its place (D-10).
 
 ### Header block
 
 - H1, lead, meta, campaign line per Page Layout and Typography.
-- Meta reuses `ActivityMeta` (date `<time dateTime>` "5 December 2026", then the badge) with `justify-content: flex-start` and `gap: var(--space-3)` on this page (variant prop or className, planner's choice). The badge separates date and category visually; no literal "·" is rendered (see Open item 3).
+- Meta reuses `ActivityMeta` (date `<time dateTime>` "5 December 2026", then the badge) with `justify-content: flex-start` on this page (variant prop or className, planner's choice). The component's own `gap: var(--space-2)` is kept. The badge separates date and category visually; no literal "·" is rendered (see Open item 3).
 - Campaign line: Meta style, `Campaign: {name}` from the existing `work.campaign` key, plain text (phase 21 makes it a link, CAMP-03). Absent when the activity has no campaign.
 - Missing impact: no lead element and no gap (D-01).
 
@@ -214,9 +226,10 @@ Not accent: body links, breadcrumb links and "See all our work" use Amber 100 (`
 - One shared server-compatible renderer, identical at build and in the browser. react-markdown with `remark-gfm`, `allowedElements`, `unwrapDisallowed`, and the `http(s)`/`mailto` `urlTransform`. No `rehype-raw`, no `dangerouslySetInnerHTML`.
 - **Allowed elements (activity body):** `p`, `h2`, `h3`, `h4` (after the remap), `ul`, `ol`, `li`, `a`, `strong`, `em`, `blockquote`, `hr`, `br`, `table`, `thead`, `tbody`, `tr`, `th`, `td`. Everything else (images, raw HTML, `code`, `pre`, `del`, task-list inputs) is unwrapped to text or dropped. The volunteer description keeps its narrower list.
 - **Links:** same tab (no `target`), so no `rel` handling and no surprise new windows. A link whose URL the filter rejects renders its text only, no `<a>`. Focus ring from `base.css`.
-- **Flow:** `.body > * + *` gets `margin-block-start: var(--space-4)`. Headings get `margin-block-start: var(--space-8)`; the block after a heading gets `var(--space-3)`. Lists keep base indentation (1.25em) and item gap (0.5em). Nested lists allowed.
+- **Flow:** `.body > * + *` gets `margin-block-start: var(--space-4)`. Headings get `margin-block-start: var(--space-8)`; the block after a heading keeps the default `var(--space-4)` (no special rule). The first child has no top margin.
+- **Lists:** `ul, ol { padding-inline-start: var(--space-6); }`, `li + li { margin-block-start: var(--space-2); }` (overrides the `em` values in `base.css`). Nested lists allowed and indent by the same `--space-6`.
 - **Blockquote:** `margin: var(--space-6) 0`, `padding-inline-start: var(--space-4)`, 3px left rule per Color. Not italic.
-- **Tables:** each `<table>` is wrapped in `<div role="region" aria-label="{work.tableLabel}" tabindex="0">` with `overflow-x: auto` and `margin-block: var(--space-6)`, so wide tables scroll inside the column and keyboard users can scroll them. The wrapper shows the focus ring on `:focus-visible`. Table: `min-width: 100%`, `border-collapse: collapse`, `text-align: start`, `vertical-align: top`; cells `padding: var(--space-2) var(--space-3)`, first cell in a row `padding-inline-start: 0`. GFM column alignment is kept. The table element itself is never set to `display: block` (it would drop table semantics).
+- **Tables:** each `<table>` is wrapped in `<div role="region" aria-label="{work.tableLabel}" tabindex="0">` with `overflow-x: auto` and `margin-block: var(--space-6)`, so wide tables scroll inside the column and keyboard users can scroll them. The wrapper shows the focus ring on `:focus-visible`. Table: Body size (16px), `min-width: 100%`, `border-collapse: collapse`, `text-align: start`, `vertical-align: top`; cells `padding: var(--space-2) var(--space-4)`, first cell in a row `padding-inline-start: 0`; header cells weight 700. GFM column alignment is kept. The table element itself is never set to `display: block` (it would drop table semantics).
 - **Long words and URLs:** `.body { overflow-wrap: break-word; }`.
 - **No body (D-05):** `body` null and `summary` filled: the summary as `<p>` paragraphs (split on blank lines), same body styles. Neither: no body element, and the Share row follows the header block at `--space-12`.
 
@@ -252,11 +265,11 @@ States, each inside the same page wrapper and article column:
 | Loading | Home › Our work (both links) | Skeleton (below). The article has `aria-busy="true"`; a visually hidden "Loading activity" text sits inside a `role="status"` element | `Our work \| European Resolve` (static fallback metadata, `noindex`) |
 | Found | Home › Our work › {title} | The activity article, identical to a pre-built page (D-11). No "just published" note | `{title} \| European Resolve` (set in the browser) |
 | Not found (`404`, or date after today) | Home › Our work | H1 "We couldn't find this activity.", one paragraph, "See all our work" link to `/work` (D-12) | `Activity not found \| European Resolve` |
-| Unavailable (`503`, network error, timeout) | Home › Our work | H1 "This activity couldn't be loaded right now.", one paragraph, "Try again" button, then "See all our work" link (D-13). Never says the activity doesn't exist | unchanged |
+| Unavailable (`503`, network error, timeout) | Home › Our work | H1 "This activity couldn't be loaded right now.", one paragraph, "Reload activity" button, then "See all our work" link (D-13). Never says the activity doesn't exist | unchanged |
 
-- **Skeleton (D-10):** a block the size of tile L (same width, ratio and below-30rem rule as the tile), `--space-8` below it two title bars (`height: var(--space-10)`, widths 90% and 60%, gap `--space-2`), `--space-4` below them three lead bars (`height: var(--space-6)`, widths 100%, 100%, 70%, gap `--space-2`). Bars and block: `--color-black-10`, `border-radius: var(--radius-sm)` (tile placeholder `--radius-md`), capped at the 48rem column, all `aria-hidden`. Pulse: opacity 1 to 0.5, 1.5s, `ease-in-out`, infinite alternate; no animation under `prefers-reduced-motion: reduce`.
-- **Not-found and unavailable layout:** H1 in the activity title style. Paragraph at `--space-4`, Body style, `--color-text-primary`. Actions at `--space-8` in a row (`gap: var(--space-6)`, wraps): "Try again" first when present, then "See all our work →" (arrow `aria-hidden`, `.allLink` style, plain `<a href="/work">`).
-- **"Try again":** `<button type="button">`, VolunteerForm `.submit` look at `width: auto` (min-height 2.75rem, `padding: var(--space-3) var(--space-6)`, `--radius-lg`, weight 700). Click returns to Loading and refetches. When the retried fetch settles, focus moves to the H1 of whatever state renders (H1 has `tabIndex={-1}`). On first load focus is never moved.
+- **Skeleton (D-10):** a block the size of tile L (same width, ratio and below-30rem rule as the tile), `--space-8` below it two title bars (widths 90% and 60%, gap `--space-2`), `--space-4` below them three lead bars (widths 100%, 100%, 70%, gap `--space-2`). Bar heights match the line boxes they stand in for, so the found article does not jump: title bars `height: var(--space-12)` (48px, 44px x 1.1) from 40rem up and `var(--space-8)` (32px, 28px x 1.1) below; lead bars `var(--space-8)` (32px, 22px x 1.5) from 40rem up and `var(--space-6)` (24px, 18px x 1.5) below. Bars and block: `--color-black-10`, `border-radius: var(--radius-sm)` (tile placeholder `--radius-md`), capped at the 48rem column, all `aria-hidden`. Pulse: opacity 1 to 0.5, 1.5s, `ease-in-out`, infinite alternate; no animation under `prefers-reduced-motion: reduce`.
+- **Not-found and unavailable layout:** H1 in the Display role. Paragraph at `--space-4`, Body role, `--color-text-primary`. Actions at `--space-8` in a row (`gap: var(--space-6)`, wraps, `align-items: center`): "Reload activity" first when present, then "See all our work →" (arrow `aria-hidden`, `.allLink` style, plain `<a href="/work">`). On these states the H1 is the focal point (no tile renders).
+- **"Reload activity":** `<button type="button">`, VolunteerForm `.submit` fill, radius (`--radius-lg`) and weight (700) at `width: auto`, with `display: inline-flex; align-items: center; min-height: 2.75rem; padding: var(--space-2) var(--space-6)` (the 44px min-height sets the height; the 8px padding only guards against text touching the edge when the label wraps). Click returns to Loading and refetches. When the refetch settles, focus moves to the H1 of whatever state renders (H1 has `tabIndex={-1}`). On first load focus is never moved.
 - The fallback page always carries `robots: noindex`, in every state.
 - Future-dated slugs follow the feed's "today or earlier" rule: no pre-built page, and the fallback shows Not found for them (Claude's Discretion default, flagged for the plan).
 
@@ -277,7 +290,7 @@ States, each inside the same page wrapper and article column:
 | Breadcrumb link | Underline (existing) | Base focus ring | Same as hover | not applicable |
 | Share target and Copy link | Fill Black 05 | Focus ring, offset 2px | Fill Black 10 | not applicable (Copy link is absent, never disabled) |
 | "See all our work" | Underline, colour unchanged | Focus ring | Same as hover | not applicable |
-| "Try again" | Fill Black 80 | Focus ring | Fill Black 80 | not applicable (the button is replaced by the skeleton while loading) |
+| "Reload activity" | Fill Black 80 | Focus ring | Fill Black 80 | not applicable (the button is replaced by the skeleton while loading) |
 | Table scroll region | none | Focus ring on the wrapper | Arrow keys scroll | not applicable |
 
 Reduced motion: no skeleton pulse, no transitions.
@@ -309,8 +322,8 @@ All UI strings go through `t()` with `work.*` keys in `src/locales/types.ts` and
 | Not found body | It may have been removed, or the link may be incomplete. | `work.notFound.body` |
 | Primary CTA, not found and unavailable | See all our work → (arrow is `<span aria-hidden="true">`; the key holds "See all our work") | `work.seeAll` |
 | Unavailable heading (D-13) | This activity couldn't be loaded right now. | `work.unavailable.title` |
-| Unavailable body | Check your connection and try again in a moment. | `work.unavailable.body` |
-| Retry button | Try again | `work.retry` |
+| Unavailable body | Check your connection, then reload the activity. | `work.unavailable.body` |
+| Retry button | Reload activity | `work.reload` |
 | Document title, activity | {title} \| European Resolve | n/a (D-18) |
 | Document title, not found | Activity not found \| European Resolve | `work.notFound.metaTitle` |
 | Document title, fallback before load | Our work \| European Resolve | `work.meta.title` (existing) |
@@ -322,7 +335,7 @@ All UI strings go through `t()` with `work.*` keys in `src/locales/types.ts` and
 | Empty state | None ships. An activity with no body and no summary shows the header and Share row only (D-05); the `/work` list cannot be empty (build fails closed) | n/a |
 | Destructive confirmation | not applicable, no destructive action | n/a |
 
-Ukrainian register rules in CLAUDE.md do not apply yet. When these keys are translated, use the informal `ти` register and impersonal forms (no gendered past tense).
+Ukrainian register rules in CLAUDE.md do not apply yet (English only). When these keys are translated, use the informal `ти` register, informal imperatives for buttons (for "Reload activity" an imperative verb plus noun, not the formal `-іть` form), and impersonal forms instead of a gendered past tense. No em dash in any translation.
 
 ---
 
@@ -332,9 +345,9 @@ Applicable state considerations resolved: 13 covered, 4 backstop, 1 unresolved
 
 | Category | Element(s) | Status | Resolution / Reason |
 |----------|------------|--------|---------------------|
-| loading | fresh-slug page | ✅ covered | Breadcrumbs plus a tile-sized block and title and lead bars render while the fetch runs, with `aria-busy` and a visually hidden "Loading activity" status; the found article occupies the same positions |
+| loading | fresh-slug page | ✅ covered | Breadcrumbs plus a tile-sized block and title and lead bars render while the fetch runs, with `aria-busy` and a visually hidden "Loading activity" status; the found article occupies the same positions and line heights |
 | loading | pre-built page refresh | ✅ covered | Baked content shows immediately and no loading indicator appears during the refresh |
-| error | fresh-slug page, backend `503` or network failure | ✅ covered | Shows the Unavailable copy with "Try again" and "See all our work"; retry returns to the skeleton and focus moves to the resulting H1 |
+| error | fresh-slug page, backend `503` or network failure | ✅ covered | Shows the Unavailable copy with "Reload activity" and "See all our work"; reload returns to the skeleton and focus moves to the resulting H1 |
 | error | pre-built page refresh failure | ✅ covered | The baked content stays and no message appears |
 | error | unknown slug on the fallback, or refresh `404` on a pre-built page | ✅ covered | Shows the Not found copy and "See all our work"; breadcrumbs keep Home and Our work; the fallback carries `noindex` |
 | error | future-dated slug | ✅ covered | Treated as not found on the fallback; no pre-built page exists for it |
@@ -343,7 +356,7 @@ Applicable state considerations resolved: 13 covered, 4 backstop, 1 unresolved
 | populated | activity article | ✅ covered | Breadcrumbs, tile L, H1, lead, meta, campaign line, body and Share row render in the D-03 order, identical on pre-built and fresh-slug pages |
 | overflow | body tables | ✅ covered | Wide tables scroll horizontally inside a focusable labelled region and never widen the page |
 | overflow | Share row at 320px | ✅ covered | Six 44px targets with no gap (264px) fit the 272px column; the target list wraps under the "Share" label as a block |
-| overflow | date tile L below 30rem | ✅ covered | Tile goes full width with 96px day and 24px padding so its content fits the 3/2 box at 320px |
+| overflow | date tile L below 30rem | ✅ covered | Tile goes full width with 96px day and 24px padding so its content fits the 3/2 box at 320px, and the H1's first line stays above the fold at 320 x 568 |
 | long-text | H1 title, breadcrumb current item | ✅ covered | Both wrap (no clamp); the title uses `text-wrap: balance` and `overflow-wrap: break-word` |
 | long-text | body URLs and unbroken words | 🧪 backstop | `overflow-wrap: break-word` on the body; visual test with a 200-character URL at 320px |
 | long-text | impact lead | ⚠ unresolved | No clamp; the lead wraps freely and the content guide is assumed to keep impact lines short |
@@ -370,13 +383,14 @@ New npm dependency this phase: `remark-gfm` (CONTEXT carried-forward decision, r
 
 None blocks planning. Each has a default the executor builds.
 
-1. **`FIGMA-OPEN` values.** Tile L outer size (25rem, 3/2), padding (`--space-8`), the 30rem step; spacing between breadcrumbs, tile, H1 and lead; the left-aligned 48rem article column; H1 at 44/28px; lead at 22/18px; skeleton look. Confirm against the Figma "Components" page (D-02a) before the checker approves; every change is CSS-only.
+1. **`FIGMA-OPEN` values.** Tile L outer size (25rem, 3/2), padding (`--space-8`), the 30rem step; spacing between breadcrumbs, tile, H1 and lead; the left-aligned 48rem article column; H1 at 44/28px; lead and body h2 at 22/18px; skeleton look. Confirm against the Figma "Components" page (D-02a) before the checker approves; every change is CSS-only.
 2. **Share icon files.** D-09 names `linkedin.png`, `facebook.png`, `bluesky.png` and a new `whatsapp.png`. Those 1024px files are framed squares, while email and link exist only as unframed 56px `-sig` glyphs. Default: use the `-sig` family for all six and add `whatsapp-sig.png`, so the row has one style (the 56px source renders sharp at 24px on 2x screens). If the owner wants the framed style, email and link icons in that style must be drawn too.
 3. **"Date · Category".** D-02 writes the meta line with a middle dot. Phase 19's meta shows the date and a badge, which already separates them. Default: no literal dot. Add one only if the owner asks.
 4. **External links in the body** open in the same tab (Claude's Discretion). Switch to new tab only on request; it then needs `rel="noopener noreferrer"` and a "(opens in a new tab)" cue.
 5. **Body line height** is 1.6 (`--leading-relaxed`) for long-form text, while phase 19 rows use 1.5.
 6. **Share URL on the preview.** Shares always use the production canonical URL, which returns 404 in production until the phase 22 merge. Expected while on the feature branch.
 7. **Added copy.** The not-found and unavailable body sentences are not in CONTEXT (only headings and actions are). Drop either if the owner prefers the bare heading.
+8. **Inherited type styles (needs a recorded decision).** The page also renders the phase 19 Meta (13px/500), badge (12px/600), tile month (15px/600) and `.allLink` (600) styles, and the site Breadcrumbs (14px). They are Figma-locked by the approved 19-UI-SPEC and are not changed here. The checker asks for that to be recorded as a decision in `20-CONTEXT.md` before it re-judges Typography. Default: keep them unchanged.
 
 ---
 
