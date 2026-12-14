@@ -3,6 +3,7 @@ import { render, screen, cleanup } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { ActivityCard } from "@/components/ui/ActivityCard";
+import { ActivityRow } from "@/components/ui/ActivityRow";
 import type { Activity } from "@/lib/work";
 
 afterEach(cleanup);
@@ -177,5 +178,120 @@ describe("card sources and CSS contract", () => {
     for (const css of [card, tile, meta]) {
       expect(css).not.toContain("--font-semibold");
     }
+  });
+});
+
+// Text between the opening brace of `header` and its closing brace.
+const ruleBlock = (css: string, header: string): string => {
+  const start = css.indexOf(header);
+  if (start === -1) return "";
+  const end = css.indexOf("}", start);
+  return css.slice(start, end);
+};
+
+describe("ActivityRow", () => {
+  const full = makeActivity({
+    impact: "IMPACT-LINE",
+    summary: "SUMMARY-TEXT",
+    campaign: "run-for-ukraine",
+  });
+
+  it("shows every field when present", () => {
+    const { container } = render(
+      <ActivityRow
+        activity={full}
+        campaignLine="Campaign: Run for Ukraine 2026"
+      />,
+    );
+    expect(container.querySelectorAll('[aria-hidden="true"]')).toHaveLength(1);
+    expect(container.querySelectorAll("time")).toHaveLength(1);
+    expect(screen.getByText("Street action")).toBeInTheDocument();
+    const link = screen.getByRole("link", { name: "Stand with Oleshky" });
+    expect(link).toHaveAttribute("href", "/work/stand-with-oleshky");
+    expect(link.closest("h2")).not.toBeNull();
+    expect(screen.getByText("IMPACT-LINE")).toBeInTheDocument();
+    expect(screen.getByText("SUMMARY-TEXT")).toBeInTheDocument();
+    expect(
+      screen.getByText("Campaign: Run for Ukraine 2026"),
+    ).toBeInTheDocument();
+    expect(container.innerHTML).not.toContain("run-for-ukraine");
+  });
+
+  it("renders no element for absent impact, summary or campaign line", () => {
+    const { container } = render(
+      <ActivityRow activity={makeActivity({ summary: "" })} />,
+    );
+    expect(container.querySelector("p")).toBeNull();
+    expect(container.querySelectorAll("p:empty")).toHaveLength(0);
+    expect(
+      container.querySelector("article")?.querySelector(":empty:not(span)"),
+    ).toBeNull();
+  });
+
+  it("renders no summary element for whitespace only", () => {
+    const { container } = render(
+      <ActivityRow activity={makeActivity({ summary: "  \n\t " })} />,
+    );
+    expect(container.querySelector("p")).toBeNull();
+  });
+
+  it("renders markup in impact and summary as literal text", () => {
+    const { container } = render(
+      <ActivityRow
+        activity={makeActivity({
+          impact: "<img src=x onerror=alert(1)>",
+          summary: "**bold** <b>x</b>",
+        })}
+      />,
+    );
+    expect(container.querySelector("img, b, strong")).toBeNull();
+    expect(container.textContent).toContain("**bold** <b>x</b>");
+    expect(container.textContent).toContain("<img src=x onerror=alert(1)>");
+  });
+
+  it("keeps the full long title as the link name", () => {
+    const title = "T".repeat(149);
+    render(<ActivityRow activity={makeActivity({ title })} />);
+    expect(screen.getByRole("link", { name: title })).toBeInTheDocument();
+  });
+
+  it("never renders fields outside the seven wire fields, one link only", () => {
+    const extra = {
+      ...makeActivity(),
+      place: "SECRET-PLACE",
+      partners: "SECRET-PARTNER",
+      tags: ["SECRET-TAG"],
+    } as Activity;
+    const { container } = render(<ActivityRow activity={extra} />);
+    expect(container.innerHTML).not.toContain("SECRET-");
+    expect(container.querySelectorAll("a")).toHaveLength(1);
+  });
+
+  it("source avoids raw HTML, Markdown, router link and local dates", () => {
+    const src = read("ActivityRow.tsx");
+    for (const banned of FORBIDDEN_SOURCE) {
+      expect(src, `ActivityRow.tsx contains ${banned}`).not.toContain(banned);
+    }
+  });
+
+  it("pins the row styles", () => {
+    const css = read("ActivityRow.module.css");
+    for (const needle of [
+      "position: relative",
+      "grid-template-columns: 20rem",
+      "min-width: 48rem",
+      "inset: 0",
+      ":has(a:focus-visible)",
+      "font-weight: 600",
+      "var(--color-black-80)",
+    ]) {
+      expect(css, `ActivityRow.module.css lacks ${needle}`).toContain(needle);
+    }
+    expect(
+      css.split("-webkit-line-clamp: 3").length - 1,
+    ).toBeGreaterThanOrEqual(2);
+    expect(ruleBlock(css, ".impact {")).not.toContain("line-clamp");
+    expect(ruleBlock(css, ".campaign {")).not.toContain("line-clamp");
+    expect(css).not.toContain("--font-semibold");
   });
 });
