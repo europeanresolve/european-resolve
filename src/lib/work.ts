@@ -79,12 +79,34 @@ export function visibleActivities(
     .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
 }
 
+// Long month only: the short month differs between engines (WebKit "Sep",
+// Node "Sept") and would cause a hydration mismatch.
+const dayFormat = new Intl.DateTimeFormat("en-GB", {
+  timeZone: "Europe/Brussels",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+// Noon UTC is the same calendar day in every zone within 12 hours, so the
+// formatter never shifts the day. Null when the date is not a real date.
+function anchor(date: string): Date | null {
+  const d = new Date(`${date}T12:00:00Z`);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+
 export function formatActivityDate(date: string): string {
-  return date;
+  const d = anchor(date);
+  return d ? dayFormat.format(d) : date;
 }
 
 export function dateParts(
-  _date: string,
+  date: string,
 ): { day: string; month: string; year: string } | null {
-  return null;
+  const d = anchor(date);
+  if (!d) return null;
+  const p = Object.fromEntries(
+    dayFormat.formatToParts(d).map((x) => [x.type, x.value]),
+  );
+  return { day: p.day, month: p.month, year: p.year };
 }
