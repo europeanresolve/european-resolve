@@ -5,6 +5,15 @@ import type {
   FastifyRequest,
 } from "fastify";
 import { applyAllowedOriginCors, type OriginCheck } from "./allowedOriginCors.js";
+import {
+  assertColumns,
+  buildHeaderMap,
+  isBlankRow,
+  isPlainObject,
+  readCalendarDate,
+  readOptionalString,
+  readRequiredString,
+} from "./sheetRows.js";
 
 export type Position = {
   title: string;
@@ -16,88 +25,6 @@ export type Position = {
 
 export type ReadPositions = () => Promise<unknown[]>;
 
-const normalizeHeader = (key: string): string =>
-  key.trim().replace(/\s+/g, " ").toLowerCase();
-
-const isPlainObject = (value: unknown): value is Record<string, unknown> =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-
-const isBlankRow = (row: Record<string, unknown>): boolean =>
-  Object.values(row).every(
-    (v) => v === null || (typeof v === "string" && v.trim() === ""),
-  );
-
-const isValidDateOnly = (iso: string): boolean => {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
-  if (!m) {
-    return false;
-  }
-  const year = Number(m[1]);
-  const month = Number(m[2]) - 1;
-  const day = Number(m[3]);
-  const parsed = new Date(Date.UTC(year, month, day));
-  return (
-    parsed.getUTCFullYear() === year &&
-    parsed.getUTCMonth() === month &&
-    parsed.getUTCDate() === day
-  );
-};
-
-const readRequiredString = (
-  row: Record<string, unknown>,
-  columnKey: string,
-): { ok: true; value: string } | { ok: false; reason: string } => {
-  const raw = row[columnKey];
-  if (raw === null || raw === undefined) {
-    return { ok: false, reason: "missing" };
-  }
-  if (typeof raw !== "string") {
-    return { ok: false, reason: "non-string cell" };
-  }
-  const value = raw.trim();
-  if (value === "") {
-    return { ok: false, reason: "missing" };
-  }
-  return { ok: true, value };
-};
-
-const readOptionalString = (
-  row: Record<string, unknown>,
-  columnKey: string | undefined,
-): { ok: true; value: string | null } | { ok: false; reason: "non-string cell" } => {
-  if (columnKey === undefined) {
-    return { ok: true, value: null };
-  }
-  const raw = row[columnKey];
-  if (raw === null || raw === undefined) {
-    return { ok: true, value: null };
-  }
-  if (typeof raw !== "string") {
-    return { ok: false, reason: "non-string cell" };
-  }
-  const value = raw.trim();
-  if (value === "") {
-    return { ok: true, value: null };
-  }
-  return { ok: true, value };
-};
-
-const buildHeaderMap = (rows: unknown[]): Map<string, string> => {
-  const headerMap = new Map<string, string>();
-  for (const row of rows) {
-    if (!isPlainObject(row)) {
-      throw new Error("positions sheet invalid row");
-    }
-    for (const key of Object.keys(row)) {
-      const norm = normalizeHeader(key);
-      if (!headerMap.has(norm)) {
-        headerMap.set(norm, key);
-      }
-    }
-  }
-  return headerMap;
-};
-
 export const parsePositions = (
   rows: unknown[],
   log: Pick<FastifyBaseLogger, "warn">,
@@ -106,14 +33,9 @@ export const parsePositions = (
     return [];
   }
 
-  const headerMap = buildHeaderMap(rows);
+  const headerMap = buildHeaderMap(rows, "positions");
 
-  const required = ["title", "description", "location"] as const;
-  for (const name of required) {
-    if (!headerMap.has(name)) {
-      throw new Error(`positions sheet missing column ${name}`);
-    }
-  }
+  assertColumns(headerMap, ["title", "description", "location"], "positions");
   const timeCommitmentKey = headerMap.get("time commitment");
   const deadlineKey = headerMap.get("deadline");
 
@@ -174,23 +96,12 @@ export const parsePositions = (
 
     let deadline: string | null = null;
     if (deadlineKey !== undefined) {
-      const raw = row[deadlineKey];
-      if (raw === null || (typeof raw === "string" && raw.trim() === "")) {
-        deadline = null;
-      } else if (
-        typeof raw === "string" &&
-        /^\d{4}-\d{2}-\d{2}(T|$)/.test(raw)
-      ) {
-        const dateOnly = raw.slice(0, 10);
-        if (!isValidDateOnly(dateOnly)) {
-          log.warn(`positions row ${rowNum} skipped: invalid deadline`);
-          continue;
-        }
-        deadline = dateOnly;
-      } else {
+      const dateRead = readCalendarDate(row[deadlineKey]);
+      if (!dateRead.ok) {
         log.warn(`positions row ${rowNum} skipped: invalid deadline`);
         continue;
       }
+      deadline = dateRead.value;
     }
 
     if (seenTitles.has(title)) {
