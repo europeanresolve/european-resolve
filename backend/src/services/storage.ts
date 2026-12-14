@@ -39,9 +39,16 @@ export const readSheet = async (
     throw new Error(`sheet read returned ${res.status}`);
   }
 
-  const body = (await res.json()) as { items?: unknown };
+  const body = (await res.json()) as {
+    items?: unknown;
+    nextCursor?: unknown;
+  };
   if (!Array.isArray(body.items)) {
     throw new Error("sheet read returned no items");
+  }
+  // Never serve a silently truncated list.
+  if (body.nextCursor !== null && body.nextCursor !== undefined) {
+    throw new Error("sheet read is paginated");
   }
   return body.items;
 };
