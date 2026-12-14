@@ -149,14 +149,14 @@ describe("Home composition", () => {
     stubBackend([
       makeActivity({
         slug: "c1",
-        title: "Campaign item",
+        title: "Run day item",
         campaign: "r4u",
         impact: "Reached many people",
       }),
       ...seven.slice(1),
     ]);
     const { container } = render(await Home());
-    expect(container.innerHTML).toContain("Campaign item");
+    expect(container.innerHTML).toContain("Run day item");
     expect(container.textContent).not.toContain("Campaign");
     expect(container.textContent).not.toContain("Reached many people");
   });
