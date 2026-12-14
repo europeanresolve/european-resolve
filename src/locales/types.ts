@@ -82,6 +82,25 @@ export interface WorkLocale {
   "work.campaign": string;
   "work.meta.title": string;
   "work.listIntro": string;
+  "work.breadcrumbHome": string;
+  "work.share.label": string;
+  "work.share.whatsapp": string;
+  "work.share.linkedin": string;
+  "work.share.facebook": string;
+  "work.share.bluesky": string;
+  "work.share.email": string;
+  "work.share.copy": string;
+  "work.share.copied": string;
+  "work.share.copyFailed": string;
+  "work.tableLabel": string;
+  "work.loading": string;
+  "work.notFound.title": string;
+  "work.notFound.body": string;
+  "work.notFound.metaTitle": string;
+  "work.seeAll": string;
+  "work.unavailable.title": string;
+  "work.unavailable.body": string;
+  "work.reload": string;
 }
 
 export interface Locale extends Partial<VolunteerLocale>, Partial<WorkLocale> {
