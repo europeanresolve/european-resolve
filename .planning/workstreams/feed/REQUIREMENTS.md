@@ -32,7 +32,7 @@ Decisions: `.planning/notes/work-feed-architecture.md`. Research: `.planning/wor
 
 ### Activity pages (`/work/<slug>`)
 
-- [ ] **ACTP-01**: Visitor can open `/work/<slug>` showing title, date, impact line, place, partners, body, source link and breadcrumbs Home > Our work > title
+- [ ] **ACTP-01**: Visitor can open `/work/<slug>` showing title, date, category, impact line, body (or the summary when there is no document) and breadcrumbs Home > Our work > title
 - [ ] **ACTP-02**: A shared `/work/<slug>` link previews with the activity title, the impact line as description and the site default image (absolute URLs, canonical set)
 - [ ] **ACTP-03**: Visitor opening `/work/<slug>` for an activity published after the last build sees that activity; an unknown slug shows a not-found message; this fallback page is not indexed
 - [ ] **ACTP-04**: The body renders headings, lists, links and tables; raw HTML and links other than `http(s)` and `mailto` are never rendered, with the same rules at build and in the browser

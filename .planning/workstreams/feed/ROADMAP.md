@@ -83,12 +83,22 @@ Plans:
 **Depends on**: Phase 19 (shared loaders and cards). Wave 0 is the Cloudflare preview check of nested `work/404.html` (todo `work-404-router-spike`), which must pass before the router UI is planned.
 **Requirements**: ACTP-01, ACTP-02, ACTP-03, ACTP-04, ACTP-05, ACTP-07, FEED-07
 **Success Criteria** (what must be TRUE):
-  1. A visitor opens a pre-built `/work/<slug>` from its card and sees title, date, impact line, place, partners, body, source link and breadcrumbs Home > Our work > title, plus plain share links that load no third-party script and set no cookie.
+  1. A visitor opens a pre-built `/work/<slug>` from its card and sees title, date, category, impact line, body (or the summary when there is no document) and breadcrumbs Home > Our work > title, plus plain share links that load no third-party script and set no cookie.
   2. A `/work/<slug>` URL pasted into a link-preview debugger shows the activity title, the impact line as description and the site default image, with absolute URLs and a canonical. Every pre-built slug is listed in the sitemap.
   3. On the Cloudflare preview, `/work/<slug>` for an activity published after the build shows that activity, an unknown slug shows a not-found message, the fallback page carries `noindex`, and pre-built pages are still served as their own HTML.
   4. A body renders headings, lists, links and tables. XSS fixtures (raw HTML, `javascript:` and `data:` links) render inert, and the same body produces the same output on a pre-built page and on the fresh-slug page.
   5. A feed reader subscribed to `/work/feed.xml` lists the activities, and each item opens its `/work/<slug>` page.
-**Plans**: TBD
+**Plans**: 0/10 plans executed
+- [ ] 20-01-PLAN.md - Data layer: by-slug fetch with ok, not_found and unavailable, slug rules, one date rule, fail-closed per-slug loader
+- [ ] 20-02-PLAN.md - Wave 0: nested 404 route and one slug page spike, fixture backend, Cloudflare preview check (human gate)
+- [ ] 20-03-PLAN.md - Safe Markdown body renderer, one shared policy, remark-gfm, XSS fixtures
+- [ ] 20-04-PLAN.md - The 19 new work.* strings and the Share row with Copy link and the WhatsApp icon
+- [ ] 20-05-PLAN.md - RSS feed at /work/feed.xml and the async sitemap with every activity page
+- [ ] 20-06-PLAN.md - Activity article, date tile L and the left-aligned meta line
+- [ ] 20-07-PLAN.md - Page shell, skeleton, not-found and unavailable states, pre-built refresh and takedown
+- [ ] 20-08-PLAN.md - Fresh-slug router on work/404.html and the noindex fallback page
+- [ ] 20-09-PLAN.md - Pre-built /work/<slug> page, link-preview metadata and the site-wide default image
+- [ ] 20-10-PLAN.md - Build smoke on the exported files, phase gate and the UAT list
 **UI hint**: yes
 
 ### Phase 21: Campaign pages
