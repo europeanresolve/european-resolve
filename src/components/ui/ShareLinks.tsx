@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import styles from "./ShareLinks.module.css";
 
 export type ShareLabels = {
   label: string;
@@ -84,32 +85,44 @@ export const ShareLinks = ({
   };
 
   return (
-    <div role="group" aria-labelledby="share-label">
-      <span id="share-label">{labels.label}</span>
-      <ul>
+    <div role="group" aria-labelledby="share-label" className={styles.share}>
+      <span id="share-label" className={styles.label}>
+        {labels.label}
+      </span>
+      <ul className={styles.targets}>
         {shareTargets(title, url).map(({ key, href, external }) => (
           <li key={key}>
             <a
               href={href}
+              className={styles.target}
               aria-label={labels[key]}
               {...(external
                 ? { target: "_blank", rel: "noopener noreferrer" }
                 : {})}
             >
-              <img src={`/icons/${key}-sig.png`} alt="" />
+              <img
+                className={styles.icon}
+                src={`/icons/${key}-sig.png`}
+                alt=""
+              />
             </a>
           </li>
         ))}
         {canCopy && (
           <li>
-            <button type="button" aria-label={labels.copy} onClick={copy}>
-              <img src="/icons/link-sig.png" alt="" />
+            <button
+              type="button"
+              className={styles.target}
+              aria-label={labels.copy}
+              onClick={copy}
+            >
+              <img className={styles.icon} src="/icons/link-sig.png" alt="" />
             </button>
           </li>
         )}
       </ul>
       {canCopy && (
-        <span role="status">
+        <span role="status" className={styles.status}>
           {status === "copied"
             ? labels.copied
             : status === "failed"
