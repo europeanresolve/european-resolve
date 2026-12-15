@@ -1,0 +1,16 @@
+.page {
+  background-color: var(--color-background);
+  /* Clears the fixed nav, which stays at most 65px tall (see Nav.module.css); same value as the team page. */
+  padding-top: 4.0625rem;
+}
+
+.column {
+  max-width: var(--max-width-content);
+  margin-inline: auto;
+  padding: var(--space-8) var(--space-6) var(--space-16);
+}
+
+/* Children keep the reading width inside the wider column. */
+.column > * {
+  max-width: var(--max-width-narrow);
+}
