@@ -5,16 +5,16 @@ milestone_name: Our work
 current_phase: 20
 current_phase_name: Activity pages and fresh-slug router
 status: executing
-stopped_at: Completed 20-06-PLAN.md
-last_updated: "2026-12-15T05:23:35.255Z"
+stopped_at: Completed 20-07-PLAN.md
+last_updated: "2026-12-15T05:27:07.387Z"
 last_activity: 2026-12-14
 last_activity_desc: Phase 19 execution started
-state_head: ce5ce6b560f33fdfc52182946e8a5ac862868476
+state_head: 1868934abaeb9b49f89959bfaf371dcbe2950197
 progress:
   total_phases: 6
   completed_phases: 0
   total_plans: 23
-  completed_plans: 18
+  completed_plans: 19
   percent: 0
 ---
 
@@ -72,6 +72,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 20 P04 | 20min | 3 tasks | 8 files |
 | Phase 20 P05 | 20min | 3 tasks | 7 files |
 | Phase 20 P06 | 25min | 3 tasks | 8 files |
+| Phase 20 P07 | 25min | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -105,6 +106,7 @@ Locked decisions: `.planning/notes/work-feed-architecture.md`. Research: `.plann
 - [Phase 20]: 20-04: ShareLinks is one use client file; Copy link renders only after hydration and writes the canonical url prop, never location
 - [Phase 20]: 20-05: feed text escaped, never CDATA; activity sitemap entries priority 0.7 without lastModified
 - [Phase 20]: 20-06: ActivityMeta rendered in ActivityArticle header from the tracer task (time element needed by Test 2)
+- [Phase 20]: 20-07: skeleton bars targeted by adjacent-sibling selectors; takedown on pre-built page takes effect on next load, baked HTML persists for crawlers until nightly rebuild (phase 22 runbook)
 
 ### Pending Todos
 
@@ -133,8 +135,8 @@ Locked decisions: `.planning/notes/work-feed-architecture.md`. Research: `.plann
 
 ## Session Continuity
 
-Last session: 2026-12-15T05:23:35.158Z
-Stopped at: Completed 20-06-PLAN.md
+Last session: 2026-12-15T05:27:07.286Z
+Stopped at: Completed 20-07-PLAN.md
 Resume file: None
 
 ### Roadmap Evolution
