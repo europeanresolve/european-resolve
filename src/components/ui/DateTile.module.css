@@ -36,6 +36,30 @@
   font-size: 7rem;
 }
 
+/*
+ * UI-SPEC Date tile L (FIGMA-OPEN: sizes not yet checked against Figma):
+ * full width below 30rem with a 6rem day, 25rem wide from 30rem with a
+ * 10rem day.
+ */
+.l {
+  max-width: 100%;
+}
+
+.l .day {
+  font-size: 6rem;
+}
+
+@media (min-width: 30rem) {
+  .l {
+    width: 25rem;
+    padding: var(--space-8);
+  }
+
+  .l .day {
+    font-size: 10rem;
+  }
+}
+
 .monthYear {
   font-family: var(--font-sans);
   /* UI-SPEC exception: 15px label, between --text-sm and --text-base */

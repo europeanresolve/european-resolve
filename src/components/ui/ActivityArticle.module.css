@@ -1,0 +1,19 @@
+.article {
+  min-width: 0;
+}
+
+.header {
+  min-width: 0;
+}
+
+.title {
+  margin: var(--space-8) 0 0;
+}
+
+.meta {
+  margin-block-start: var(--space-4);
+}
+
+.bodyWrap {
+  margin-block-start: var(--space-12);
+}

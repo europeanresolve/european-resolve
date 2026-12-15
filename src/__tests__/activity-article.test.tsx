@@ -27,7 +27,9 @@ const labels: ArticleLabels = {
   },
 };
 
-const makeDetail = (overrides: Partial<ActivityDetail> = {}): ActivityDetail => ({
+const makeDetail = (
+  overrides: Partial<ActivityDetail> = {},
+): ActivityDetail => ({
   slug: "stand-with-oleshky",
   title: "Stand with Oleshky",
   date: "2026-12-05",
@@ -43,7 +45,10 @@ const SHARE_URL = "https://european-resolve.org/work/stand-with-oleshky";
 
 const renderArticle = (
   overrides: Partial<ActivityDetail> = {},
-  extra: { campaignName?: string; headingRef?: React.Ref<HTMLHeadingElement> } = {},
+  extra: {
+    campaignName?: string;
+    headingRef?: React.Ref<HTMLHeadingElement>;
+  } = {},
 ) =>
   render(
     <ActivityArticle
