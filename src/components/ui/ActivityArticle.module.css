@@ -2,18 +2,90 @@
   min-width: 0;
 }
 
+/* Left aligned column; paragraphs keep the base prose width inside it. */
+.article > *,
+.header > * {
+  max-width: var(--max-width-narrow);
+  margin-inline-start: 0;
+}
+
+/* Header block to body is space-12; the Share row brings its own space-12. */
 .header {
   min-width: 0;
 }
 
+/* UI-SPEC Display: H2 size on small screens, display-m from 40rem. */
 .title {
   margin: var(--space-8) 0 0;
+  font-family: var(--font-serif);
+  font-size: var(--text-h2);
+  font-weight: var(--font-bold);
+  line-height: var(--leading-tight);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  color: var(--color-text-primary);
+
+  @media (min-width: 40rem) {
+    font-size: var(--text-display-m);
+  }
 }
 
-.meta {
+/*
+ * UI-SPEC Lead. Clamped to 3 lines; the full text stays in the DOM,
+ * og:description and the RSS feed.
+ */
+.lead {
+  margin: var(--space-4) 0 0;
+  font-family: var(--font-serif);
+  font-size: var(--text-lg);
+  font-weight: var(--font-book);
+  line-height: var(--leading-normal);
+  text-wrap: pretty;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+
+  @media (min-width: 40rem) {
+    font-size: var(--text-h3);
+  }
+}
+
+.title + .meta {
   margin-block-start: var(--space-4);
+}
+
+.lead + .meta {
+  margin-block-start: var(--space-6);
+}
+
+/* Phase 19 Meta style (D-21): 13px, medium, Black 80 for contrast. */
+.campaign {
+  margin: var(--space-2) 0 0;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: var(--leading-normal);
+  color: var(--color-black-80);
 }
 
 .bodyWrap {
   margin-block-start: var(--space-12);
+}
+
+.summary {
+  font-family: var(--font-sans);
+  font-size: var(--text-base);
+  font-weight: var(--font-book);
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-primary);
+  overflow-wrap: break-word;
+
+  & p {
+    margin: 0;
+  }
+
+  & p + p {
+    margin-block-start: var(--space-4);
+  }
 }
