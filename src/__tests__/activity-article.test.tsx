@@ -1,5 +1,7 @@
 import { describe, it, expect, afterEach } from "vitest";
 import { createRef } from "react";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { render, cleanup, screen, within } from "@testing-library/react";
 import {
   ActivityArticle,
@@ -263,5 +265,41 @@ describe("ActivityArticle header and partial states", () => {
       expect(container.textContent).not.toContain(v);
       expect(container.innerHTML).not.toContain(v);
     }
+  });
+});
+
+describe("ActivityArticle CSS contract", () => {
+  const css = readFileSync(
+    path.join(process.cwd(), "src/components/ui/ActivityArticle.module.css"),
+    "utf8",
+  );
+
+  it("pins the UI-SPEC tokens and clamp", () => {
+    for (const needle of [
+      "var(--text-h2)",
+      "var(--text-display-m)",
+      "min-width: 40rem",
+      "var(--leading-tight)",
+      "text-wrap: balance",
+      "-webkit-line-clamp: 3",
+      "line-clamp: 3",
+      "var(--max-width-narrow)",
+      "var(--space-8)",
+      "var(--space-12)",
+      "var(--leading-relaxed)",
+      "var(--color-black-80)",
+    ]) {
+      expect(css, `ActivityArticle.module.css lacks ${needle}`).toContain(
+        needle,
+      );
+    }
+  });
+
+  it("uses tokens only: no px font size beyond the Meta line, no semibold, no raw colour", () => {
+    const pxFonts = css.match(/font-size:\s*[\d.]+px/g) ?? [];
+    expect(pxFonts.length).toBeLessThanOrEqual(1);
+    expect(css).not.toContain("--font-semibold");
+    expect(css).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    expect(css).not.toMatch(/\b(rgb|rgba|hsl|hsla|oklch)\(/);
   });
 });

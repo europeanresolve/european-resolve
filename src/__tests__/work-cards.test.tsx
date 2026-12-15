@@ -176,6 +176,16 @@ describe("card sources and CSS contract", () => {
     ]) {
       expect(meta, `ActivityMeta.module.css lacks ${needle}`).toContain(needle);
     }
+    for (const needle of [
+      "25rem",
+      "10rem",
+      "min-width: 30rem",
+      "var(--space-8)",
+      "6rem",
+    ]) {
+      expect(tile, `DateTile.module.css lacks ${needle}`).toContain(needle);
+    }
+    expect(meta).toContain("justify-content: flex-start");
     for (const css of [card, tile, meta]) {
       expect(css).not.toContain("--font-semibold");
     }
