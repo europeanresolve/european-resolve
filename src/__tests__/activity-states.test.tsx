@@ -1,5 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createRef } from "react";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import {
   ActivityNotFound,
@@ -74,7 +76,11 @@ describe("headingRef", () => {
     render(
       <>
         <ActivityNotFound labels={states} headingRef={a} />
-        <ActivityUnavailable labels={states} onReload={() => {}} headingRef={b} />
+        <ActivityUnavailable
+          labels={states}
+          onReload={() => {}}
+          headingRef={b}
+        />
       </>,
     );
     expect(a.current?.tagName).toBe("H1");
@@ -110,5 +116,44 @@ describe("activityLabels", () => {
       [l.states.reload, en["work.reload"]],
     ];
     for (const [actual, expected] of table) expect(actual).toBe(expected);
+  });
+});
+
+describe("CSS contract", () => {
+  const read = (f: string) =>
+    readFileSync(path.join(process.cwd(), "src/components/ui", f), "utf8");
+  const css = read("ActivityStates.module.css");
+  const shell = read("ActivityShell.module.css");
+  const both = css + shell;
+
+  it.each([
+    "prefers-reduced-motion",
+    "animation: none",
+    "1.5s",
+    "var(--color-black-10)",
+    "25rem",
+    "aspect-ratio: 3 / 2",
+    "min-width: 30rem",
+    "var(--space-12)",
+    "2.75rem",
+    "var(--radius-lg)",
+    "var(--color-text-primary)",
+    "var(--color-black-80)",
+    "outline: var(--focus-ring)",
+    "font-weight: 600",
+  ])("ActivityStates.module.css contains %s", (needle) => {
+    expect(css).toContain(needle);
+  });
+
+  it.each(["4.0625rem", "var(--max-width-narrow)", "var(--max-width-content)"])(
+    "ActivityShell.module.css contains %s",
+    (needle) => {
+      expect(shell).toContain(needle);
+    },
+  );
+
+  it("uses no hex colour and never --color-link-hover", () => {
+    expect(both).not.toMatch(/#[0-9a-fA-F]{3,8}\b/);
+    expect(both).not.toContain("--color-link-hover");
   });
 });

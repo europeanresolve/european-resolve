@@ -111,7 +111,9 @@ describe("ActivityPage baked render and in-place refresh", () => {
     stubBackend({
       activity: {
         status: 200,
-        body: { activity: makeDetail({ title: "Fresh title", body: "Fresh body" }) },
+        body: {
+          activity: makeDetail({ title: "Fresh title", body: "Fresh body" }),
+        },
       },
     });
     renderPage();
@@ -159,9 +161,7 @@ describe("ActivityPage baked render and in-place refresh", () => {
     stubBackend({});
     renderPage();
     const mail = screen.getByRole("link", { name: "Share by email" });
-    expect(mail.getAttribute("href")).toContain(
-      encodeURIComponent(SHARE_URL),
-    );
+    expect(mail.getAttribute("href")).toContain(encodeURIComponent(SHARE_URL));
   });
 });
 
@@ -172,25 +172,31 @@ describe("ActivityPage refresh failures and takedown", () => {
     ["bad JSON", "badjson"],
     [
       "a different slug",
-      { status: 200, body: { activity: makeDetail({ slug: "other", title: "Other" }) } },
+      {
+        status: 200,
+        body: { activity: makeDetail({ slug: "other", title: "Other" }) },
+      },
     ],
   ];
 
-  it.each(failures)("keeps the baked content on %s and adds nothing", async (_n, answer) => {
-    const fn = stubBackend({ activity: answer });
-    const { container } = renderPage();
-    const html = container.innerHTML;
-    await waitFor(() => expect(fn).toHaveBeenCalledTimes(2));
-    await act(async () => {
-      await Promise.resolve();
-    });
-    expect(
-      screen.getByRole("heading", { level: 1, name: "Baked title" }),
-    ).toBeInTheDocument();
-    expect(screen.queryByRole("alert")).toBeNull();
-    expect(screen.queryByRole("status")).toBeNull();
-    expect(container.innerHTML).toBe(html);
-  });
+  it.each(failures)(
+    "keeps the baked content on %s and adds nothing",
+    async (_n, answer) => {
+      const fn = stubBackend({ activity: answer });
+      const { container } = renderPage();
+      const html = container.innerHTML;
+      await waitFor(() => expect(fn).toHaveBeenCalledTimes(2));
+      await act(async () => {
+        await Promise.resolve();
+      });
+      expect(
+        screen.getByRole("heading", { level: 1, name: "Baked title" }),
+      ).toBeInTheDocument();
+      expect(screen.queryByRole("alert")).toBeNull();
+      expect(screen.queryByRole("status")).toBeNull();
+      expect(container.innerHTML).toBe(html);
+    },
+  );
 
   it("replaces the article with the Not found state on a 404", async () => {
     stubBackend({ activity: { status: 404 } });
@@ -201,12 +207,13 @@ describe("ActivityPage refresh failures and takedown", () => {
     });
     expect(screen.queryByRole("article")).toBeNull();
     expect(
-      screen.getByText("It may have been removed, or the link may be incomplete."),
+      screen.getByText(
+        "It may have been removed, or the link may be incomplete.",
+      ),
     ).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /See all our work/ })).toHaveAttribute(
-      "href",
-      "/work",
-    );
+    expect(
+      screen.getByRole("link", { name: /See all our work/ }),
+    ).toHaveAttribute("href", "/work");
     const nav = screen.getByRole("navigation", { name: "Breadcrumb" });
     expect(within(nav).getAllByRole("listitem")).toHaveLength(2);
     expect(within(nav).queryByText("Baked title")).toBeNull();

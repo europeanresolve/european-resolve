@@ -9,7 +9,7 @@ const SeeAll = ({ label }: { label: string }) => (
   <a href="/work" className={styles.allLink}>
     {label}
     <span aria-hidden="true" className={styles.arrow}>
-      {" →"}
+      {"→"}
     </span>
   </a>
 );

@@ -1,11 +1,161 @@
-/* Placeholder class names; styled in the next commit. */
-.tile {}
-.titleBar {}
-.leadBar {}
-.srOnly {}
-.title {}
-.body {}
-.actions {}
-.reload {}
-.allLink {}
-.arrow {}
+/* Skeleton: placeholder blocks sized like the found article so the layout does not jump (D-10). */
+.tile,
+.titleBar,
+.leadBar {
+  max-width: var(--max-width-narrow);
+  background-color: var(--color-black-10);
+  animation: pulse 1.5s ease-in-out infinite alternate;
+}
+
+.tile {
+  max-width: 100%;
+  aspect-ratio: 3 / 2;
+  border-radius: var(--radius-md);
+
+  @media (min-width: 30rem) {
+    width: 25rem;
+  }
+}
+
+.titleBar,
+.leadBar {
+  border-radius: var(--radius-sm);
+  margin-block-start: var(--space-2);
+}
+
+/* Heights follow the found article's line boxes: title role, then Lead role. */
+.titleBar {
+  height: var(--space-8);
+
+  @media (min-width: 40rem) {
+    height: var(--space-12);
+  }
+}
+
+.tile + .titleBar {
+  width: 90%;
+  margin-block-start: var(--space-8);
+}
+
+.titleBar + .titleBar {
+  width: 60%;
+}
+
+.leadBar {
+  height: var(--space-6);
+
+  @media (min-width: 40rem) {
+    height: var(--space-8);
+  }
+}
+
+.titleBar + .leadBar {
+  margin-block-start: var(--space-4);
+}
+
+.leadBar + .leadBar + .leadBar {
+  width: 70%;
+}
+
+@keyframes pulse {
+  from {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile,
+  .titleBar,
+  .leadBar {
+    animation: none;
+  }
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Not found and unavailable: the article's Display role, then Body. */
+.title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: var(--text-h2);
+  font-weight: var(--font-bold);
+  line-height: var(--leading-tight);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  color: var(--color-text-primary);
+
+  @media (min-width: 40rem) {
+    font-size: var(--text-display-m);
+  }
+}
+
+.body {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-base);
+  line-height: var(--leading-relaxed);
+  color: var(--color-text-primary);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-6);
+  margin-block-start: var(--space-8);
+}
+
+.reload {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-6);
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-text-primary);
+  color: var(--color-background);
+  font-size: var(--text-base);
+  font-weight: var(--font-bold);
+  line-height: var(--leading-normal);
+  cursor: pointer;
+
+  &:hover {
+    background: var(--color-black-80);
+  }
+
+  &:focus-visible {
+    outline: var(--focus-ring);
+    outline-offset: var(--focus-offset);
+  }
+}
+
+/* Same rules as .allLink and .arrow in ActivityCarousel.module.css (phase 19). */
+.allLink {
+  font-weight: 600;
+  color: var(--color-link);
+  text-decoration: none;
+}
+
+/* Amber 60 on Paper is below 2:1, so the hover keeps --color-link. */
+.allLink:hover {
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.arrow {
+  margin-inline-start: var(--space-2);
+}
