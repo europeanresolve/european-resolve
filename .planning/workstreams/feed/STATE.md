@@ -5,16 +5,16 @@ milestone_name: Our work
 current_phase: 20
 current_phase_name: Activity pages and fresh-slug router
 status: executing
-stopped_at: Completed 20-05-PLAN.md
-last_updated: "2026-12-14T20:50:10.608Z"
+stopped_at: Completed 20-06-PLAN.md
+last_updated: "2026-12-15T05:23:35.255Z"
 last_activity: 2026-12-14
 last_activity_desc: Phase 19 execution started
-state_head: b5ec7aeebeac4201a937b8da27fefae6afe276c1
+state_head: ce5ce6b560f33fdfc52182946e8a5ac862868476
 progress:
   total_phases: 6
   completed_phases: 0
   total_plans: 23
-  completed_plans: 17
+  completed_plans: 18
   percent: 0
 ---
 
@@ -71,6 +71,7 @@ Progress: [░░░░░░░░░░] 0%
 | Phase 20 P03 | 14min | 3 tasks | 7 files |
 | Phase 20 P04 | 20min | 3 tasks | 8 files |
 | Phase 20 P05 | 20min | 3 tasks | 7 files |
+| Phase 20 P06 | 25min | 3 tasks | 8 files |
 
 ## Accumulated Context
 
@@ -103,6 +104,7 @@ Locked decisions: `.planning/notes/work-feed-architecture.md`. Research: `.plann
 - [Phase 20]: 20-03: allowlist + urlTransform is the whole Markdown sanitiser; h1 stays allowed so the heading remap (# -> h2) works
 - [Phase 20]: 20-04: ShareLinks is one use client file; Copy link renders only after hydration and writes the canonical url prop, never location
 - [Phase 20]: 20-05: feed text escaped, never CDATA; activity sitemap entries priority 0.7 without lastModified
+- [Phase 20]: 20-06: ActivityMeta rendered in ActivityArticle header from the tracer task (time element needed by Test 2)
 
 ### Pending Todos
 
@@ -131,8 +133,8 @@ Locked decisions: `.planning/notes/work-feed-architecture.md`. Research: `.plann
 
 ## Session Continuity
 
-Last session: 2026-12-14T20:50:10.510Z
-Stopped at: Completed 20-05-PLAN.md
+Last session: 2026-12-15T05:23:35.158Z
+Stopped at: Completed 20-06-PLAN.md
 Resume file: None
 
 ### Roadmap Evolution
