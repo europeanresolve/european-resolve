@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { ActivityCard } from "@/components/ui/ActivityCard";
 import { ActivityRow } from "@/components/ui/ActivityRow";
+import { ActivityMeta } from "@/components/ui/ActivityMeta";
 import type { Activity } from "@/lib/work";
 
 afterEach(cleanup);
@@ -293,5 +294,22 @@ describe("ActivityRow", () => {
     expect(ruleBlock(css, ".impact {")).not.toContain("line-clamp");
     expect(ruleBlock(css, ".campaign {")).not.toContain("line-clamp");
     expect(css).not.toContain("--font-semibold");
+  });
+});
+
+describe("ActivityMeta align", () => {
+  it("adds the start class only for align start", () => {
+    const { container, rerender } = render(
+      <ActivityMeta date="2026-12-05" category="Street action" />,
+    );
+    expect(container.firstElementChild!.className).not.toMatch(/start/);
+    rerender(
+      <ActivityMeta date="2026-12-05" category="Street action" align="start" />,
+    );
+    expect(container.firstElementChild!.className).toMatch(/start/);
+    expect(container.querySelector("time")).toHaveTextContent(
+      "5 December 2026",
+    );
+    expect(screen.getByText("Street action")).toBeInTheDocument();
   });
 });
